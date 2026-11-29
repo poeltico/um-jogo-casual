@@ -169,6 +169,27 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .pontos-passo { display: flex; gap: 6px; justify-content: center; }
 .pontos-passo i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .pontos-passo i.on { background: var(--accent); }
+/* Tutorial: desenhos simples feitos com as mesmas cartas e o mesmo céu da partida */
+.ilus { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ilus .cap { font-size: 13px; color: var(--muted); text-align: center; }
+.ilus .fala { font-weight: 700; text-align: center; }
+.ilus .linha-ilus { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.ilus .seta-g { font-size: 26px; color: var(--accent); line-height: 1; }
+.ilus .ceu { width: 100%; }
+.tmao { display: flex; gap: 6px; justify-content: center; }
+.tmao .carta { width: 46px; flex: none; }
+.tmao .carta .num { font-size: 24px; }
+.const.so { width: 64px; flex: none; }
+.const.erro-c { border-color: var(--danger); }
+.tres { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.tres div { background: var(--surface); border-radius: 12px; padding: 8px 12px; font-size: 15px; }
+.termo { color: var(--accent); font-weight: 700; }
+button.termo { text-decoration: underline; padding: 0; font-size: inherit; }
+.icos.g svg { width: 22px; height: 22px; }
+.btn-2l { flex-direction: column; gap: 0; line-height: 1.15; }
+.btn-2l small { font-size: 12px; font-weight: 500; opacity: .85; }
+.explica { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--muted); }
+.explica b { color: var(--ink); }
 
 details { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; }
 details summary { font-weight: 700; cursor: pointer; }
@@ -227,6 +248,7 @@ const S = {
   aguardando: null,
   sel: null, // { tipo: "minha" | "outro", pid, carta }
   regras: null, // número do passo aberto
+  jaRespondeu: ler("zodiac-primeira-vez", null) != null, // já respondeu "É a primeira vez?"
   confirmar: null, // "recomecar" | "sair" | "mesa"
   primeiro: null,
   descarteAberto: false
@@ -430,12 +452,20 @@ function telaInicio() {
   const volta = S.sessao ? '<div class="aviso"><b>Você estava na sala ' + esc(S.sessao.codigo) + '.</b><div class="row"><button class="btn btn-primary small" data-act="reconectar">Voltar para a sala</button><button class="btn btn-ghost small" data-act="esquecer">Esquecer</button></div></div>' : "";
   return topbar("Zodiac") +
     '<div class="hero"><h1>Zodiac</h1><p class="muted">Acendam juntos cinco constelações sem ver as próprias cartas. Cada um no seu celular, todos na mesma sala.</p></div>' +
-    volta + blocoErro() +
+    volta + perguntaPrimeiraVez() + blocoErro() +
     '<div class="card-box"><label class="label" for="nome">Seu nome</label><input id="nome" data-campo="nome" maxlength="16" autocomplete="nickname" value="' + esc(S.nome) + '" placeholder="Como te chamam na mesa"></div>' +
     '<div class="card-box"><div class="label">Entrar numa sala</div><input class="codigo" data-campo="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(S.codigoDigitado) + '" placeholder="ABCD" aria-label="Código da sala"><button class="btn btn-primary" data-act="entrar">Entrar</button><span class="tiny muted center">Ou leia o QR code no celular de quem criou a sala.</span></div>' +
     '<div class="divisor">ou</div>' +
     '<div class="card-box"><div class="label">Criar uma sala nova</div>' + seletorNivel(S.nivelNovo, "nivel-novo") +
-    '<button class="btn btn-ghost" data-act="criar"' + (S.ocupado ? " disabled" : "") + '>' + (S.ocupado ? "Criando…" : "Criar sala") + '</button></div>';
+    '<button class="btn btn-ghost" data-act="criar"' + (S.ocupado ? " disabled" : "") + '>' + (S.ocupado ? "Criando…" : "Criar sala") + '</button></div>' +
+    (S.jaRespondeu ? '<button class="btn btn-ghost small" data-act="regras">Como se joga (tutorial)</button>' : "");
+}
+
+// Na primeira visita, pergunta se é a primeira vez. Quem diz sim vê o tutorial; quem diz não segue direto.
+function perguntaPrimeiraVez() {
+  if (S.jaRespondeu) return "";
+  return '<div class="aviso"><b>É a primeira vez que você joga Zodiac?</b><span class="small">Se for, mostramos como se joga em 1 minuto, com desenhos.</span>' +
+    '<div class="row"><button class="btn btn-primary small" data-act="primeira-sim">Sim, me ensina</button><button class="btn btn-ghost small" data-act="primeira-nao">Não, já sei jogar</button></div></div>';
 }
 
 function seletorNivel(atual, act) {
@@ -470,7 +500,7 @@ function telaEspera() {
     ? '<div class="card-box"><div class="label">Nível</div>' + seletorNivel(st.nivel, "nivel-sala") + '</div>' +
       '<button class="btn btn-primary" data-act="organizar"' + (st.jogadores.length < 2 ? " disabled" : "") + '>' + (st.jogadores.length < 2 ? "Esperando mais gente (mínimo 2)" : "Todos chegaram: organizar a mesa") + '</button>'
     : '<div class="card-box center"><span class="muted">Nível: <b>' + NIVEIS[st.nivel].nome + '</b>. Esperando ' + esc(criador ? criador.nome : "quem criou a sala") + ' organizar a mesa.</span></div>';
-  return topbar("Zodiac") + blocoErro() +
+  return topbar("Zodiac") + perguntaPrimeiraVez() + blocoErro() +
     '<div class="card-box center"><div class="label">Código da sala</div><div class="codigo-grande">' + esc(st.codigo) + '</div><div class="qr" id="qr" aria-label="QR code para entrar na sala"></div>' +
     '<button class="btn btn-ghost small" data-act="compartilhar">Mandar o link</button></div>' +
     '<div class="card-box"><div class="label">Na sala · ' + st.jogadores.length + ' de 5</div><div class="pessoas">' + lista + '</div></div>' + acoes;
@@ -580,7 +610,7 @@ function telaJogo() {
   const minhaMao = '<div class="mao-box' + (minhaVez ? " davez" : "") + '"><div class="mao-head">Sua mão<span class="seq">toque numa carta</span></div><div class="mao">' +
     j.maos[S.voce].map((x, i) => cartaCostas(x, (marcadas.has(x.id) ? " marcada" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), i)).join("") + '</div>' + ordemCartas(j.maos[S.voce].length) + '</div>';
 
-  const vez = '<div class="vez' + (minhaVez ? " minha" : "") + '">' + (minhaVez ? "Sua vez: dê uma dica (toque na carta de alguém), ou acenda ou guarde uma carta sua." : "Vez de " + esc(nomeDe(j.daVez))) + '</div>';
+  const vez = '<div class="vez' + (minhaVez ? " minha" : "") + '">' + (minhaVez ? "Sua vez: dê uma dica (toque na carta de alguém) ou toque numa carta sua para acender (pôr no céu) ou guardar." : "Vez de " + esc(nomeDe(j.daVez))) + '</div>';
 
   const extra = '<button class="text-btn" data-act="' + (st.pausa && st.pausa.manual ? "despausar" : "pausar") + '">' + (st.pausa && st.pausa.manual ? "▶ Voltar" : "⏸ Pausar") + '</button>' +
     (souCriador() ? '<button class="text-btn" data-act="pedir-recomecar" aria-label="Recomeçar">↻</button>' : "");
@@ -636,8 +666,9 @@ function folhaSelecao(j, minhaVez, pausada) {
     const anota = S.estado.nivel !== "dificil";
     const nota = x.nota || {};
     corpo =
-      '<div class="row"><button class="btn btn-primary" data-act="acender"' + (travado ? " disabled" : "") + '>Acender</button>' +
-      '<button class="btn btn-ghost" data-act="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Guardar (+1 luneta)</button></div>' +
+      '<div class="row"><button class="btn btn-primary btn-2l" data-act="acender"' + (travado ? " disabled" : "") + '>Acender<small>pôr no céu</small></button>' +
+      '<button class="btn btn-ghost btn-2l" data-act="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Guardar<small>descartar · +1 luneta</small></button></div>' +
+      '<div class="explica"><b>Acender</b> é colocar esta carta no céu, no meio da mesa. Se ela for a próxima estrela da constelação, fica lá e vale ponto. Se não for, vira uma nuvem. <b>Guardar</b> é jogar a carta fora para ganhar 1 luneta. <button class="termo" data-act="regras-acender">Ver desenho</button></div>' +
       (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para acender ou guardar.") + '</p>' : (j.lunetas >= 8 ? '<p class="small muted center">Com as 8 lunetas livres não dá para guardar.</p>' : "")) +
       (anota ? '<div class="label">Sua suspeita (só você vê)</div><div class="chips">' + CORES.map(c => '<button class="chip' + (nota.c === c ? " on" : "") + '" style="' + corVar(c) + '" data-act="nota-cor" data-v="' + c + '">' + CONST[c].sim + ' ' + CONST[c].nome + '</button>').join("") + '</div>' +
         '<div class="chips">' + [1, 2, 3, 4, 5].map(n => '<button class="chip' + (nota.n === n ? " on" : "") + '" data-act="nota-num" data-v="' + n + '">' + n + '</button>').join("") +
@@ -658,25 +689,42 @@ function telaFim() {
     ceu(j) + acoes + '<details><summary>Como ficaram as mãos</summary><div class="stack" style="margin-top:8px">' + maos + '</div></details>';
 }
 
-/* ===== Regras passo a passo ===== */
+/* ===== Tutorial / regras passo a passo (o mesmo para quem é novo e para o botão "?") ===== */
+const TC = (c, n, cls) => '<div class="carta frente' + (cls || "") + '" style="' + corVar(c) + '"><span class="num">' + n + '</span><span class="sim">' + CONST[c].sim + '</span></div>';
+const TQ = (c, cls) => '<div class="carta costas' + (c ? " sabida" : "") + (cls || "") + '"' + (c ? ' style="' + corVar(c) + '"' : "") + '>' + (c ? '<span class="sim">' + CONST[c].sim + '</span>' : '<span class="q">?</span>') + '</div>';
+const TCONST = (c, n, cls) => '<div class="const so' + (cls || "") + '" style="' + corVar(c) + '"><span class="sim">' + CONST[c].sim + '</span><span class="n">' + n + '</span><span class="estrelas">' + [1, 2, 3, 4, 5].map(k => '<i class="' + (k <= n ? "on" : "") + '"></i>').join("") + '</span><span class="nm">' + CONST[c].nome + '</span></div>';
+const ILUS = (corpo) => '<div class="ilus">' + corpo + '</div>';
 const PASSOS = [
-  ["O objetivo", "Vocês jogam juntos. Acendam as cinco constelações do zodíaco, cada uma da estrela 1 até a 5, em ordem. A estrela 5 é a famosa: Antares, Aldebarã, Régulo, Spica e Pólux."],
-  ["Você não vê suas cartas", "No seu celular aparecem as cartas de todo mundo, menos as suas, que ficam de costas. Os outros sabem o que você tem, e você precisa das dicas deles."],
-  ["Na sua vez: dar uma dica", "Toque numa carta de alguém e diga uma constelação ou um número. O app aponta todas as cartas daquela pessoa que batem. Exemplo: \"Beto, estas duas são Leão\". Cada dica gasta 1 luneta, e são 8."],
-  ["Na sua vez: acender", "Toque numa carta sua e em Acender. Se ela for a próxima estrela daquela constelação, ela acende. Se não for, vira uma nuvem. Na 3ª nuvem o céu fecha e a partida acaba com 0 pontos."],
-  ["Na sua vez: guardar", "Toque numa carta sua e em Guardar. Ela vai para o descarte e o grupo ganha 1 luneta de volta. Completar uma constelação também devolve 1 luneta."],
-  ["As cartas não mudam de lugar", "Depois de acender ou guardar, você compra uma carta nova, que entra sempre à direita. A mais velha fica sempre à esquerda, de quem segura as cartas. Ninguém troca as cartas de lugar: é assim que todos sabem de quais cartas já se tem informação."],
-  ["Como acaba", "Quando o baralho acaba, cada pessoa joga mais uma vez. A nota é a soma das estrelas acesas, até 25. Não vale falar das cartas fora das dicas, fazer careta ou apontar."],
-  ["Níveis e pausa", "Fácil: o app lembra as dicas e anota o que elas descartam. Normal: lembra só as da última rodada. Difícil: nada fica anotado. Se alguém cair da internet, a partida pausa para todos e volta quando a pessoa voltar."]
+  { t: "O objetivo", ilus: () => ILUS(ceu({ acesas: { escorpiao: 2, touro: 1, leao: 0, virgem: 3, gemeos: 0 } }) + '<span class="cap">O céu, no meio da mesa. Escorpião já tem as estrelas 1 e 2.</span>'),
+    txt: "Todos jogam juntos, no mesmo time. No meio da mesa fica o céu, com cinco constelações. Cada uma precisa receber as estrelas 1, 2, 3, 4 e 5, nessa ordem. A estrela 5 é a famosa: Antares, Aldebarã, Régulo, Spica e Pólux." },
+  { t: "Você não vê as suas cartas", ilus: () => ILUS('<span class="cap">Cartas do Beto: você vê</span><div class="tmao">' + TC("leao", 1) + TC("virgem", 4) + TC("leao", 3) + TC("touro", 1) + '</div><span class="cap">Suas cartas: só os outros veem</span><div class="tmao">' + TQ() + TQ() + TQ() + TQ() + '</div>'),
+    txt: "No seu celular aparecem as cartas de todo mundo, menos as suas, que ficam de costas. Os outros sabem o que você tem, e você só descobre pelas dicas deles." },
+  { t: "Na sua vez, escolha uma", ilus: () => ILUS('<div class="tres"><div><span class="termo">Dar uma dica</span> para alguém</div><div><span class="termo">Acender</span>: colocar uma carta sua no céu</div><div><span class="termo">Guardar</span>: jogar uma carta sua fora</div></div>'),
+    txt: "Cada pessoa faz só uma dessas três coisas por vez. Depois a vez passa para quem está à sua esquerda." },
+  { t: "Dar uma dica", ilus: () => ILUS('<div class="tmao">' + TC("leao", 1, " marcada") + TC("virgem", 4) + TC("leao", 3, " marcada") + TC("touro", 1) + '</div><span class="fala">"Beto, estas duas são Leão."</span><span class="icos g">' + SVG_LUNETA(true) + '</span><span class="cap">Cada dica gasta 1 luneta. O grupo começa com 8.</span>'),
+    txt: "Toque numa carta de alguém e escolha dizer a constelação ou o número. O app aponta todas as cartas daquela pessoa que batem com a dica." },
+  { t: "Acender é colocar a carta no céu", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TQ("leao") + '</div><span class="seta-g">→</span>' + TCONST("leao", 1) + '</div><span class="cap">Você sabia que era Leão e o Leão estava vazio. Era o Leão 1: acendeu!</span>'),
+    txt: "Acender é pegar uma carta sua e colocar no céu, no meio da mesa. Você só vê qual é na hora. Se ela for a próxima estrela daquela constelação (o Leão está no 0 e a carta é Leão 1), ela fica lá e vale 1 ponto." },
+  { t: "Acendeu errado? Nuvem", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TC("leao", 3) + '</div><span class="seta-g">→</span>' + TCONST("leao", 1, " erro-c") + '</div><span class="cap">O Leão estava no 1. A próxima era a 2, não a 3.</span><span class="icos g">' + SVG_NUVEM(true) + SVG_NUVEM(false) + SVG_NUVEM(false) + '</span>'),
+    txt: "Se a carta não for a próxima estrela, ela vai para o descarte e o grupo ganha uma nuvem. Na 3ª nuvem o céu fecha e a partida acaba com 0 pontos. Na dúvida, peça mais dicas antes de acender." },
+  { t: "Guardar é jogar fora", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TQ() + '</div><span class="seta-g">→</span><span class="cap">descarte</span></div><span class="icos g">' + SVG_LUNETA(true) + '</span><span class="cap">+1 luneta de volta para o grupo</span>'),
+    txt: "Guardar é descartar uma carta sua sem colocar no céu. Ela sai do jogo e o grupo ganha 1 luneta de volta para dar mais dicas. Completar uma constelação também devolve 1 luneta." },
+  { t: "As cartas não mudam de lugar", ilus: () => ILUS('<div class="tmao">' + TQ() + TQ("virgem") + TQ() + TQ() + '</div><div class="ordem-cartas" style="width:208px;grid-template-columns:repeat(4,1fr)"><span>mais velha</span><span></span><span></span><span>mais nova</span></div>'),
+    txt: "Depois de acender ou guardar, você compra uma carta nova, que entra sempre na ponta da direita. Ninguém troca as cartas de lugar: é assim que todos lembram de quais cartas já tiveram dica." },
+  { t: "Como acaba", ilus: () => ILUS(ceu({ acesas: { escorpiao: 5, touro: 4, leao: 5, virgem: 3, gemeos: 5 } }) + '<span class="fala">5 + 4 + 5 + 3 + 5 = 22 pontos</span>'),
+    txt: "Quando o baralho acaba, cada pessoa joga mais uma vez. Os pontos são a soma das estrelas acesas, até 25. Não vale falar das cartas fora das dicas, fazer careta ou apontar." },
+  { t: "Níveis e pausa", ilus: () => "",
+    txt: "Fácil: o app lembra as dicas e anota o que elas descartam. Normal: lembra só as da última rodada. Difícil: nada fica anotado. Se alguém cair da internet, a partida pausa para todos e volta quando a pessoa voltar. Dá para rever este tutorial a qualquer hora no botão ? lá em cima." }
 ];
+const PASSO_ACENDER = PASSOS.findIndex(p => p.t.startsWith("Acender"));
 function folhaRegras() {
   if (S.regras == null) return "";
-  const k = S.regras, [t, txt] = PASSOS[k], ultimo = k === PASSOS.length - 1;
-  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Regras do Zodiac" data-stop="1"><div class="sheet-head"><h2>Regras</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
-    '<div class="passo"><span class="label">Passo ' + (k + 1) + ' de ' + PASSOS.length + '</span><h3>' + t + '</h3><p>' + txt + '</p></div>' +
+  const k = S.regras, p = PASSOS[k], ultimo = k === PASSOS.length - 1;
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Como se joga Zodiac" data-stop="1"><div class="sheet-head"><h2>Como se joga</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    '<div class="passo"><span class="label">Passo ' + (k + 1) + ' de ' + PASSOS.length + '</span><h3>' + p.t + '</h3>' + p.ilus() + '<p>' + p.txt + '</p></div>' +
     '<div class="pontos-passo">' + PASSOS.map((_, i) => '<i class="' + (i === k ? "on" : "") + '"></i>').join("") + '</div>' +
     '<div class="row">' + (k > 0 ? '<button class="btn btn-ghost" data-act="regras-prev">Voltar</button>' : '<button class="btn btn-ghost" data-act="regras-fechar">Fechar</button>') +
-    '<button class="btn btn-primary" data-act="' + (ultimo ? "regras-fechar" : "regras-next") + '">' + (ultimo ? "Entendi" : "Próximo") + '</button></div></div></div></div>';
+    '<button class="btn btn-primary" data-act="' + (ultimo ? "regras-fechar" : "regras-next") + '">' + (ultimo ? "Bora jogar" : "Próximo") + '</button></div></div></div></div>';
 }
 
 /* ===== Render ===== */
@@ -720,6 +768,9 @@ document.addEventListener("click", e => {
   switch (act) {
     case "home": location.href = "../"; return;
     case "regras": S.regras = 0; break;
+    case "regras-acender": S.regras = PASSO_ACENDER; break;
+    case "primeira-sim": gravar("zodiac-primeira-vez", "sim"); S.jaRespondeu = true; S.regras = 0; break;
+    case "primeira-nao": gravar("zodiac-primeira-vez", "nao"); S.jaRespondeu = true; break;
     case "regras-next": S.regras++; break;
     case "regras-prev": S.regras--; break;
     case "regras-fechar": S.regras = null; break;
