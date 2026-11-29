@@ -135,6 +135,28 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 
 .vez { text-align: center; font-weight: 700; padding: 10px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); }
 .vez.minha { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* Painel da vez: forte e amarelo na sua vez, calmo quando é a vez de outra pessoa */
+.painel-vez { border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.painel-vez.minha { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 3px solid var(--accent); box-shadow: 0 0 24px -6px var(--accent); }
+.painel-vez.outro { background: var(--surface); border: 1.5px dashed var(--line); color: var(--muted); text-align: center; }
+.painel-vez .grito { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: var(--accent); text-align: center; animation: pulsa 1.6s ease-in-out infinite; }
+.painel-vez .quem { font-weight: 700; color: var(--ink); font-size: 18px; }
+.acao { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--bg2); border: 2px solid var(--line); }
+.acao .ico svg { width: 24px; height: 24px; }
+.acao .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: none; background: var(--surface2); }
+.acao b { display: block; font-size: 18px; }
+.acao span.d { font-size: 13px; color: var(--muted); }
+.acao.dica { border-color: var(--virgem); } .acao.dica .ico { color: var(--virgem); }
+.acao.acender { border-color: var(--accent); } .acao.acender .ico { color: var(--accent); }
+.acao.descartar { border-color: var(--danger); } .acao.descartar .ico { color: var(--danger); }
+.acao[disabled] { opacity: .4; }
+.acao:active { transform: scale(.98); }
+.passo-acao { background: var(--bg2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; color: var(--ink); }
+.mao-box.alvo { border: 3px solid var(--accent); animation: pulsa-borda 1.4s ease-in-out infinite; }
+body.vez-minha::after { content: ""; position: fixed; inset: 0; border: 4px solid var(--accent); pointer-events: none; z-index: 30; }
+@keyframes pulsa { 50% { opacity: .65; } }
+@keyframes pulsa-borda { 50% { box-shadow: 0 0 18px -2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .painel-vez .grito, .mao-box.alvo { animation: none; } }
 .ultima { background: var(--bg2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
 .pausa { background: #3B2C00; border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 
@@ -248,6 +270,7 @@ const S = {
   aguardando: null,
   sel: null, // { tipo: "minha" | "outro", pid, carta }
   regras: null, // número do passo aberto
+  modo: null, // ação escolhida no painel da vez: "dica" | "acender" | "descartar"
   jaRespondeu: ler("zodiac-primeira-vez", null) != null, // já respondeu "É a primeira vez?"
   confirmar: null, // "recomecar" | "sair" | "mesa"
   primeiro: null,
@@ -300,6 +323,7 @@ function receber(m) {
     S.estado = m.sala; S.voce = m.voce; S.conexao = "on"; S.escolherLugar = null; S.aguardando = null; S.erro = "";
     avisarVez(antes, m.sala);
     if (S.sel && !selValida()) S.sel = null;
+    if (!m.sala.jogo || m.sala.jogo.daVez !== m.voce || m.sala.fase !== "jogo") S.modo = null;
     manterTelaAcesa();
   } else if (m.t === "erro") {
     S.erro = m.msg;
@@ -399,7 +423,7 @@ function descrever(r) {
   }
   const carta = CONST[r.carta.c].nome + " " + r.carta.n;
   if (r.tipo === "acender") return r.ok ? quem + " acendeu " + carta + (r.bonus ? " e completou a constelação: +1 luneta" : "") : quem + " tentou " + carta + ", mas não era a próxima estrela: +1 nuvem";
-  return quem + " guardou " + carta + ": +1 luneta";
+  return quem + " descartou " + carta + ": +1 luneta";
 }
 
 // O que o dono da carta sabe, pelas marcas visíveis.
@@ -569,8 +593,11 @@ function cartaFrente(x, extraCls, act, pid) {
 function cartaCostas(x, extraCls, i) {
   const k = saber(x.marcas);
   const estilo = k.c ? ' style="' + corVar(k.c) + '"' : "";
-  const nao = [...k.naoC.map(c => CONST[c].sim), ...k.naoN].join(" ");
-  const nota = x.nota ? '<span class="nota">' + (x.nota.c ? CONST[x.nota.c].sim : "") + (x.nota.n || "") + '?</span>' : "";
+  const nc = new Set(k.naoC), nn = new Set(k.naoN);
+  if (x.nota && !k.c) (x.nota.naoC || []).forEach(c => nc.add(c));
+  if (x.nota && !k.n) (x.nota.naoN || []).forEach(n => nn.add(n));
+  const nao = [...[...nc].map(c => CONST[c].sim), ...[...nn].sort()].join(" ");
+  const nota = x.nota && (x.nota.c || x.nota.n) ? '<span class="nota">' + (x.nota.c ? CONST[x.nota.c].sim : "") + (x.nota.n || "") + '?</span>' : "";
   const rotulo = "Sua carta " + (i + 1) + (k.c ? ", " + CONST[k.c].nome : "") + (k.n ? ", número " + k.n : "");
   return '<button class="carta costas' + (k.c || k.n ? " sabida" : "") + extraCls + '"' + estilo + ' data-act="minha" data-v="' + x.id + '" aria-label="' + rotulo + '">' + nota +
     (k.n ? '<span class="num">' + k.n + '</span>' : (k.c ? "" : '<span class="q">?</span>')) +
@@ -602,21 +629,42 @@ function telaJogo() {
 
   const maosOutros = outros.map((p, k) => {
     const pj = st.jogadores.find(x => x.id === p) || {};
-    return '<div class="mao-box' + (j.daVez === p ? " davez" : "") + '"><div class="mao-head"><span class="dot' + (pj.conectado ? " on" : "") + '"></span>' + esc(pj.nome) + (j.daVez === p ? ' <span class="tag">na vez</span>' : "") +
+    return '<div class="mao-box' + (j.daVez === p ? " davez" : "") + (minhaVez && S.modo === "dica" ? " alvo" : "") + '"><div class="mao-head"><span class="dot' + (pj.conectado ? " on" : "") + '"></span>' + esc(pj.nome) + (j.daVez === p ? ' <span class="tag">na vez</span>' : "") +
       '<span class="seq">' + (k === 0 ? "joga depois de você" : (k + 1) + "º depois de você") + '</span></div>' +
       '<div class="mao">' + j.maos[p].map(x => cartaFrente(x, (marcadas.has(x.id) ? " marcada" : "") + (previa.has(x.id) ? " previa" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), "outro", p)).join("") + '</div>' + ordemCartas(j.maos[p].length) + '</div>';
   }).join("");
 
-  const minhaMao = '<div class="mao-box' + (minhaVez ? " davez" : "") + '"><div class="mao-head">Sua mão<span class="seq">toque numa carta</span></div><div class="mao">' +
+  const minhaMao = '<div id="minha-mao" class="mao-box' + (minhaVez ? " davez" : "") + (minhaVez && (S.modo === "acender" || S.modo === "descartar") ? " alvo" : "") + '"><div class="mao-head">Sua mão<span class="seq">toque numa carta</span></div><div class="mao">' +
     j.maos[S.voce].map((x, i) => cartaCostas(x, (marcadas.has(x.id) ? " marcada" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), i)).join("") + '</div>' + ordemCartas(j.maos[S.voce].length) + '</div>';
 
-  const vez = '<div class="vez' + (minhaVez ? " minha" : "") + '">' + (minhaVez ? "Sua vez: dê uma dica (toque na carta de alguém) ou toque numa carta sua para acender (pôr no céu) ou guardar." : "Vez de " + esc(nomeDe(j.daVez))) + '</div>';
+  const vez = painelVez(j, minhaVez, pausada);
 
   const extra = '<button class="text-btn" data-act="' + (st.pausa && st.pausa.manual ? "despausar" : "pausar") + '">' + (st.pausa && st.pausa.manual ? "▶ Voltar" : "⏸ Pausar") + '</button>' +
     (souCriador() ? '<button class="text-btn" data-act="pedir-recomecar" aria-label="Recomeçar">↻</button>' : "");
 
   return topbar("Zodiac", extra) + pedidosLugar() + blocoErro() + pausa + ceu(j) + statusMesa(j) +
     (ult ? '<div class="ultima">' + descrever(ult) + '</div>' : "") + vez + maosOutros + minhaMao + extrasMesa(j) + folhaSelecao(j, minhaVez, pausada);
+}
+
+// Na sua vez: aviso grande e as 3 ações em botões. Fora da sua vez: um aviso calmo de quem joga.
+function painelVez(j, minhaVez, pausada) {
+  if (!minhaVez || pausada) {
+    return '<div class="painel-vez outro"><span>Agora é a vez de</span><span class="quem">' + esc(nomeDe(j.daVez)) + '</span><span class="small">Espere e acompanhe. Seu celular vibra quando chegar a sua vez.</span></div>';
+  }
+  const M = {
+    dica: ["Dar uma dica", "Toque numa carta de outra pessoa lá em cima. Depois escolha dizer a constelação ou o número."],
+    acender: ["Acender (colocar no céu)", "Toque na carta da sua mão que você quer colocar no céu."],
+    descartar: ["Descartar", "Toque na carta da sua mão que você quer jogar fora."]
+  };
+  if (S.modo) {
+    return '<div class="painel-vez minha"><div class="grito">É a sua vez!</div><div class="passo-acao"><b>' + M[S.modo][0] + '</b><span class="small">' + M[S.modo][1] + '</span>' +
+      '<button class="btn btn-ghost small" data-act="modo" data-v="">Trocar de ação</button></div></div>';
+  }
+  const semLuneta = j.lunetas === 0, cheio = j.lunetas >= 8;
+  return '<div class="painel-vez minha"><div class="grito">É a sua vez!</div><span class="small center">Escolha uma das 3 ações:</span>' +
+    '<button class="acao dica" data-act="modo" data-v="dica"' + (semLuneta ? " disabled" : "") + '><span class="ico">' + SVG_LUNETA(true) + '</span><span><b>Dar uma dica</b><span class="d">' + (semLuneta ? "Sem lunetas: acenda ou descarte." : "Ajude alguém a saber uma carta. Gasta 1 luneta.") + '</span></span></button>' +
+    '<button class="acao acender" data-act="modo" data-v="acender"><span class="ico">✦</span><span><b>Acender</b><span class="d">Colocar uma carta sua no céu. Se não for a próxima estrela, vira nuvem.</span></span></button>' +
+    '<button class="acao descartar" data-act="modo" data-v="descartar"' + (cheio ? " disabled" : "") + '><span class="ico">✕</span><span><b>Descartar</b><span class="d">' + (cheio ? "Com as 8 lunetas livres não dá para descartar." : "Jogar uma carta sua fora e ganhar 1 luneta.") + '</span></span></button></div>';
 }
 
 // Mão em ordem de chegada, como na mesa de verdade: a mais velha à esquerda, a nova entra à direita.
@@ -656,7 +704,7 @@ function folhaSelecao(j, minhaVez, pausada) {
       '<div class="row"><button class="btn ' + (d && d.cor ? "btn-primary" : "btn-ghost") + ' small" data-act="previa-cor" data-v="' + x.c + '">' + CONST[x.c].sim + ' ' + CONST[x.c].nome + ' · ' + qtdCor + '</button>' +
       '<button class="btn ' + (d && d.numero ? "btn-primary" : "btn-ghost") + ' small" data-act="previa-num" data-v="' + x.n + '">Número ' + x.n + ' · ' + qtdNum + '</button></div>' +
       (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para dar dica.") + '</p>' : "") +
-      (j.lunetas === 0 && !travado ? '<p class="small muted center">Sem lunetas: acenda ou guarde uma carta sua.</p>' : "") +
+      (j.lunetas === 0 && !travado ? '<p class="small muted center">Sem lunetas: acenda ou descarte uma carta sua.</p>' : "") +
       '<button class="btn btn-primary" data-act="dar-dica"' + (!d || travado || j.lunetas === 0 ? " disabled" : "") + '>Dar a dica (gasta 1 luneta)</button>';
   } else {
     const mao = j.maos[S.voce];
@@ -666,13 +714,16 @@ function folhaSelecao(j, minhaVez, pausada) {
     const anota = S.estado.nivel !== "dificil";
     const nota = x.nota || {};
     corpo =
-      '<div class="row"><button class="btn btn-primary btn-2l" data-act="acender"' + (travado ? " disabled" : "") + '>Acender<small>pôr no céu</small></button>' +
-      '<button class="btn btn-ghost btn-2l" data-act="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Guardar<small>descartar · +1 luneta</small></button></div>' +
-      '<div class="explica"><b>Acender</b> é colocar esta carta no céu, no meio da mesa. Se ela for a próxima estrela da constelação, fica lá e vale ponto. Se não for, vira uma nuvem. <b>Guardar</b> é jogar a carta fora para ganhar 1 luneta. <button class="termo" data-act="regras-acender">Ver desenho</button></div>' +
-      (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para acender ou guardar.") + '</p>' : (j.lunetas >= 8 ? '<p class="small muted center">Com as 8 lunetas livres não dá para guardar.</p>' : "")) +
+      '<div class="row">' + (S.modo !== "descartar" ? '<button class="btn btn-primary btn-2l" data-act="acender"' + (travado ? " disabled" : "") + '>Acender esta carta<small>colocar no céu</small></button>' : "") +
+      (S.modo !== "acender" ? '<button class="btn ' + (S.modo === "descartar" ? "btn-danger" : "btn-ghost") + ' btn-2l" data-act="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Descartar esta carta<small>jogar fora · +1 luneta</small></button>' : "") + '</div>' +
+      '<div class="explica"><b>Acender</b> é colocar esta carta no céu, no meio da mesa. Se ela for a próxima estrela da constelação, fica lá e vale ponto. Se não for, vira uma nuvem. <b>Descartar</b> é jogar a carta fora para ganhar 1 luneta. <button class="termo" data-act="regras-acender">Ver desenho</button></div>' +
+      (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para acender ou descartar.") + '</p>' : (j.lunetas >= 8 ? '<p class="small muted center">Com as 8 lunetas livres não dá para descartar.</p>' : "")) +
       (anota ? '<div class="label">Sua suspeita (só você vê)</div><div class="chips">' + CORES.map(c => '<button class="chip' + (nota.c === c ? " on" : "") + '" style="' + corVar(c) + '" data-act="nota-cor" data-v="' + c + '">' + CONST[c].sim + ' ' + CONST[c].nome + '</button>').join("") + '</div>' +
         '<div class="chips">' + [1, 2, 3, 4, 5].map(n => '<button class="chip' + (nota.n === n ? " on" : "") + '" data-act="nota-num" data-v="' + n + '">' + n + '</button>').join("") +
-        (x.nota ? '<button class="chip" data-act="nota-limpar">Limpar</button>' : "") + '</div>' : '<p class="small muted">No Difícil não tem anotação: guarde na cabeça.</p>');
+        '</div>' +
+        '<div class="label">Não é (só você vê)</div><div class="chips">' + CORES.map(c => '<button class="chip' + ((nota.naoC || []).includes(c) ? " on" : "") + '" style="' + corVar(c) + '" data-act="nota-nao-cor" data-v="' + c + '">' + CONST[c].sim + '</button>').join("") +
+        [1, 2, 3, 4, 5].map(n => '<button class="chip' + ((nota.naoN || []).includes(n) ? " on" : "") + '" data-act="nota-nao-num" data-v="' + n + '">' + n + '</button>').join("") + '</div>' +
+        (x.nota ? '<button class="chip" data-act="nota-limpar">Limpar anotações</button>' : "") : '<p class="small muted">No Difícil não tem anotação: guarde na cabeça.</p>');
   }
   return '<div class="sheet-bg" data-act="fechar-sel"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '" data-stop="1"><div class="sheet-head"><h2>' + esc(titulo) + '</h2><button class="icon-btn" data-act="fechar-sel" aria-label="Fechar">×</button></div><div class="sheet-body">' + corpo + '</div></div></div>';
 }
@@ -699,18 +750,18 @@ const PASSOS = [
     txt: "Todos jogam juntos, no mesmo time. No meio da mesa fica o céu, com cinco constelações. Cada uma precisa receber as estrelas 1, 2, 3, 4 e 5, nessa ordem. A estrela 5 é a famosa: Antares, Aldebarã, Régulo, Spica e Pólux." },
   { t: "Você não vê as suas cartas", ilus: () => ILUS('<span class="cap">Cartas do Beto: você vê</span><div class="tmao">' + TC("leao", 1) + TC("virgem", 4) + TC("leao", 3) + TC("touro", 1) + '</div><span class="cap">Suas cartas: só os outros veem</span><div class="tmao">' + TQ() + TQ() + TQ() + TQ() + '</div>'),
     txt: "No seu celular aparecem as cartas de todo mundo, menos as suas, que ficam de costas. Os outros sabem o que você tem, e você só descobre pelas dicas deles." },
-  { t: "Na sua vez, escolha uma", ilus: () => ILUS('<div class="tres"><div><span class="termo">Dar uma dica</span> para alguém</div><div><span class="termo">Acender</span>: colocar uma carta sua no céu</div><div><span class="termo">Guardar</span>: jogar uma carta sua fora</div></div>'),
-    txt: "Cada pessoa faz só uma dessas três coisas por vez. Depois a vez passa para quem está à sua esquerda." },
+  { t: "Na sua vez, escolha uma", ilus: () => ILUS('<div class="tres"><div><span class="termo">Dar uma dica</span> para alguém</div><div><span class="termo">Acender</span>: colocar uma carta sua no céu</div><div><span class="termo">Descartar</span>: jogar uma carta sua fora</div></div>'),
+    txt: "Na sua vez, a tela fica amarela e aparecem três botões grandes, um para cada ação. Cada pessoa faz só uma por vez. Depois a vez passa para quem está à sua esquerda." },
   { t: "Dar uma dica", ilus: () => ILUS('<div class="tmao">' + TC("leao", 1, " marcada") + TC("virgem", 4) + TC("leao", 3, " marcada") + TC("touro", 1) + '</div><span class="fala">"Beto, estas duas são Leão."</span><span class="icos g">' + SVG_LUNETA(true) + '</span><span class="cap">Cada dica gasta 1 luneta. O grupo começa com 8.</span>'),
     txt: "Toque numa carta de alguém e escolha dizer a constelação ou o número. O app aponta todas as cartas daquela pessoa que batem com a dica." },
   { t: "Acender é colocar a carta no céu", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TQ("leao") + '</div><span class="seta-g">→</span>' + TCONST("leao", 1) + '</div><span class="cap">Você sabia que era Leão e o Leão estava vazio. Era o Leão 1: acendeu!</span>'),
     txt: "Acender é pegar uma carta sua e colocar no céu, no meio da mesa. Você só vê qual é na hora. Se ela for a próxima estrela daquela constelação (o Leão está no 0 e a carta é Leão 1), ela fica lá e vale 1 ponto." },
   { t: "Acendeu errado? Nuvem", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TC("leao", 3) + '</div><span class="seta-g">→</span>' + TCONST("leao", 1, " erro-c") + '</div><span class="cap">O Leão estava no 1. A próxima era a 2, não a 3.</span><span class="icos g">' + SVG_NUVEM(true) + SVG_NUVEM(false) + SVG_NUVEM(false) + '</span>'),
     txt: "Se a carta não for a próxima estrela, ela vai para o descarte e o grupo ganha uma nuvem. Na 3ª nuvem o céu fecha e a partida acaba com 0 pontos. Na dúvida, peça mais dicas antes de acender." },
-  { t: "Guardar é jogar fora", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TQ() + '</div><span class="seta-g">→</span><span class="cap">descarte</span></div><span class="icos g">' + SVG_LUNETA(true) + '</span><span class="cap">+1 luneta de volta para o grupo</span>'),
-    txt: "Guardar é descartar uma carta sua sem colocar no céu. Ela sai do jogo e o grupo ganha 1 luneta de volta para dar mais dicas. Completar uma constelação também devolve 1 luneta." },
+  { t: "Descartar é jogar fora", ilus: () => ILUS('<div class="linha-ilus"><div class="tmao">' + TQ() + '</div><span class="seta-g">→</span><span class="cap">descarte</span></div><span class="icos g">' + SVG_LUNETA(true) + '</span><span class="cap">+1 luneta de volta para o grupo</span>'),
+    txt: "Descartar é jogar fora uma carta sua sem colocar no céu. Ela sai do jogo e o grupo ganha 1 luneta de volta para dar mais dicas. Completar uma constelação também devolve 1 luneta." },
   { t: "As cartas não mudam de lugar", ilus: () => ILUS('<div class="tmao">' + TQ() + TQ("virgem") + TQ() + TQ() + '</div><div class="ordem-cartas" style="width:208px;grid-template-columns:repeat(4,1fr)"><span>mais velha</span><span></span><span></span><span>mais nova</span></div>'),
-    txt: "Depois de acender ou guardar, você compra uma carta nova, que entra sempre na ponta da direita. Ninguém troca as cartas de lugar: é assim que todos lembram de quais cartas já tiveram dica." },
+    txt: "Depois de acender ou descartar, você compra uma carta nova, que entra sempre na ponta da direita. Ninguém troca as cartas de lugar: é assim que todos lembram de quais cartas já tiveram dica." },
   { t: "Como acaba", ilus: () => ILUS(ceu({ acesas: { escorpiao: 5, touro: 4, leao: 5, virgem: 3, gemeos: 5 } }) + '<span class="fala">5 + 4 + 5 + 3 + 5 = 22 pontos</span>'),
     txt: "Quando o baralho acaba, cada pessoa joga mais uma vez. Os pontos são a soma das estrelas acesas, até 25. Não vale falar das cartas fora das dicas, fazer careta ou apontar." },
   { t: "Níveis e pausa", ilus: () => "",
@@ -742,6 +793,8 @@ function render() {
   else html = telaJogo();
   const aviso = S.sessao && S.estado && S.conexao !== "on" ? '<div class="conexao" role="status">Reconectando…</div>' : "";
   app.innerHTML = html + folhaRegras() + aviso;
+  const vezMinha = !!(S.estado && S.estado.fase === "jogo" && S.estado.jogo && S.estado.jogo.daVez === S.voce && !S.estado.pausa);
+  document.body.classList.toggle("vez-minha", vezMinha);
   if (foco) { const el = app.querySelector('[data-campo="' + foco + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } }
   const qr = document.getElementById("qr");
   if (qr && window.QRCode) new QRCode(qr, { text: linkSala(), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
@@ -768,6 +821,12 @@ document.addEventListener("click", e => {
   switch (act) {
     case "home": location.href = "../"; return;
     case "regras": S.regras = 0; break;
+    case "modo": {
+      S.modo = v || null; S.sel = null; render();
+      const alvoEl = S.modo === "dica" ? document.querySelector(".mao-box.alvo") : S.modo ? document.getElementById("minha-mao") : null;
+      if (alvoEl) alvoEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     case "regras-acender": S.regras = PASSO_ACENDER; break;
     case "primeira-sim": gravar("zodiac-primeira-vez", "sim"); S.jaRespondeu = true; S.regras = 0; break;
     case "primeira-nao": gravar("zodiac-primeira-vez", "nao"); S.jaRespondeu = true; break;
@@ -814,17 +873,21 @@ document.addEventListener("click", e => {
     case "fechar-sel": S.sel = null; break;
     case "previa-cor": S.sel.dica = { cor: v }; break;
     case "previa-num": S.sel.dica = { numero: Number(v) }; break;
-    case "dar-dica": enviar({ t: "jogada", acao: { tipo: "dica", alvo: S.sel.pid, ...S.sel.dica } }); S.sel = null; break;
-    case "acender": enviar({ t: "jogada", acao: { tipo: "acender", carta: S.sel.carta } }); S.sel = null; break;
-    case "guardar": enviar({ t: "jogada", acao: { tipo: "guardar", carta: S.sel.carta } }); S.sel = null; break;
-    case "nota-cor": case "nota-num": case "nota-limpar": {
+    case "dar-dica": S.modo = null; enviar({ t: "jogada", acao: { tipo: "dica", alvo: S.sel.pid, ...S.sel.dica } }); S.sel = null; break;
+    case "acender": enviar({ t: "jogada", acao: { tipo: "acender", carta: S.sel.carta } }); S.sel = null; S.modo = null; break;
+    case "guardar": enviar({ t: "jogada", acao: { tipo: "guardar", carta: S.sel.carta } }); S.sel = null; S.modo = null; break;
+    case "nota-cor": case "nota-num": case "nota-nao-cor": case "nota-nao-num": case "nota-limpar": {
       const x = j.maos[S.voce].find(y => y.id === S.sel.carta);
-      const n = { ...(x.nota || { c: null, n: null }) };
+      const o = x.nota || {};
+      const n = { c: o.c || null, n: o.n || null, naoC: [...(o.naoC || [])], naoN: [...(o.naoN || [])] };
+      const troca = (arr, val) => arr.includes(val) ? arr.filter(y => y !== val) : [...arr, val];
       if (act === "nota-cor") n.c = n.c === v ? null : v;
       if (act === "nota-num") n.n = n.n === Number(v) ? null : Number(v);
-      if (act === "nota-limpar") { n.c = null; n.n = null; }
-      x.nota = n.c || n.n ? n : null;
-      enviar({ t: "jogada", acao: { tipo: "anotar", carta: x.id, c: n.c, n: n.n } });
+      if (act === "nota-nao-cor") n.naoC = troca(n.naoC, v);
+      if (act === "nota-nao-num") n.naoN = troca(n.naoN, Number(v)).sort();
+      if (act === "nota-limpar") { n.c = null; n.n = null; n.naoC = []; n.naoN = []; }
+      x.nota = n.c || n.n || n.naoC.length || n.naoN.length ? n : null;
+      enviar({ t: "jogada", acao: { tipo: "anotar", carta: x.id, c: n.c, n: n.n, naoC: n.naoC, naoN: n.naoN } });
       break;
     }
     case "nada": return;

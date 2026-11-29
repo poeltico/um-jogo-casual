@@ -209,3 +209,13 @@ test("anotações de suspeita: só o dono vê e não existem no Difícil", () =>
   j.nivel = "dificil";
   assert.throws(() => agir(j, "a", { tipo: "anotar", carta: 100, n: 2 }), /Difícil/);
 });
+
+test("anotação do complemento à mão (\"não é Leão\", \"não é 1\")", () => {
+  const j = jogoFixo({ a: [["leao", 1]], b: [["touro", 1]] }, []);
+  agir(j, "a", { tipo: "anotar", carta: 100, naoC: ["touro", "virgem"], naoN: [3, 1] });
+  assert.deepEqual(visaoDe(j, "a").maos.a[0].nota, { c: null, n: null, naoC: ["touro", "virgem"], naoN: [1, 3] });
+  assert.throws(() => agir(j, "a", { tipo: "anotar", carta: 100, naoC: ["sol"] }), /desconhecida/);
+  assert.throws(() => agir(j, "a", { tipo: "anotar", carta: 100, naoN: [7] }), /desconhecido/);
+  agir(j, "a", { tipo: "anotar", carta: 100, naoC: [], naoN: [] });
+  assert.equal(visaoDe(j, "a").maos.a[0].nota, null);
+});

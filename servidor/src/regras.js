@@ -172,8 +172,9 @@ function guardar(j, pid, cartaId) {
 }
 
 // Suspeitas que a própria pessoa anota nas suas cartas (só Fácil e Normal).
-// nota: { c: constelação ou null, n: número ou null }. Só o dono vê.
-function anotar(j, pid, { carta, c, n }) {
+// nota: { c: constelação ou null, n: número ou null, naoC: [...], naoN: [...] }. Só o dono vê.
+// naoC/naoN são o complemento que a pessoa marca à mão ("não é Leão", "não é 1").
+function anotar(j, pid, { carta, c, n, naoC, naoN }) {
   exigir(j.nivel !== "dificil", "No modo Difícil não tem anotação: é tudo de cabeça.");
   const mao = j.maos[pid];
   exigir(mao, "Você não está nesta partida.");
@@ -181,7 +182,12 @@ function anotar(j, pid, { carta, c, n }) {
   exigir(x, "Essa carta não está na sua mão.");
   exigir(c == null || CONSTELACOES.includes(c), "Constelação desconhecida.");
   exigir(n == null || [1, 2, 3, 4, 5].includes(n), "Número desconhecido.");
-  x.nota = c == null && n == null ? null : { c: c ?? null, n: n ?? null };
+  naoC = Array.isArray(naoC) ? [...new Set(naoC)] : [];
+  naoN = Array.isArray(naoN) ? [...new Set(naoN)] : [];
+  exigir(naoC.every(k => CONSTELACOES.includes(k)), "Constelação desconhecida.");
+  exigir(naoN.every(k => [1, 2, 3, 4, 5].includes(k)), "Número desconhecido.");
+  const vazia = c == null && n == null && !naoC.length && !naoN.length;
+  x.nota = vazia ? null : { c: c ?? null, n: n ?? null, ...(naoC.length || naoN.length ? { naoC, naoN: naoN.sort() } : {}) };
   return null;
 }
 
