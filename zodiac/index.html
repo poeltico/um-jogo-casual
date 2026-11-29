@@ -136,27 +136,77 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .vez { text-align: center; font-weight: 700; padding: 10px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); }
 .vez.minha { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 /* Painel da vez: forte e amarelo na sua vez, calmo quando é a vez de outra pessoa */
-.painel-vez { border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.painel-vez.minha { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 3px solid var(--accent); box-shadow: 0 0 24px -6px var(--accent); }
-.painel-vez.outro { background: var(--surface); border: 1.5px dashed var(--line); color: var(--muted); text-align: center; }
-.painel-vez .grito { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: var(--accent); text-align: center; animation: pulsa 1.6s ease-in-out infinite; }
-.painel-vez .quem { font-weight: 700; color: var(--ink); font-size: 18px; }
-.acao { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--bg2); border: 2px solid var(--line); }
-.acao .ico svg { width: 24px; height: 24px; }
-.acao .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: none; background: var(--surface2); }
-.acao b { display: block; font-size: 18px; }
-.acao span.d { font-size: 13px; color: var(--muted); }
+.painel-vez { border-radius: 16px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+.painel-vez.minha { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 3px solid var(--accent); box-shadow: 0 0 20px -6px var(--accent); }
+.painel-vez.outro { background: var(--surface); border: 1.5px dashed var(--line); color: var(--muted); text-align: center; font-size: 15px; display: block; }
+.painel-vez.outro b { color: var(--ink); }
+.painel-vez .grito { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1; color: var(--accent); text-align: center; animation: pulsa 1.6s ease-in-out infinite; }
+.acoes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.acao { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; border-radius: 14px; background: var(--bg2); border: 2px solid var(--line); min-height: 64px; }
+.acao .ico { font-size: 18px; line-height: 1; height: 22px; display: grid; place-items: center; }
+.acao .ico svg { width: 22px; height: 22px; }
+.acao b { font-size: 15px; }
+.acao .d { font-size: 11px; color: var(--muted); }
 .acao.dica { border-color: var(--virgem); } .acao.dica .ico { color: var(--virgem); }
 .acao.acender { border-color: var(--accent); } .acao.acender .ico { color: var(--accent); }
 .acao.descartar { border-color: var(--danger); } .acao.descartar .ico { color: var(--danger); }
 .acao[disabled] { opacity: .4; }
-.acao:active { transform: scale(.98); }
-.passo-acao { background: var(--bg2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; color: var(--ink); }
-.mao-box.alvo { border: 3px solid var(--accent); animation: pulsa-borda 1.4s ease-in-out infinite; }
+.acao:active { transform: scale(.97); }
+.passo-acao { background: var(--bg2); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+.passo-acao > span { flex: 1; }
 body.vez-minha::after { content: ""; position: fixed; inset: 0; border: 4px solid var(--accent); pointer-events: none; z-index: 30; }
+
+/* Tela da partida: tudo numa tela, como uma mesa de poker. Você embaixo, os outros em volta, o céu no meio. */
+#app:has(.tela-jogo) { padding-block: 6px 6px; }
+.tela-jogo { display: flex; flex-direction: column; gap: 6px; min-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); --cw: clamp(26px, min(9.4vw, 6.4dvh), 60px); --ce: clamp(48px, min(17vw, 10dvh), 88px); }
+.tela-jogo .topbar .icon-btn, .tela-jogo .topbar .text-btn { height: 38px; }
+.tela-jogo .topbar .icon-btn { width: 38px; }
+.mesa-grid { flex: 1; display: grid; gap: 6px; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr; grid-template-areas: "t1 t1 t1" "l m r"; min-height: 0; }
+.mesa-grid.n1 { grid-template-areas: "t1 t1 t1" ". m ."; }
+.mesa-grid.n2 { grid-template-rows: 1fr; grid-template-areas: "l m r"; }
+.mesa-grid.n4 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "t1 t1 t2 t2" "l m m r"; }
+.assento { position: relative; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 4px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.assento.davez { border-color: var(--accent); box-shadow: 0 0 12px -4px var(--accent); }
+.assento.alvo, .eu.alvo { border: 3px solid var(--accent); animation: pulsa-borda 1.4s ease-in-out infinite; }
+.assento-nome { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; max-width: 100%; }
+.assento-nome .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assento.lado .assento-nome { flex-direction: column; font-size: 11px; max-width: calc(var(--cw) + 14px); }
+.assento.lado .assento-nome .nm { max-width: 100%; text-align: center; }
+.vez-tag { font-size: 10px; padding: 1px 6px; background: var(--accent); color: var(--accent-ink); }
+.velha { font-size: 9px; color: var(--muted); line-height: 1; min-height: 9px; align-self: flex-start; }
+.assento.lado .velha { align-self: center; }
+.assento.lado { justify-content: center; }
+.mao-m { display: flex; gap: 4px; justify-content: center; }
+.assento.lado .mao-m { flex-direction: column; }
+.mao-m .carta { width: var(--cw); border-radius: 8px; border-width: 1.5px; }
+.mao-m .carta .num { font-size: calc(var(--cw) * .55); }
+.mao-m .carta .sim { font-size: calc(var(--cw) * .36); }
+.mao-m .carta .sabe { font-size: 8px; top: 1px; left: 1px; right: 1px; }
+.mesa { background: radial-gradient(ellipse at 50% 40%, #24307a, #141a48 75%); border: 2px solid var(--line); border-radius: 26px; padding: 8px 6px; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+.mesa .ceu { gap: 4px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mesa .const { overflow: hidden; }
+.mesa .const { padding: 5px 1px; border-radius: 10px; background: #0b0f2a99; }
+.mesa .const .sim, .mesa .const .n { font-size: 18px; }
+.mesa .const .nm { font-size: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mesa .estrelas i { width: 5px; height: 5px; }
+.mesa-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; font-size: 12px; }
+.mesa-status .icos svg { width: 11px; height: 11px; }
+.mesa-status .perigo { color: var(--danger); }
+.mesa .ultima { font-size: 12px; padding: 5px 8px; text-align: center; }
+.mesa-botoes { display: flex; gap: 6px; justify-content: center; }
+.mesa-botoes .text-btn { height: 30px; font-size: 12px; padding: 0 10px; border-radius: 10px; }
+.eu { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 4px; flex: none; }
+.eu.davez { border-color: var(--accent); }
+.eu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; }
+.mao-eu { display: grid; grid-template-columns: repeat(5, minmax(0, var(--ce))); gap: 6px; justify-content: center; }
+.mao-eu .carta { border-radius: 10px; }
+.mao-eu .carta .num { font-size: calc(var(--ce) * .42); }
+.mao-eu .carta .q { font-size: 20px; }
+@media (min-height: 800px) and (min-width: 440px) { .mesa .const .sim, .mesa .const .n { font-size: 24px; } .mesa .const .nm { font-size: 11px; } .mesa-status { font-size: 14px; } .mesa .estrelas i { width: 7px; height: 7px; } .mesa { gap: 10px; } }
+@media (max-height: 700px) { .tela-jogo, .mesa-grid { gap: 4px; } .assento { padding: 2px 4px 4px; } .mao-m { gap: 3px; } .tela-jogo { --ce: clamp(44px, min(15vw, 8.4dvh), 60px); --cw: clamp(24px, min(8.6vw, 5dvh), 34px); } .mesa .const .nm { display: none; } .painel-vez .grito { font-size: 19px; } .acao { min-height: 56px; } .acao .d { display: none; } }
 @keyframes pulsa { 50% { opacity: .65; } }
 @keyframes pulsa-borda { 50% { box-shadow: 0 0 18px -2px var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .painel-vez .grito, .mao-box.alvo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .painel-vez .grito, .assento.alvo, .eu.alvo { animation: none; } }
 .ultima { background: var(--bg2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
 .pausa { background: #3B2C00; border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 
@@ -270,6 +320,7 @@ const S = {
   aguardando: null,
   sel: null, // { tipo: "minha" | "outro", pid, carta }
   regras: null, // número do passo aberto
+  info: null, // folha aberta na mesa: "descarte" | "hist"
   modo: null, // ação escolhida no painel da vez: "dica" | "acender" | "descartar"
   jaRespondeu: ler("zodiac-primeira-vez", null) != null, // já respondeu "É a primeira vez?"
   confirmar: null, // "recomecar" | "sair" | "mesa"
@@ -617,6 +668,7 @@ function telaJogo() {
     for (const x of alvo) if (S.sel.dica.cor ? x.c === S.sel.dica.cor : x.n === S.sel.dica.numero) previa.add(x.id);
   }
   const iMeu = j.ordem.indexOf(S.voce);
+  // Sentido horário a partir de você: quem joga depois de você senta à sua esquerda.
   const outros = j.ordem.map((_, k) => j.ordem[(iMeu + 1 + k) % j.ordem.length]).filter(p => p !== S.voce);
 
   let pausa = "";
@@ -627,61 +679,80 @@ function telaJogo() {
       (!faltam.length || st.pausa.manual ? '<button class="btn btn-primary small" data-act="despausar">Continuar a partida</button>' : "") + '</div>';
   }
 
-  const maosOutros = outros.map((p, k) => {
+  // Lugares ao redor da mesa, como no poker: esquerda, topo e direita, em sentido horário.
+  const LUGARES = { 1: ["t1"], 2: ["l", "r"], 3: ["l", "t1", "r"], 4: ["l", "t1", "t2", "r"] }[outros.length] || ["t1"];
+  const assentos = outros.map((p, k) => {
     const pj = st.jogadores.find(x => x.id === p) || {};
-    return '<div class="mao-box' + (j.daVez === p ? " davez" : "") + (minhaVez && S.modo === "dica" ? " alvo" : "") + '"><div class="mao-head"><span class="dot' + (pj.conectado ? " on" : "") + '"></span>' + esc(pj.nome) + (j.daVez === p ? ' <span class="tag">na vez</span>' : "") +
-      '<span class="seq">' + (k === 0 ? "joga depois de você" : (k + 1) + "º depois de você") + '</span></div>' +
-      '<div class="mao">' + j.maos[p].map(x => cartaFrente(x, (marcadas.has(x.id) ? " marcada" : "") + (previa.has(x.id) ? " previa" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), "outro", p)).join("") + '</div>' + ordemCartas(j.maos[p].length) + '</div>';
+    const lugar = LUGARES[k], lado = lugar === "l" || lugar === "r";
+    const cartas = j.maos[p].map(x => cartaFrente(x, (marcadas.has(x.id) ? " marcada" : "") + (previa.has(x.id) ? " previa" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), "outro", p)).join("");
+    return '<div class="assento ' + (lado ? "lado" : "topo") + (j.daVez === p ? " davez" : "") + (minhaVez && S.modo === "dica" ? " alvo" : "") + '" style="grid-area:' + lugar + '">' +
+      '<div class="assento-nome"><span class="dot' + (pj.conectado ? " on" : "") + '"></span><span class="nm">' + esc(pj.nome) + '</span></div>' +
+      (j.daVez === p ? '<span class="tag vez-tag">na vez</span>' : "") +
+      '<span class="velha">' + (lado ? "↓ velha" : "velha →") + '</span><div class="mao-m">' + cartas + '</div><span class="velha">' + (lado ? "nova" : "") + '</span></div>';
   }).join("");
 
-  const minhaMao = '<div id="minha-mao" class="mao-box' + (minhaVez ? " davez" : "") + (minhaVez && (S.modo === "acender" || S.modo === "descartar") ? " alvo" : "") + '"><div class="mao-head">Sua mão<span class="seq">toque numa carta</span></div><div class="mao">' +
-    j.maos[S.voce].map((x, i) => cartaCostas(x, (marcadas.has(x.id) ? " marcada" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), i)).join("") + '</div>' + ordemCartas(j.maos[S.voce].length) + '</div>';
+  const statusLinha = '<div class="mesa-status"><span class="icos" aria-label="' + j.lunetas + ' lunetas livres">' + Array.from({ length: 8 }, (_, i) => SVG_LUNETA(i < j.lunetas)).join("") + '</span><b>' + j.lunetas + '</b>' +
+    '<span class="icos" aria-label="' + j.nuvens + ' de 3 nuvens">' + [0, 1, 2].map(i => SVG_NUVEM(i < j.nuvens)).join("") + '</span><b' + (j.nuvens === 2 ? ' class="perigo"' : "") + '>' + j.nuvens + '/3</b>' +
+    '<span>Baralho <b>' + j.baralho + '</b></span>' + (j.restantes != null ? '<span class="perigo">Última volta: ' + j.restantes + '</span>' : "") + '</div>';
+  const tituloHist = st.nivel === "facil" ? "Histórico" : st.nivel === "normal" ? "Última rodada" : "Última jogada";
+  const mesa = '<div class="mesa" style="grid-area:m">' + ceu(j) + statusLinha +
+    (ult ? '<div class="ultima">' + descrever(ult) + '</div>' : "") +
+    '<div class="mesa-botoes"><button class="text-btn" data-act="ver-info" data-v="descarte">Descarte (' + j.descarte.length + ')</button><button class="text-btn" data-act="ver-info" data-v="hist">' + tituloHist + '</button></div></div>';
 
-  const vez = painelVez(j, minhaVez, pausada);
+  const minhaMao = '<div id="minha-mao" class="eu' + (minhaVez ? " davez" : "") + (minhaVez && (S.modo === "acender" || S.modo === "descartar") ? " alvo" : "") + '"><div class="eu-head"><b>Você</b><span class="tiny muted">velha → nova · toque numa carta</span></div><div class="mao-eu">' +
+    j.maos[S.voce].map((x, i) => cartaCostas(x, (marcadas.has(x.id) ? " marcada" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), i)).join("") + '</div></div>';
 
   const extra = '<button class="text-btn" data-act="' + (st.pausa && st.pausa.manual ? "despausar" : "pausar") + '">' + (st.pausa && st.pausa.manual ? "▶ Voltar" : "⏸ Pausar") + '</button>' +
     (souCriador() ? '<button class="text-btn" data-act="pedir-recomecar" aria-label="Recomeçar">↻</button>' : "");
 
-  return topbar("Zodiac", extra) + pedidosLugar() + blocoErro() + pausa + ceu(j) + statusMesa(j) +
-    (ult ? '<div class="ultima">' + descrever(ult) + '</div>' : "") + vez + maosOutros + minhaMao + extrasMesa(j) + folhaSelecao(j, minhaVez, pausada);
+  return '<div class="tela-jogo">' + topbar("Zodiac", extra) + pedidosLugar() + blocoErro() + pausa +
+    '<div class="mesa-grid n' + outros.length + '">' + assentos + mesa + '</div>' +
+    painelVez(j, minhaVez, pausada) + minhaMao + '</div>' + folhaSelecao(j, minhaVez, pausada) + folhaInfo(j);
 }
 
-// Na sua vez: aviso grande e as 3 ações em botões. Fora da sua vez: um aviso calmo de quem joga.
+// Na sua vez: aviso forte e as 3 ações em botões. Fora da sua vez: uma linha calma de quem joga.
 function painelVez(j, minhaVez, pausada) {
   if (!minhaVez || pausada) {
-    return '<div class="painel-vez outro"><span>Agora é a vez de</span><span class="quem">' + esc(nomeDe(j.daVez)) + '</span><span class="small">Espere e acompanhe. Seu celular vibra quando chegar a sua vez.</span></div>';
+    return '<div class="painel-vez outro">Vez de <b>' + esc(nomeDe(j.daVez)) + '</b><span class="tiny"> · seu celular vibra na sua vez</span></div>';
   }
   const M = {
-    dica: ["Dar uma dica", "Toque numa carta de outra pessoa lá em cima. Depois escolha dizer a constelação ou o número."],
-    acender: ["Acender (colocar no céu)", "Toque na carta da sua mão que você quer colocar no céu."],
-    descartar: ["Descartar", "Toque na carta da sua mão que você quer jogar fora."]
+    dica: ["Dar uma dica", "Toque numa carta de outra pessoa."],
+    acender: ["Acender", "Toque na carta sua que vai para o céu."],
+    descartar: ["Descartar", "Toque na carta sua que vai para o lixo."]
   };
   if (S.modo) {
-    return '<div class="painel-vez minha"><div class="grito">É a sua vez!</div><div class="passo-acao"><b>' + M[S.modo][0] + '</b><span class="small">' + M[S.modo][1] + '</span>' +
-      '<button class="btn btn-ghost small" data-act="modo" data-v="">Trocar de ação</button></div></div>';
+    return '<div class="painel-vez minha"><div class="grito">É a sua vez!</div><div class="passo-acao"><span><b>' + M[S.modo][0] + ':</b> ' + M[S.modo][1] + '</span>' +
+      '<button class="text-btn" data-act="modo" data-v="">Trocar</button></div></div>';
   }
   const semLuneta = j.lunetas === 0, cheio = j.lunetas >= 8;
-  return '<div class="painel-vez minha"><div class="grito">É a sua vez!</div><span class="small center">Escolha uma das 3 ações:</span>' +
-    '<button class="acao dica" data-act="modo" data-v="dica"' + (semLuneta ? " disabled" : "") + '><span class="ico">' + SVG_LUNETA(true) + '</span><span><b>Dar uma dica</b><span class="d">' + (semLuneta ? "Sem lunetas: acenda ou descarte." : "Ajude alguém a saber uma carta. Gasta 1 luneta.") + '</span></span></button>' +
-    '<button class="acao acender" data-act="modo" data-v="acender"><span class="ico">✦</span><span><b>Acender</b><span class="d">Colocar uma carta sua no céu. Se não for a próxima estrela, vira nuvem.</span></span></button>' +
-    '<button class="acao descartar" data-act="modo" data-v="descartar"' + (cheio ? " disabled" : "") + '><span class="ico">✕</span><span><b>Descartar</b><span class="d">' + (cheio ? "Com as 8 lunetas livres não dá para descartar." : "Jogar uma carta sua fora e ganhar 1 luneta.") + '</span></span></button></div>';
+  return '<div class="painel-vez minha"><div class="grito">É a sua vez! Escolha uma:</div><div class="acoes3">' +
+    '<button class="acao dica" data-act="modo" data-v="dica"' + (semLuneta ? " disabled" : "") + '><span class="ico">' + SVG_LUNETA(true) + '</span><b>Dar dica</b><span class="d">' + (semLuneta ? "sem lunetas" : "gasta 1 luneta") + '</span></button>' +
+    '<button class="acao acender" data-act="modo" data-v="acender"><span class="ico">✦</span><b>Acender</b><span class="d">pôr no céu</span></button>' +
+    '<button class="acao descartar" data-act="modo" data-v="descartar"' + (cheio ? " disabled" : "") + '><span class="ico">✕</span><b>Descartar</b><span class="d">' + (cheio ? "8 lunetas livres" : "+1 luneta") + '</span></button></div></div>';
+}
+
+// Descarte e histórico abrem numa folha, para a mesa caber numa tela só.
+function folhaInfo(j) {
+  if (!S.info) return "";
+  let titulo, corpo;
+  if (S.info === "descarte") {
+    titulo = "Descarte";
+    const porCor = CORES.map(c => {
+      const cartas = j.descarte.filter(x => x.c === c).sort((a, b) => a.n - b.n);
+      return cartas.length ? '<div class="linha" style="' + corVar(c) + '"><b style="color:var(--cc)">' + CONST[c].sim + '</b>' + cartas.map(x => '<span class="mini">' + x.n + '</span>').join("") + '</div>' : "";
+    }).join("");
+    corpo = '<div class="descarte">' + (porCor || '<p class="small muted">Nenhuma carta descartada.</p>') + '</div>';
+  } else {
+    titulo = S.estado.nivel === "facil" ? "Histórico" : S.estado.nivel === "normal" ? "Histórico da última rodada" : "Última jogada";
+    corpo = j.historico.length ? '<ol class="hist">' + j.historico.map(r => '<li>' + descrever(r) + '</li>').join("") + '</ol>' : '<p class="small muted">Nada ainda.</p>';
+  }
+  return '<div class="sheet-bg" data-act="fechar-info"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + titulo + '" data-stop="1"><div class="sheet-head"><h2>' + titulo + '</h2><button class="icon-btn" data-act="fechar-info" aria-label="Fechar">×</button></div><div class="sheet-body">' + corpo + '</div></div></div>';
 }
 
 // Mão em ordem de chegada, como na mesa de verdade: a mais velha à esquerda, a nova entra à direita.
 // Etiqueta embaixo da primeira e da última carta, para ninguém depender de saber direita e esquerda.
 function ordemCartas(n) {
   return '<div class="ordem-cartas">' + Array.from({ length: n }, (_, i) => '<span>' + (i === 0 ? "mais velha" : i === n - 1 ? "mais nova" : "") + '</span>').join("") + '</div>';
-}
-
-function extrasMesa(j) {
-  const porCor = CORES.map(c => {
-    const cartas = j.descarte.filter(x => x.c === c).sort((a, b) => a.n - b.n);
-    return cartas.length ? '<div class="linha" style="' + corVar(c) + '"><b style="color:var(--cc)">' + CONST[c].sim + '</b>' + cartas.map(x => '<span class="mini">' + x.n + '</span>').join("") + '</div>' : "";
-  }).join("");
-  const hist = j.historico.length ? '<ol class="hist">' + j.historico.map(r => '<li>' + descrever(r) + '</li>').join("") + '</ol>' : '<p class="small muted">Nada ainda.</p>';
-  const tituloHist = S.estado.nivel === "facil" ? "Histórico" : S.estado.nivel === "normal" ? "Histórico da última rodada" : "Última jogada";
-  return '<details><summary>Descarte (' + j.descarte.length + ')</summary><div class="descarte">' + (porCor || '<p class="small muted">Nenhuma carta descartada.</p>') + '</div></details>' +
-    '<details><summary>' + tituloHist + '</summary>' + hist + '</details>';
 }
 
 function pedidosLugar() {
@@ -839,7 +910,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.dataset && e.target.dataset.campo === "codigo") entrarSala();
-  if (e.key === "Escape") { S.sel = null; S.regras = null; S.confirmar = null; render(); }
+  if (e.key === "Escape") { S.info = null; S.sel = null; S.regras = null; S.confirmar = null; render(); }
 });
 
 document.addEventListener("click", e => {
@@ -853,8 +924,6 @@ document.addEventListener("click", e => {
     case "regras": S.regras = 0; break;
     case "modo": {
       S.modo = v || null; S.sel = null; render();
-      const alvoEl = S.modo === "dica" ? document.querySelector(".mao-box.alvo") : S.modo ? document.getElementById("minha-mao") : null;
-      if (alvoEl) alvoEl.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     case "regras-acender": S.regras = PASSO_ACENDER; break;
@@ -901,6 +970,8 @@ document.addEventListener("click", e => {
     case "outro": S.sel = { tipo: "outro", pid: alvo.dataset.pid, carta: Number(v), dica: null }; break;
     case "minha": S.sel = { tipo: "minha", pid: S.voce, carta: Number(v) }; break;
     case "fechar-sel": S.sel = null; break;
+    case "ver-info": S.info = v; break;
+    case "fechar-info": S.info = null; break;
     case "pedir-jogada": S.sel.confirma = v; break;
     case "voltar-conf": S.sel.confirma = null; break;
     case "previa-cor": S.sel.dica = { cor: v }; break;
