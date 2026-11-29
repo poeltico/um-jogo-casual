@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Esquenta · Um Jogo Casual</title>
+<meta name="theme-color" content="#E8336D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Estilo base copiado do index.html (mesmo visual do Pabla). Ao mudar o visual base lá, copie para cá. */
+/* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
+:root {
+  --bg: #F3F2FA;
+  --surface: #FFFFFF;
+  --ink: #1D1B3A;
+  --muted: #64628A;
+  --line: #DEDCEE;
+  --accent: #E8336D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDE2EB;
+  --warn: #F5B700;
+  --warn-soft: #FFF3C9;
+  --ok: #129A6B;
+  --ok-soft: #DDF4EA;
+  --stripe-1: #E3F4F4;
+  --stripe-2: #E8EEFC;
+  --stripe-3: #EFEAFC;
+  --t-coral: #F0544F;
+  --t-mar: #0E9C9C;
+  --t-sol: #D99A00;
+  --t-uva: #6C5AD0;
+  --t-lima: #4E9A22;
+  --t-ceu: #2A86E0;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+    --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+    --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+  --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+  --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+  --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+  --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+  color-scheme: dark;
+}
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+
+/* Botões */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn-soft); color: var(--ink); border: 1.5px solid var(--warn); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Barra superior */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.tip b { color: var(--accent); }
+.tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+
+/* Menu */
+.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
+.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 44px; height: 44px; }
+.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
+.game-card.open .chev { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparação */
+.section { display: flex; flex-direction: column; gap: 10px; }
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.mode { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on { border-color: var(--accent); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.team { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--tc); }
+.team-top { display: flex; gap: 8px; align-items: center; }
+.team-top input { font-weight: 700; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.notice { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.error { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-weight: 500; }
+.pack { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pack.off { opacity: .55; }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; }
+.pill.on { background: var(--ok-soft); color: var(--ok); }
+
+/* Placar */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.score-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.score-row .name { font-weight: 700; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.score-row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-row .pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tc, var(--accent)); border-radius: 99px; }
+
+/* Passar o celular */
+.handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
+.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+
+/* Carta */
+.card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
+.song { text-align: left; border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 2px; border: 2.5px solid transparent; position: relative; }
+.song:nth-child(1) { background: var(--stripe-1); }
+.song:nth-child(2) { background: var(--stripe-2); }
+.song:nth-child(3) { background: var(--stripe-3); }
+.song.desafio { background: var(--accent-soft); }
+.song.sel { border-color: var(--accent); }
+.song .t { font-weight: 700; font-size: 18px; line-height: 1.2; padding-right: 64px; }
+.song .a { font-size: 14px; color: var(--muted); }
+.song .l { font-style: italic; font-size: 15px; margin-top: 4px; }
+.song .tag { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); }
+.song.desafio .tag { background: var(--accent); color: var(--accent-ink); }
+
+/* Cantando */
+.stage { background: var(--surface); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; border: 1.5px solid var(--line); transition: background .3s; }
+.stage.dance { background: var(--warn-soft); border-color: var(--warn); }
+.ring { position: relative; width: 190px; height: 190px; max-width: 100%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+.stage.dance .ring .prog { stroke: var(--warn); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.now-song { font-size: 14px; color: var(--muted); }
+.now-song b { color: var(--ink); }
+.dance-msg { font-weight: 700; }
+.marks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mark { padding: 6px 12px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.singer-val { font-weight: 700; font-size: 18px; }
+.chooser { background: var(--bg); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { padding: 10px 14px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
+
+/* Resultado e vitória */
+.result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
+.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.answer { background: var(--bg); border-radius: 14px; padding: 12px; }
+.win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
+.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* Tutorial */
+.tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
+.tut .step { font-weight: 700; color: var(--accent); }
+.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* Regras */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
+.rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
+.rule h3 { font-size: 17px; margin-bottom: 4px; }
+.rule ul { margin: 4px 0 0; padding-left: 20px; }
+.rule.here { background: var(--accent-soft); }
+.rule.here h3::after { content: "  · você está aqui"; font-size: 12px; color: var(--accent); }
+
+.confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+
+/* ===== Esquenta ===== */
+:root { --quente: #F0544F; --frio: #2A86E0; }
+.hero { text-align: center; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: 54px; line-height: 1; background: linear-gradient(90deg, var(--frio), var(--quente)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.box h2 { font-size: 18px; }
+.box ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.termo { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--frio), #9C8CFF, var(--quente)); }
+.termo-leg { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+.termo-leg span:first-child { color: var(--frio); }
+.termo-leg span:last-child { color: var(--quente); }
+.pts-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pts-tab div { background: var(--bg); border-radius: 14px; padding: 10px 8px; text-align: center; }
+.pts-tab b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.pts-tab .F b { color: var(--ok); } .pts-tab .M b { color: var(--t-sol); } .pts-tab .D b { color: var(--quente); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips.left { justify-content: flex-start; }
+.team .x { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); flex: none; font-size: 18px; }
+.nivel-btns { display: flex; flex-direction: column; gap: 10px; }
+.nbtn { display: flex; justify-content: space-between; align-items: center; border-radius: 18px; padding: 16px 18px; font-weight: 700; font-size: 20px; border: 2px solid transparent; min-height: 64px; }
+.nbtn[disabled] { opacity: .4; cursor: not-allowed; }
+.nbtn small { font-size: 15px; font-weight: 700; opacity: .85; }
+.nbtn.F { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.nbtn.M { background: var(--warn-soft); color: var(--ink); border-color: var(--warn); }
+.nbtn.D { background: var(--accent-soft); color: var(--quente); border-color: var(--quente); }
+.acao { border-radius: 24px; padding: 24px 18px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; background: var(--surface); border: 2.5px solid var(--lc, var(--line)); }
+.acao .txt { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1.08; word-break: break-word; }
+.acao.mini .txt { font-size: 28px; }
+.acao.oculta .txt { filter: blur(14px); user-select: none; }
+.lvl { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; color: #fff; background: var(--lc); }
+.F { --lc: var(--ok); } .M { --lc: var(--t-sol); } .D { --lc: var(--quente); }
+.valendo { font-weight: 700; font-size: 18px; }
+.valendo b { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stage.fim10 { background: var(--warn-soft); border-color: var(--warn); }
+.stage.pausa { opacity: .7; }
+.btn-acertou { min-height: 76px; font-size: 22px; background: var(--ok); color: #fff; }
+.aviso-costas { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; font-weight: 700; text-align: center; }
+.resumo-res .big.zero { color: var(--muted); }
+.rank { display: flex; flex-direction: column; gap: 8px; }
+.rank div { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--line); border-left: 8px solid var(--tc); border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+.rank .pos { font-family: var(--display); font-weight: 400; font-size: 22px; width: 28px; }
+.rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .pt { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="acoes.js"></script>
+<script>
+/* ===== Regras de tempo e pontuação (ajuste aqui) =====
+   Pontos de um acerto = base do nível × fator de tempo.
+   O fator começa em 100% no segundo zero e cai em linha reta até MINIMO no fim do tempo.
+   Se o tempo acabar sem acerto, a equipe não pontua. */
+const PONTOS = { F: 10, M: 20, D: 30 };
+const MINIMO = 0.3;               // fração da base que ainda vale no último segundo
+const TEMPO_PADRAO = 60;          // segundos por vez
+const OPCOES_TEMPO = [45, 60, 90];
+const RODADAS_PADRAO = 5;         // vezes de cada equipe
+const OPCOES_RODADAS = [3, 5, 8, 10];
+const PULOS_PADRAO = 1;           // quantas vezes a plateia pode pular a ação durante o tempo
+const OPCOES_PULOS = [0, 1, 2, 3];
+const AVISO = 10;                 // apito quando faltam estes segundos
+const NIVEIS = { F: "Fácil", M: "Médio", D: "Difícil" };
+const CORES = ["coral", "mar", "sol", "uva"];
+const NOMES = ["Time Coral", "Time Mar", "Time Sol", "Time Uva"];
+
+function pontosAgora(nivel, seg, total) {
+  const frac = Math.min(1, Math.max(0, seg / total));
+  return Math.max(1, Math.round(PONTOS[nivel] * (1 - (1 - MINIMO) * frac)));
+}
+
+/* ===== Armazenamento local (só neste aparelho) ===== */
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parseNomes = s => String(s || "").split(/[,\n;]/).map(x => x.trim()).filter(Boolean);
+const texto = i => ACOES[i].split("|")[0];
+const nivelDe = i => ACOES[i].split("|")[1];
+
+function setupPadrao() {
+  return { teams: [0, 1].map(i => ({ name: NOMES[i], color: CORES[i], players: "" })), rodadas: RODADAS_PADRAO, tempo: TEMPO_PADRAO, pulos: PULOS_PADRAO, dif: "escolher" };
+}
+
+let S = { screen: "inicio", setup: store.get("esquenta.setup") || setupPadrao(), game: store.get("esquenta.game"), regras: false, confirmar: null, err: "", oculta: false };
+if (S.game && S.game.fim) S.game = null;
+let ticker = null;
+
+function salvar() { store.set("esquenta.setup", S.setup); if (S.game) store.set("esquenta.game", S.game); else store.del("esquenta.game"); }
+
+/* ===== Som, vibração e tela acesa ===== */
+let audio = null;
+function initAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch (e) { audio = null; } }
+function beep(freq = 880, dur = 0.18, times = 1) {
+  if (!audio) return;
+  try {
+    for (let i = 0; i < times; i++) {
+      const t = audio.currentTime + i * (dur + 0.08);
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "square"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+  } catch (e) {}
+}
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+let wakeLock = null;
+async function telaAcesa() { try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.game) telaAcesa(); });
+
+/* ===== Lógica da partida ===== */
+function novaPartida(setup) {
+  const teams = setup.teams.map((t, i) => ({ name: t.name.trim() || NOMES[i], color: t.color, players: parseNomes(t.players), score: 0, vez: 0 }));
+  return { teams, turn: 0, rodada: 1, rodadas: setup.rodadas, tempo: setup.tempo, pulosMax: setup.pulos, dif: setup.dif, usadas: [], cur: null, ultimo: null, log: [], fim: false };
+}
+
+// Sorteia uma ação ainda não usada nesta partida. Entre elas, prefere as que este celular ainda não mostrou.
+function sortear(g, nivel) {
+  const vistas = new Set(store.get("esquenta.vistas") || []);
+  const usadas = new Set(g.usadas);
+  let livres = ACOES.map((_, i) => i).filter(i => !usadas.has(i) && (!nivel || nivelDe(i) === nivel));
+  if (!livres.length) return null;
+  const novas = livres.filter(i => !vistas.has(i));
+  if (novas.length) livres = novas;
+  else {
+    // Todas deste nível já apareceram neste celular: o histórico do nível recomeça.
+    store.set("esquenta.vistas", [...vistas].filter(i => nivel ? nivelDe(i) !== nivel : false));
+  }
+  const i = livres[Math.floor(Math.random() * livres.length)];
+  g.usadas.push(i);
+  const v = store.get("esquenta.vistas") || []; v.push(i); store.set("esquenta.vistas", v);
+  return i;
+}
+function restantes(g, nivel) { const u = new Set(g.usadas); return ACOES.filter((a, i) => !u.has(i) && (!nivel || nivelDe(i) === nivel)).length; }
+
+function quemAdivinha(g) {
+  const t = g.teams[g.turn];
+  return t.players.length ? t.players[t.vez % t.players.length] : null;
+}
+
+function escolherNivel(g, nivel) {
+  const i = sortear(g, g.dif === "escolher" ? nivel : null);
+  if (i == null) { S.err = "Acabaram as ações " + (nivel ? "do nível " + NIVEIS[nivel] : "") + " nesta partida. Escolham outro nível."; return; }
+  S.err = "";
+  g.cur = { i, nivel: nivelDe(i), escolhido: g.dif === "escolher" ? nivel : null, pulos: g.pulosMax, puladas: [], inicio: null, pausadoEm: null };
+  S.screen = "ver";
+}
+function trocarAcao(g, contaPulo) {
+  const c = g.cur;
+  const i = sortear(g, c.escolhido || null);
+  if (i == null) { S.err = "Não há mais ações " + (c.escolhido ? "deste nível " : "") + "para trocar."; return; }
+  S.err = "";
+  c.puladas.push(c.i);
+  c.i = i; c.nivel = nivelDe(i);
+  if (contaPulo) { c.pulos--; beep(520, 0.1); }
+}
+function decorrido(c) { return ((c.pausadoEm || Date.now()) - c.inicio) / 1000; }
+
+function comecar(g) {
+  initAudio(); telaAcesa();
+  g.cur.inicio = Date.now(); g.cur.pausadoEm = null; g.cur.avisou = false; g.cur.ultBeep = null;
+  S.oculta = false; S.screen = "jogo";
+  beep(880, 0.2);
+}
+function pausar(g) {
+  const c = g.cur;
+  if (c.pausadoEm) { c.inicio += Date.now() - c.pausadoEm; c.pausadoEm = null; }
+  else c.pausadoEm = Date.now();
+}
+function terminar(g, motivo) {
+  const c = g.cur, t = g.teams[g.turn];
+  const seg = Math.min(g.tempo, decorrido(c));
+  const pts = motivo === "acertou" ? pontosAgora(c.nivel, seg, g.tempo) : 0;
+  t.score += pts;
+  const r = { team: g.turn, quem: quemAdivinha(g), i: c.i, nivel: c.nivel, pts, seg: Math.round(seg), motivo, rodada: g.rodada, puladas: c.puladas.slice() };
+  g.log.push(r); g.ultimo = r; g.cur = null;
+  t.vez++;
+  // Próxima equipe; quando todas jogaram, começa a próxima rodada.
+  g.turn++;
+  if (g.turn >= g.teams.length) { g.turn = 0; g.rodada++; }
+  if (g.rodada > g.rodadas) g.fim = true;
+  if (motivo === "acertou") { beep(1320, 0.1, 3); vibrar([60, 40, 60]); }
+  else if (motivo === "tempo") { beep(220, 0.6); vibrar(400); }
+  S.screen = "resultado";
+  pararRelogio();
+}
+
+function iniciarRelogio() { pararRelogio(); ticker = setInterval(tick, 200); tick(); }
+function pararRelogio() { if (ticker) { clearInterval(ticker); ticker = null; } }
+function tick() {
+  const g = S.game;
+  if (!g || !g.cur || S.screen !== "jogo") { pararRelogio(); return; }
+  const c = g.cur, seg = decorrido(c), rest = Math.max(0, g.tempo - seg), s = Math.ceil(rest);
+  if (!c.pausadoEm) {
+    if (rest <= 0) { terminar(g, "tempo"); salvar(); render(); return; }
+    if (rest <= AVISO && !c.avisou) { c.avisou = true; beep(988, 0.2, 2); vibrar([200, 100, 200]); salvar(); }
+    if (s <= 5 && c.ultBeep !== s) { c.ultBeep = s; beep(660, 0.08); }
+  }
+  const num = document.getElementById("num"), prog = document.getElementById("prog"), val = document.getElementById("valendo"), st = document.getElementById("stage");
+  if (num) num.textContent = s;
+  if (prog) prog.style.strokeDashoffset = String(CIRC * (1 - rest / g.tempo));
+  if (val) val.textContent = pontosAgora(c.nivel, seg, g.tempo);
+  if (st) st.classList.toggle("fim10", rest <= AVISO);
+}
+const CIRC = 2 * Math.PI * 86;
+
+/* ===== Peças ===== */
+const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c2 7 10 10 10 20a10 10 0 0 1-20 0c0-5 3-8 4-12 1 4 3 6 5 6-1-5 0-10 1-14z" fill="#fff"/><path d="M24 26c1 3 5 4 5 8a5 5 0 0 1-10 0c0-3 3-4 5-8z" fill="#F0544F"/></svg>';
+
+function topbar() {
+  const jogando = !!S.game && S.screen !== "inicio" && S.screen !== "setup";
+  return '<div class="topbar">' +
+    '<button class="icon-btn" data-act="' + (jogando ? "pedir-sair" : (S.screen === "setup" ? "inicio" : "home")) + '" aria-label="Voltar">←</button>' +
+    '<div class="brand">Esquenta</div>' +
+    '<button class="icon-btn" data-act="regras" aria-label="Regras">?</button></div>' + confirmacoes();
+}
+function confirmacoes() {
+  if (S.confirmar === "sair") return '<div class="confirm" role="alertdialog"><b>Sair da partida?</b><span class="small">A partida fica salva neste celular. Dá para continuar depois pela tela do Esquenta.</span><div class="row"><button class="btn btn-ghost" data-act="cancelar">Ficar</button><button class="btn btn-primary" data-act="sair">Sair</button></div><button class="btn btn-ghost" data-act="encerrar">Encerrar a partida</button></div>';
+  return "";
+}
+function dica(html) { return '<div class="tip" role="status"><span class="dot"></span><div>' + html + '</div></div>'; }
+function erro() { return S.err ? '<div class="error" role="alert">' + esc(S.err) + '</div>' : ""; }
+function tabelaPontos() {
+  return '<div class="pts-tab">' + Object.keys(PONTOS).map(n => '<div class="' + n + '"><span class="small muted">' + NIVEIS[n] + '</span><b>' + PONTOS[n] + '</b><span class="small muted">até ' + Math.max(1, Math.round(PONTOS[n] * MINIMO)) + '</span></div>').join("") + '</div>';
+}
+function placar(g) {
+  const teto = Math.max(1, ...g.teams.map(t => t.score));
+  return '<div class="board">' + g.teams.map((t, i) =>
+    '<div class="score-row" style="--tc:var(--t-' + t.color + ')"><div class="name"><span class="swatch"></span><span>' + esc(t.name) + (i === g.turn && !g.fim ? " · na vez" : "") + '</span></div><div class="pts">' + t.score + '</div><div class="bar"><i style="width:' + (t.score / teto * 100) + '%"></i></div></div>').join("") + '</div>';
+}
+function chips(act, opcoes, atual, fmt) {
+  return '<div class="chips left">' + opcoes.map(o => '<button class="chip' + (o === atual ? " on" : "") + '" data-act="' + act + '" data-v="' + o + '" aria-pressed="' + (o === atual) + '">' + fmt(o) + '</button>').join("") + '</div>';
+}
+
+/* ===== Telas ===== */
+function telaInicio() {
+  const g = S.game;
+  return topbar() +
+    '<div class="hero"><h1>Esquenta</h1><p class="muted">Descubra a ação só pelo barulho da galera.</p></div>' +
+    (g ? '<div class="resume"><b>Tem uma partida em andamento</b><span class="small">Rodada ' + Math.min(g.rodada, g.rodadas) + ' de ' + g.rodadas + ' · ' + g.teams.map(t => esc(t.name) + " " + t.score).join(" · ") + '</span><button class="btn btn-primary" data-act="continuar">Continuar</button></div>' : "") +
+    '<div class="box"><h2>Como funciona</h2><ul>' +
+      '<li>Uma pessoa da equipe vai adivinhar e <b>não pode ver a tela</b>.</li>' +
+      '<li>O celular mostra uma ação para todo o resto, por exemplo "rolar no chão".</li>' +
+      '<li>Quem adivinha se mexe e fala palpites. A turma <b>não fala nada</b>: grita e aplaude quando ela chega perto, vaia quando se afasta.</li>' +
+      '<li>Acertou a ação, a plateia toca em Acertou. Quanto mais rápido, mais pontos.</li>' +
+    '</ul><div class="termo"></div><div class="termo-leg"><span>Vaia = frio</span><span>Gritaria = quente</span></div></div>' +
+    '<div class="box"><h2>Tempo e pontos</h2><p class="small">' + TEMPO_PADRAO + ' segundos por vez (dá para mudar). O acerto no primeiro segundo vale a pontuação cheia, que cai aos poucos até ' + Math.round(MINIMO * 100) + '% no último segundo. Se o tempo acabar, a equipe não pontua.</p>' + tabelaPontos() +
+    '<p class="small muted">De 2 a 4 equipes. Cada equipe joga ' + RODADAS_PADRAO + ' vezes (dá para mudar) e vence quem somar mais pontos. As ações não repetem na mesma partida.</p></div>' +
+    '<button class="btn ' + (g ? "btn-ghost" : "btn-primary") + '" data-act="preparar">Nova partida</button>';
+}
+
+function telaSetup() {
+  const s = S.setup;
+  return topbar() + '<h1 style="font-family:var(--display);font-weight:400;font-size:32px">Preparar</h1>' +
+    '<div class="section"><span class="label">Equipes (2 a 4)</span>' +
+    s.teams.map((t, i) => '<div class="team" style="--tc:var(--t-' + t.color + ')"><div class="team-top"><span class="swatch"></span><input data-campo="nome-' + i + '" value="' + esc(t.name) + '" aria-label="Nome da equipe" maxlength="24">' +
+      (s.teams.length > 2 ? '<button class="x" data-act="remover" data-v="' + i + '" aria-label="Remover equipe">×</button>' : "") + '</div>' +
+      '<textarea data-campo="jog-' + i + '" rows="2" placeholder="Quem joga (opcional), separado por vírgula. O app chama um de cada vez para adivinhar.">' + esc(t.players) + '</textarea></div>').join("") +
+    (s.teams.length < 4 ? '<button class="btn btn-ghost" data-act="adicionar">+ Adicionar equipe</button>' : "") + '</div>' +
+    '<div class="section"><span class="label">Vezes de cada equipe</span>' + chips("rodadas", OPCOES_RODADAS, s.rodadas, o => o) + '</div>' +
+    '<div class="section"><span class="label">Tempo por vez</span>' + chips("tempo", OPCOES_TEMPO, s.tempo, o => o + " s") + '</div>' +
+    '<div class="section"><span class="label">Pulos por vez</span>' + chips("pulos", OPCOES_PULOS, s.pulos, o => o === 0 ? "Nenhum" : o) +
+      '<span class="small muted">Com o tempo correndo, a plateia pode trocar a ação. O relógio não para.</span></div>' +
+    '<div class="section"><span class="label">Dificuldade</span><div class="modes">' +
+      '<button class="mode' + (s.dif === "escolher" ? " on" : "") + '" data-act="dif" data-v="escolher"><span class="radio"></span><span><b>A plateia escolhe</b><span class="small muted">A cada vez, a plateia escolhe Fácil, Médio ou Difícil antes de ver a ação.</span></span></button>' +
+      '<button class="mode' + (s.dif === "sorteio" ? " on" : "") + '" data-act="dif" data-v="sorteio"><span class="radio"></span><span><b>Sorteio</b><span class="small muted">O app sorteia entre todas as ações.</span></span></button>' +
+    '</div></div>' + erro() +
+    '<button class="btn btn-primary" data-act="comecar-partida">Começar</button>';
+}
+
+function telaPasse() {
+  const g = S.game, t = g.teams[g.turn], quem = quemAdivinha(g);
+  return topbar() + dica("Rodada <b>" + g.rodada + " de " + g.rodadas + "</b>") +
+    '<div class="handoff" style="--tc:var(--t-' + t.color + ')"><span class="label">Vez do</span><div class="who">' + esc(t.name) + '</div>' +
+    (quem ? '<p>Quem adivinha: <b>' + esc(quem) + '</b></p>' : '<p>Escolham quem da equipe vai adivinhar.</p>') +
+    '<div class="aviso-costas">' + (quem ? esc(quem) : "Quem adivinha") + ' não pode ver a tela. Entregue o celular para a plateia.</div></div>' +
+    placar(g) +
+    '<button class="btn btn-primary" data-act="plateia">A plateia está com o celular</button>';
+}
+
+function telaNivel() {
+  const g = S.game;
+  return topbar() + dica("Plateia, escolham a dificuldade. Só vocês veem a ação.") +
+    '<div class="nivel-btns">' + Object.keys(PONTOS).map(n => {
+      const r = restantes(g, n);
+      return '<button class="nbtn ' + n + '" data-act="nivel" data-v="' + n + '"' + (r ? "" : " disabled") + '><span>' + NIVEIS[n] + '</span><small>até ' + PONTOS[n] + ' pontos</small></button>';
+    }).join("") + '</div>' + erro();
+}
+
+function telaVer() {
+  const g = S.game, c = g.cur;
+  return topbar() + dica("Só a plateia olha. Quando quem adivinha estiver pronto, toquem em Valendo.") +
+    '<div class="acao ' + c.nivel + '"><span class="lvl">' + NIVEIS[c.nivel] + ' · até ' + PONTOS[c.nivel] + ' pontos</span><div class="txt">' + esc(texto(c.i)) + '</div></div>' + erro() +
+    '<button class="btn btn-primary" data-act="valendo">Valendo! (' + g.tempo + ' s)</button>' +
+    '<button class="btn btn-ghost" data-act="trocar">Trocar ação (antes de começar é grátis)</button>';
+}
+
+function telaJogo() {
+  const g = S.game, c = g.cur, t = g.teams[g.turn];
+  const seg = decorrido(c), rest = Math.max(0, g.tempo - seg);
+  return topbar() +
+    '<div class="stage' + (c.pausadoEm ? " pausa" : "") + (rest <= AVISO ? " fim10" : "") + '" id="stage" style="--tc:var(--t-' + t.color + ')">' +
+      '<span class="label">' + esc(t.name) + (quemAdivinha(g) ? " · " + esc(quemAdivinha(g)) : "") + '</span>' +
+      '<div class="ring"><svg viewBox="0 0 190 190"><circle class="track" cx="95" cy="95" r="86" fill="none" stroke-width="12"/><circle class="prog" id="prog" cx="95" cy="95" r="86" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + CIRC * (1 - rest / g.tempo) + '"/></svg><div class="num" id="num">' + Math.ceil(rest) + '</div></div>' +
+      '<div class="valendo">Valendo <b id="valendo">' + pontosAgora(c.nivel, seg, g.tempo) + '</b> pontos</div>' +
+      (c.pausadoEm ? '<b>Pausado</b>' : "") +
+    '</div>' +
+    '<button class="acao mini ' + c.nivel + (S.oculta ? " oculta" : "") + '" data-act="ocultar" aria-label="' + (S.oculta ? "Mostrar a ação" : "Esconder a ação") + '"><span class="lvl">' + NIVEIS[c.nivel] + '</span><div class="txt">' + esc(texto(c.i)) + '</div><span class="small muted">' + (S.oculta ? "Toque para mostrar" : "Toque para esconder") + '</span></button>' +
+    erro() +
+    '<button class="btn btn-acertou" data-act="acertou">Acertou!</button>' +
+    '<div class="row"><button class="btn btn-ghost" data-act="pular"' + (c.pulos > 0 && !c.pausadoEm ? "" : " disabled") + '>Pular (' + c.pulos + ')</button>' +
+    '<button class="btn btn-ghost" data-act="pausar">' + (c.pausadoEm ? "Continuar" : "Pausar") + '</button></div>' +
+    '<button class="btn btn-ghost" data-act="desistir">Desistir desta vez</button>';
+}
+
+function telaResultado() {
+  const g = S.game, r = g.ultimo, t = g.teams[r.team];
+  const titulo = r.motivo === "acertou" ? "Acertou em " + r.seg + " s!" : r.motivo === "tempo" ? "O tempo acabou" : "Desistiram";
+  const prox = g.fim ? null : g.teams[g.turn];
+  return topbar() +
+    '<div class="result resumo-res" style="--tc:var(--t-' + t.color + ')"><span class="label">' + esc(t.name) + (r.quem ? " · " + esc(r.quem) : "") + '</span><h2>' + titulo + '</h2>' +
+    '<div class="big' + (r.pts ? "" : " zero") + '">+' + r.pts + '</div>' +
+    '<div class="answer ' + r.nivel + '"><span class="small muted">A ação era</span><br><b>' + esc(texto(r.i)) + '</b> <span class="lvl">' + NIVEIS[r.nivel] + '</span></div>' +
+    (r.puladas.length ? '<span class="small muted">Puladas: ' + r.puladas.map(i => esc(texto(i))).join(", ") + '</span>' : "") +
+    '</div>' + placar(g) +
+    (g.fim ? '<button class="btn btn-primary" data-act="ver-fim">Ver o resultado final</button>'
+      : '<button class="btn btn-primary" data-act="proxima">Próxima: ' + esc(prox.name) + '</button>');
+}
+
+function telaFim() {
+  const g = S.game;
+  const ord = g.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+  const topo = ord.filter(t => t.score === ord[0].score);
+  const acertos = g.log.filter(r => r.motivo === "acertou");
+  const rapido = acertos.length ? acertos.reduce((a, b) => (b.seg < a.seg ? b : a)) : null;
+  return topbar() +
+    '<div class="win" style="--tc:var(--t-' + topo[0].color + ')">' + (topo.length > 1
+      ? '<span class="label">Empate</span><h1>' + topo.map(t => esc(t.name)).join(" e ") + '</h1>'
+      : '<span class="label">Venceu</span><h1>' + esc(topo[0].name) + '</h1>') +
+    '<p class="muted">' + ord[0].score + ' pontos</p></div>' +
+    '<div class="rank">' + ord.map((t, k) => '<div style="--tc:var(--t-' + t.color + ')"><span class="pos">' + (k + 1) + '</span><span class="nm">' + esc(t.name) + '</span><span class="pt">' + t.score + ' pts · ' + g.log.filter(r => r.team === t.i && r.motivo === "acertou").length + '/' + g.log.filter(r => r.team === t.i).length + ' acertos</span></div>').join("") + '</div>' +
+    (rapido ? dica("Acerto mais rápido: <b>" + esc(texto(rapido.i)) + "</b> em " + rapido.seg + " s (" + esc(g.teams[rapido.team].name) + (rapido.quem ? ", " + esc(rapido.quem) : "") + ")") : "") +
+    '<button class="btn btn-primary" data-act="revanche">Jogar de novo com as mesmas equipes</button>' +
+    '<button class="btn btn-ghost" data-act="inicio-fim">Voltar ao início</button>';
+}
+
+/* ===== Regras ===== */
+function folhaRegras() {
+  if (!S.regras) return "";
+  const sec = (t, h) => '<div class="rule"><h3>' + t + '</h3>' + h + '</div>';
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Regras do Esquenta" data-stop="1"><div class="sheet-head"><h2>Regras do Esquenta</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    sec("Objetivo", "<p>Adivinhar a ação secreta guiado só pelo barulho da turma. Vence a equipe com mais pontos no fim das rodadas.</p>") +
+    sec("Preparação", "<ul><li>De 2 a 4 equipes. Dá para escrever quem joga em cada uma, e o app chama um de cada vez para adivinhar.</li><li>Escolham quantas vezes cada equipe joga (padrão " + RODADAS_PADRAO + "), o tempo (padrão " + TEMPO_PADRAO + " s) e quantos pulos a plateia tem.</li><li>Um celular só, que fica com a plateia.</li></ul>") +
+    sec("Na sua vez", "<ul><li>Quem adivinha fica longe e sem olhar a tela.</li><li>A plateia (todo o resto, inclusive as outras equipes) escolhe a dificuldade e vê a ação.</li><li>Quando tocam em Valendo, quem adivinha começa a se mexer e pode falar palpites em voz alta.</li></ul>") +
+    sec("A plateia", "<ul><li>Não vale falar nenhuma palavra, nem fazer a ação para copiar, nem apontar.</li><li>Vale gritar, aplaudir, assobiar e bater o pé quando quem adivinha está chegando perto (quente).</li><li>Vale vaiar, resmungar e fazer silêncio quando ele se afasta (frio).</li><li>Exemplo: a ação é rolar no chão. Ele deita, a galera grita. Ele levanta, vaia.</li></ul>") +
+    sec("Acertou", "<ul><li>Vale quando quem adivinha fala a ação ou faz exatamente ela. A plateia decide e toca em Acertou.</li><li>Pontos: Fácil " + PONTOS.F + ", Médio " + PONTOS.M + " e Difícil " + PONTOS.D + ", no primeiro segundo. O valor cai aos poucos até " + Math.round(MINIMO * 100) + "% no último segundo (Fácil " + Math.round(PONTOS.F * MINIMO) + ", Médio " + Math.round(PONTOS.M * MINIMO) + ", Difícil " + Math.round(PONTOS.D * MINIMO) + ").</li><li>O tempo acabou, ou a equipe desistiu: zero pontos.</li></ul>") +
+    sec("Pular", "<ul><li>Antes de tocar em Valendo, a plateia pode trocar a ação à vontade.</li><li>Com o tempo correndo, cada vez tem um número de pulos (padrão " + PULOS_PADRAO + "). O relógio continua.</li><li>A ação pulada não volta nesta partida.</li></ul>") +
+    sec("Fim", "<ul><li>Depois que todas as equipes jogarem todas as vezes, vence quem tiver mais pontos. Pode dar empate.</li><li>As ações não repetem na mesma partida. Este celular também evita repetir as que já mostrou em partidas anteriores, até acabarem.</li></ul>") +
+    '</div></div></div>';
+}
+
+/* ===== Render ===== */
+function render() {
+  const telas = { inicio: telaInicio, setup: telaSetup, passe: telaPasse, nivel: telaNivel, ver: telaVer, jogo: telaJogo, resultado: telaResultado, fim: telaFim };
+  if (S.screen !== "inicio" && S.screen !== "setup" && !S.game) S.screen = "inicio";
+  document.getElementById("app").innerHTML = (telas[S.screen] || telaInicio)() + folhaRegras();
+  store.set("esquenta.screen", S.screen);
+  if (S.screen === "jogo") { if (!ticker) iniciarRelogio(); } else pararRelogio();
+}
+function topo() { try { window.scrollTo(0, 0); } catch (e) {} }
+function retomar() {
+  const g = S.game;
+  if (g.fim) return "fim";
+  if (g.cur && g.cur.inicio) return "jogo";
+  if (g.cur) return "ver";
+  return g.ultimo && store.get("esquenta.screen") === "resultado" ? "resultado" : "passe";
+}
+
+/* ===== Eventos ===== */
+document.getElementById("app").addEventListener("input", e => {
+  const c = e.target.dataset.campo; if (!c) return;
+  const [tipo, i] = c.split("-");
+  if (tipo === "nome") S.setup.teams[+i].name = e.target.value;
+  if (tipo === "jog") S.setup.teams[+i].players = e.target.value;
+  salvar();
+});
+
+document.getElementById("app").addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  if (el.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const a = el.dataset.act, v = el.dataset.v, g = S.game, s = S.setup;
+  initAudio();
+  switch (a) {
+    case "home": location.href = "../"; return;
+    case "inicio": S.screen = "inicio"; S.err = ""; break;
+    case "regras": S.regras = true; break;
+    case "regras-fechar": S.regras = false; break;
+    case "pedir-sair": S.confirmar = "sair"; break;
+    case "cancelar": S.confirmar = null; break;
+    case "sair": S.confirmar = null; if (g && g.cur && g.cur.inicio && !g.cur.pausadoEm) pausar(g); S.screen = "inicio"; break;
+    case "encerrar": S.confirmar = null; S.game = null; S.screen = "inicio"; break;
+    case "continuar": S.screen = retomar(); telaAcesa(); break;
+    case "preparar": S.err = ""; S.screen = "setup"; break;
+    case "adicionar": { const livre = CORES.find(c => !s.teams.some(t => t.color === c)); s.teams.push({ name: NOMES[CORES.indexOf(livre)], color: livre, players: "" }); break; }
+    case "remover": s.teams.splice(+v, 1); break;
+    case "rodadas": s.rodadas = +v; break;
+    case "tempo": s.tempo = +v; break;
+    case "pulos": s.pulos = +v; break;
+    case "dif": s.dif = v; break;
+    case "comecar-partida": {
+      const nomes = s.teams.map(t => t.name.trim().toLowerCase());
+      if (new Set(nomes).size !== nomes.length) { S.err = "Duas equipes estão com o mesmo nome."; break; }
+      S.err = ""; S.game = novaPartida(s); S.screen = "passe"; telaAcesa(); topo(); break;
+    }
+    case "plateia": if (g.dif === "escolher") S.screen = "nivel"; else escolherNivel(g, null); topo(); break;
+    case "nivel": escolherNivel(g, v); topo(); break;
+    case "trocar": trocarAcao(g, false); break;
+    case "valendo": comecar(g); topo(); break;
+    case "ocultar": S.oculta = !S.oculta; break;
+    case "pular": if (g.cur.pulos > 0) trocarAcao(g, true); break;
+    case "pausar": pausar(g); break;
+    case "acertou": terminar(g, "acertou"); topo(); break;
+    case "desistir": terminar(g, "desistiu"); topo(); break;
+    case "proxima": S.screen = "passe"; topo(); break;
+    case "ver-fim": S.screen = "fim"; topo(); break;
+    case "revanche": S.game = novaPartida({ ...s, teams: g.teams.map(t => ({ name: t.name, color: t.color, players: t.players.join(", ") })), rodadas: g.rodadas, tempo: g.tempo, pulos: g.pulosMax, dif: g.dif }); S.screen = "passe"; topo(); break;
+    case "inicio-fim": S.game = null; S.screen = "inicio"; break;
+  }
+  salvar(); render();
+});
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>

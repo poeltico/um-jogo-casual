@@ -6,6 +6,8 @@
   Cache-Control: no-cache
 /lies/*
   Cache-Control: no-cache
+/esquenta/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
