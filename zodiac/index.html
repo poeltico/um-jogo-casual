@@ -276,6 +276,8 @@ details summary { font-weight: 700; cursor: pointer; }
 
 /* Bot de dúvidas: folha baixa, a mesa continua visível em cima */
 .duvidas-btn { color: var(--accent); }
+.volta-grande .btn-primary { min-height: 56px; font-size: 18px; }
+.chamar { font-size: 10px; font-weight: 700; color: var(--accent); background: var(--bg2); border: 1.5px solid var(--accent); border-radius: 99px; padding: 2px 6px; margin-top: 2px; }
 .tela-jogo .duvidas-btn { padding: 0 8px; }
 .ajuda .sheet { max-height: 62%; }
 .ajuda .sheet { height: 62%; }
@@ -327,6 +329,8 @@ const S = {
   nome: ler("zodiac-nome", ""),
   sessao: ler("zodiac-sessao", null), // { codigo, token }
   codigoDigitado: (PARAMS.get("sala") || "").toUpperCase(),
+  // Link "volta pra mesa" mandado por alguém da partida: ?sala=ABCD&volta=<id do lugar>&nome=Beto
+  volta: PARAMS.get("volta") ? { pid: PARAMS.get("volta"), nome: (PARAMS.get("nome") || "").slice(0, 16) } : null,
   nivelNovo: ler("zodiac-nivel", "normal"),
   estado: null, // sala vinda do servidor
   voce: null,
@@ -389,6 +393,7 @@ function enviar(m) {
 function receber(m) {
   if (m.t === "estado") {
     const antes = S.estado;
+    if (S.volta) { S.volta = null; try { history.replaceState(null, "", location.pathname); } catch {} }
     S.estado = m.sala; S.voce = m.voce; S.conexao = "on"; S.escolherLugar = null; S.aguardando = null; S.erro = "";
     avisarVez(antes, m.sala);
     if (S.sel && !selValida()) S.sel = null;
@@ -404,6 +409,11 @@ function receber(m) {
     return;
   } else if (m.t === "escolherLugar") {
     S.conexao = "on"; S.escolherLugar = m.livres;
+    // Veio pelo link "volta pra mesa": já pede o lugar certo, sem a pessoa ter que escolher.
+    if (S.volta && !S.voltaPedido && m.livres.some(p => p.id === S.volta.pid)) {
+      S.voltaPedido = true;
+      enviar({ t: "pedirLugar", lugar: S.volta.pid, token: S.sessao.token });
+    }
   } else if (m.t === "aguardando") {
     S.aguardando = m.nome;
   }
@@ -426,6 +436,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && S.sessao) { tentativas = 0; conectar(); manterTelaAcesa(); }
 });
 window.addEventListener("online", () => { if (S.sessao) { tentativas = 0; conectar(); } });
+// Voltou do WhatsApp ou de outra aba: reconecta na hora (o navegador às vezes congela a página sem avisar).
+window.addEventListener("pageshow", () => { if (S.sessao) { tentativas = 0; conectar(); } });
+window.addEventListener("focus", () => { if (S.sessao) { tentativas = 0; conectar(); } });
 
 async function criarSala() {
   const nome = S.nome.trim();
@@ -543,7 +556,16 @@ function confirmacoes() {
 function blocoErro() { return S.erro ? '<div class="erro" role="alert">' + esc(S.erro) + '</div>' : ""; }
 
 function telaInicio() {
-  const volta = S.sessao ? '<div class="aviso"><b>Você estava na sala ' + esc(S.sessao.codigo) + '.</b><div class="row"><button class="btn btn-primary small" data-act="reconectar">Voltar para a sala</button><button class="btn btn-ghost small" data-act="esquecer">Esquecer</button></div></div>' : "";
+  const codigoLink = S.codigoDigitado;
+  let volta = "";
+  if (S.sessao) {
+    volta = '<div class="aviso volta-grande"><b>Você estava na mesa ' + esc(S.sessao.codigo) + (S.nome ? ' como ' + esc(S.nome) : "") + '.</b>' +
+      '<button class="btn btn-primary" data-act="reconectar">Voltar para a mesa</button><button class="btn btn-ghost small" data-act="esquecer">Sair dessa mesa</button></div>';
+  } else if (S.volta && /^[A-Z]{4}$/.test(codigoLink)) {
+    volta = '<div class="aviso volta-grande"><b>Chamaram você de volta para a mesa ' + esc(codigoLink) + '.</b>' +
+      '<button class="btn btn-primary" data-act="voltar-link">' + (S.volta.nome ? "Sou " + esc(S.volta.nome) + ": voltar para a mesa" : "Voltar para a mesa") + '</button>' +
+      '<span class="small">Alguém da mesa vai confirmar que é você.</span></div>';
+  }
   return topbar("Zodiac") +
     '<div class="hero"><h1>Zodiac</h1><p class="muted">Acendam juntos cinco constelações sem ver as próprias cartas. Cada um no seu celular, todos na mesma sala.</p></div>' +
     volta + perguntaPrimeiraVez() + blocoErro() +
@@ -573,11 +595,11 @@ function telaConectando() {
 
 function telaEscolherLugar() {
   if (S.aguardando) {
-    return topbar("Zodiac") + '<div class="card-box center"><b>Pedido enviado.</b><span class="muted">Esperando quem criou a sala liberar o lugar de ' + esc(S.aguardando) + '.</span></div>';
+    return topbar("Zodiac") + '<div class="card-box center"><b>Pedido enviado.</b><span class="muted">Esperando alguém da mesa liberar o lugar de ' + esc(S.aguardando) + '. Avise o pessoal!</span></div>';
   }
   const livres = S.escolherLugar;
   return topbar("Zodiac") + blocoErro() +
-    '<div class="card-box"><b>A partida já começou.</b><span class="small muted">Se você trocou de celular ou a página perdeu seus dados, escolha quem você é. Quem criou a sala confirma.</span>' +
+    '<div class="card-box"><b>A partida já começou.</b><span class="small muted">Se você trocou de celular ou a página perdeu seus dados, escolha quem você é. Alguém da mesa confirma.</span>' +
     (livres.length ? '<div class="chips">' + livres.map(p => '<button class="chip" data-act="pedir-lugar" data-v="' + p.id + '">' + esc(p.nome) + '</button>').join("") + '</div>' : '<span class="muted">Todos os lugares estão ocupados agora.</span>') +
     '</div>';
 }
@@ -695,6 +717,7 @@ function telaJogo() {
     const faltam = st.pausa.faltam.map(nomeDe);
     pausa = '<div class="pausa" role="status"><b>Partida pausada</b><span class="small">' +
       (faltam.length ? "Esperando " + esc(faltam.join(", ")) + " voltar. A partida continua de onde parou quando todos estiverem conectados." : esc(st.pausa.manual) + " pausou a partida.") + '</span>' +
+      (st.pausa.faltam.length ? '<div class="row">' + st.pausa.faltam.map(pid => '<button class="btn btn-ghost small" data-act="chamar" data-v="' + pid + '">Mandar link para ' + esc(nomeDe(pid)) + '</button>').join("") + '</div>' : "") +
       (!faltam.length || st.pausa.manual ? '<button class="btn btn-primary small" data-act="despausar">Continuar a partida</button>' : "") + '</div>';
   }
 
@@ -707,6 +730,7 @@ function telaJogo() {
     return '<div class="assento ' + (lado ? "lado" : "topo") + (j.daVez === p ? " davez" : "") + (minhaVez && S.modo === "dica" ? " alvo" : "") + '" style="grid-area:' + lugar + '">' +
       '<div class="assento-nome"><span class="dot' + (pj.conectado ? " on" : "") + '"></span><span class="nm">' + esc(pj.nome) + '</span></div>' +
       (j.daVez === p ? '<span class="tag vez-tag">na vez</span>' : "") +
+      (!pj.conectado ? '<button class="chamar" data-act="chamar" data-v="' + p + '" aria-label="Mandar link para ' + esc(pj.nome) + ' voltar">Chamar</button>' : "") +
       '<span class="velha">' + (lado ? "↓ velha" : "velha →") + '</span><div class="mao-m">' + cartas + '</div><span class="velha">' + (lado ? "nova" : "") + '</span></div>';
   }).join("");
 
@@ -716,7 +740,7 @@ function telaJogo() {
   const tituloHist = st.nivel === "facil" ? "Histórico" : st.nivel === "normal" ? "Última rodada" : "Última jogada";
   const mesa = '<div class="mesa" style="grid-area:m">' + ceu(j) + statusLinha +
     (ult ? '<div class="ultima">' + descrever(ult) + '</div>' : "") +
-    '<div class="mesa-botoes"><button class="text-btn" data-act="ver-info" data-v="descarte">Descarte (' + j.descarte.length + ')</button><button class="text-btn" data-act="ver-info" data-v="hist">' + tituloHist + '</button></div></div>';
+    '<div class="mesa-botoes"><button class="text-btn" data-act="chamar" data-v="">Link da mesa</button><button class="text-btn" data-act="ver-info" data-v="descarte">Descarte (' + j.descarte.length + ')</button><button class="text-btn" data-act="ver-info" data-v="hist">' + tituloHist + '</button></div></div>';
 
   const minhaMao = '<div id="minha-mao" class="eu' + (minhaVez ? " davez" : "") + (minhaVez && (S.modo === "acender" || S.modo === "descartar") ? " alvo" : "") + '"><div class="eu-head"><b>Você</b><span class="tiny muted">velha → nova · toque numa carta</span></div><div class="mao-eu">' +
     j.maos[S.voce].map((x, i) => cartaCostas(x, (marcadas.has(x.id) ? " marcada" : "") + (S.sel && S.sel.carta === x.id ? " sel" : ""), i)).join("") + '</div></div>';
@@ -731,7 +755,8 @@ function telaJogo() {
 
 // Na sua vez: aviso forte e as 3 ações em botões. Fora da sua vez: uma linha calma de quem joga.
 function painelVez(j, minhaVez, pausada) {
-  if (!minhaVez || pausada) {
+  if (pausada) return '<div class="painel-vez outro">Partida pausada. A vez continua com <b>' + (minhaVez ? "você" : esc(nomeDe(j.daVez))) + '</b> quando todos voltarem.</div>';
+  if (!minhaVez) {
     return '<div class="painel-vez outro">Vez de <b>' + esc(nomeDe(j.daVez)) + '</b><span class="tiny"> · seu celular vibra na sua vez</span></div>';
   }
   const M = {
@@ -776,7 +801,7 @@ function ordemCartas(n) {
 
 function pedidosLugar() {
   const ps = S.estado.pedidos || [];
-  return ps.map(p => '<div class="aviso"><b>Um celular quer o lugar de ' + esc(p.nome) + '.</b><span class="small">Libere só se ' + esc(p.nome) + ' trocou de celular ou perdeu a página. O celular antigo sai da mesa.</span><div class="row"><button class="btn btn-ghost small" data-act="negar" data-v="' + p.id + '">Não</button><button class="btn btn-primary small" data-act="liberar" data-v="' + p.id + '">Liberar</button></div></div>').join("");
+  return ps.map(p => '<div class="aviso"><b>' + esc(p.nome) + ' quer voltar para a mesa.</b><span class="small">Libere se é mesmo ' + esc(p.nome) + ' (por exemplo, a página fechou ou trocou de celular). O celular antigo sai da mesa.</span><div class="row"><button class="btn btn-ghost small" data-act="negar" data-v="' + p.id + '">Não</button><button class="btn btn-primary small" data-act="liberar" data-v="' + p.id + '">Liberar</button></div></div>').join("");
 }
 
 function folhaSelecao(j, minhaVez, pausada) {
@@ -1084,6 +1109,22 @@ document.addEventListener("click", e => {
     case "minha": S.sel = { tipo: "minha", pid: S.voce, carta: Number(v) }; break;
     case "fechar-sel": S.sel = null; break;
     case "ver-info": S.info = v; break;
+    case "chamar": {
+      // Link com o código da sala (e, se for para alguém, o lugar dela). Nada secreto: a pessoa ainda precisa
+      // do ok de alguém da mesa, e o servidor nunca manda a mão de outro jogador.
+      const nome = v ? nomeDe(v) : "";
+      const url = linkSala() + (v ? "&volta=" + encodeURIComponent(v) + "&nome=" + encodeURIComponent(nome) : "");
+      const texto = v ? nome + ", volta pra mesa do Zodiac! Toque no link:" : "Entra na mesa " + S.estado.codigo + " do Zodiac:";
+      if (navigator.share) navigator.share({ title: "Zodiac", text: texto, url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(texto + " " + url).then(() => { alvo.textContent = "Link copiado"; }).catch(() => {});
+      return;
+    }
+    case "voltar-link": {
+      if (!S.nome.trim() && S.volta.nome) { S.nome = S.volta.nome; gravar("zodiac-nome", S.nome); }
+      if (!S.nome.trim()) S.nome = "Voltando";
+      entrarSala();
+      return;
+    }
     case "ajuda-abrir": S.ajuda = S.ajudaFechada || [{ de: "bot", txt: "Oi! Pergunte qualquer coisa sobre o Zodiac ou toque numa pergunta pronta." }]; break;
     case "ajuda-fechar": S.ajudaFechada = S.ajuda; S.ajuda = null; break;
     case "ajuda-perguntar": perguntarBot(v); break;
