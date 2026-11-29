@@ -38,13 +38,13 @@ Jogo de blefe de 5 a 10 pessoas, cada uma no seu celular (modo básico: Resistê
 - Página: `lies/index.html`. Servidor das salas: pasta `servidor-lies/` (Worker `lies-salas`, https://lies-salas.poeltico.workers.dev).
 
 ### Esquenta
-Jogo de festa de 2 a 4 equipes com um celular só, que fica com a plateia.
+Jogo de festa com um celular só, que fica com a plateia.
 
 - Quem adivinha não vê a tela. O celular mostra uma ação (por exemplo, "rolar no chão") para o resto da turma.
 - Quem adivinha se mexe e fala palpites. A plateia não fala: grita e aplaude quando chega perto (quente), vaia quando se afasta (frio).
-- A plateia escolhe Fácil, Médio ou Difícil (ou o app sorteia). Pontos no primeiro segundo: 10, 20 e 30; o valor cai em linha reta até 30% no fim do tempo. Tempo acabou ou desistiram: zero.
-- 60 segundos por vez (45, 60 ou 90), 5 vezes por equipe (3, 5, 8 ou 10), 1 pulo por vez (0 a 3). Antes de começar, trocar a ação é grátis.
-- As ações não repetem na partida, e o celular evita as que já mostrou antes.
+- Modo Competitivo: de 2 a 4 equipes. A plateia escolhe Fácil, Médio ou Difícil (ou o app sorteia). Pontos no primeiro segundo: 10, 20 e 30; o valor cai em linha reta até 30% no fim do tempo. Tempo acabou ou desistiram: zero. 3 minutos por vez (1, 2, 3 ou 4 min), 5 vezes por equipe (3, 5, 8 ou 10), 1 pulo por vez (0 a 3).
+- Modo Casual: sem equipes e sem pontos. O celular passa de pessoa em pessoa, a ação é sorteada sem mostrar o nível, pular é à vontade e o tempo pode ser 1, 2 ou 3 min ou sem limite.
+- Antes de tocar em Valendo, trocar a ação é grátis. As ações não repetem na partida, e o celular evita as que já mostrou antes.
 - Página: `esquenta/index.html`. Ações: `esquenta/acoes.js` (206 ações, cada uma `"texto|F"`, `"|M"` ou `"|D"`). Os valores de tempo e pontos ficam no topo do script, em `PONTOS`, `MINIMO` e `TEMPO_PADRAO`.
 
 ## Arquivos
