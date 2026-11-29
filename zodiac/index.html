@@ -632,7 +632,7 @@ function telaOrdem() {
   } else if (rs.ok) {
     comecar = '<div class="card-box center muted">Esperando quem criou a sala escolher quem começa.</div>';
   }
-  return topbar("Zodiac") + blocoErro() + '<div class="hero"><h1 style="font-size:32px">Organizar a mesa</h1></div>' + pergunta + status + comecar +
+  return topbar("Zodiac") + pedidosLugar() + blocoErro() + '<div class="hero"><h1 style="font-size:32px">Organizar a mesa</h1></div>' + pergunta + status + comecar +
     (souCriador() ? '<button class="btn btn-ghost small" data-act="voltar-espera">Voltar para a sala de espera</button>' : "");
 }
 
@@ -856,7 +856,7 @@ function telaFim() {
     ? '<button class="btn btn-primary" data-act="recomecar">Jogar de novo (mesma mesa)</button><button class="btn btn-ghost" data-act="pedir-mesa">Mudar a mesa</button>'
     : '<div class="card-box center muted">Esperando quem criou a sala começar outra partida.</div>';
   const maos = j.ordem.map(pid => '<div class="mao-box"><div class="mao-head">' + esc(Nome(pid)) + '</div><div class="mao">' + j.maos[pid].map(x => cartaFrente(x, "", "nada", pid)).join("") + '</div></div>').join("");
-  return topbar("Zodiac") + blocoErro() + '<div class="card-box center fim"><div class="label">Pontos</div><h1>' + p + '</h1><h2>' + fraseTxt + '</h2><p class="muted">' + motivo + '</p></div>' +
+  return topbar("Zodiac") + pedidosLugar() + blocoErro() + '<div class="card-box center fim"><div class="label">Pontos</div><h1>' + p + '</h1><h2>' + fraseTxt + '</h2><p class="muted">' + motivo + '</p></div>' +
     ceu(j) + acoes + '<details><summary>Como ficaram as mãos</summary><div class="stack" style="margin-top:8px">' + maos + '</div></details>';
 }
 

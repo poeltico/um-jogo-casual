@@ -300,8 +300,18 @@ export class Sala extends DurableObject {
     const n = limparNome(nome);
     if (s.fase === "espera") {
       if (!n) throw new ErroJogo("Escreva seu nome.");
+      const xara = s.jogadores.find(p => p.nome.toLowerCase() === n.toLowerCase());
+      if (xara) {
+        // Antes da partida ninguém tem cartas: quem voltou com o mesmo nome (outro navegador,
+        // app instalado em vez do navegador, celular trocado) retoma o próprio lugar, se ele estiver vago.
+        if (this.conectados(ws).has(xara.id)) throw new ErroJogo("Já tem alguém com esse nome na sala. Use outro.");
+        xara.token = token;
+        ws.serializeAttachment({ pid: xara.id });
+        await this.salvar();
+        this.transmitir();
+        return;
+      }
       if (s.jogadores.length >= MAX_JOGADORES) throw new ErroJogo("A sala já tem 5 pessoas, o máximo do Zodiac.");
-      if (s.jogadores.some(p => p.nome.toLowerCase() === n.toLowerCase())) throw new ErroJogo("Já tem alguém com esse nome na sala. Use outro.");
       const id = novoId();
       s.jogadores.push({ id, nome: n, token });
       ws.serializeAttachment({ pid: id });
