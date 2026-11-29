@@ -143,9 +143,9 @@ test("níveis de lembrança das dicas", () => {
   assert.deepEqual(visaoDe(comp, "b").maos.b.map(x => x.marcas.length), [0, 1]);
   assert.equal(visaoDe(fazer("dificil"), "b").maos.b[0].marcas.length, 0);
   const n = fazer("normal");
-  assert.equal(visaoDe(n, "b").maos.b[0].marcas.length, 1); // turno 1 ainda é da última rodada
-  agir(n, "a", { tipo: "dica", alvo: "c", cor: "touro" }); // turno 4
-  assert.equal(visaoDe(n, "b").maos.b[0].marcas.length, 0);
+  assert.equal(visaoDe(n, "b").maos.b[0].marcas.length, 1);
+  agir(n, "a", { tipo: "dica", alvo: "c", cor: "touro" }); // turno 4: passou uma rodada
+  assert.equal(visaoDe(n, "b").maos.b[0].marcas.length, 1); // no Normal a carta apontada continua marcada
 });
 
 test("as cartas não mudam de lugar: a nova entra sempre à direita", () => {

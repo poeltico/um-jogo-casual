@@ -193,13 +193,13 @@ function anotar(j, pid, { carta, c, n, naoC, naoN }) {
 
 // Quais marcas de dica cada nível mostra.
 // Fácil: todas, inclusive o complemento ("não é 1" nas cartas que a dica não apontou).
-// Normal: só as cartas apontadas na última rodada (as N últimas vezes); o resto a pessoa anota se quiser.
+// Normal: as cartas apontadas por dicas ficam marcadas até saírem da mão (pedido do Elder em 2026-11-29);
+// o complemento ("não é") a pessoa anota à mão.
 // Difícil: nenhuma.
 export function marcasVisiveis(j, marcas) {
   if (j.nivel === "facil") return marcas;
   if (j.nivel === "dificil") return [];
-  const desde = j.turno - j.ordem.length + (j.fim ? 1 : 0);
-  return marcas.filter(m => m.sim && m.turno >= desde);
+  return marcas.filter(m => m.sim);
 }
 
 // O que um celular pode ver: tudo, menos as próprias cartas.
