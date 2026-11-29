@@ -40,6 +40,15 @@ const dup = celular("ana"); await dup.conectar(codigo);
 await dup.espera(c => c.msgs.some(m => m.t === "erro"));
 dup.ws.close();
 
+// Cris fecha o app na sala de espera e volta por outro navegador (chave nova) com o mesmo nome: retoma o lugar
+cris.ws.close();
+await ana.espera(c => c.estado.sala.jogadores.find(p => p.id === C).conectado === false);
+const crisVolta = celular("Cris"); await crisVolta.conectar(codigo);
+await crisVolta.espera(c => c.estado?.voce === C);
+assert.equal(crisVolta.estado.sala.jogadores.length, 3);
+cris.token = crisVolta.token; cris.ws = crisVolta.ws; cris.msgs = crisVolta.msgs;
+Object.defineProperty(cris, "estado", { get: () => crisVolta.estado });
+
 ana.enviar({ t: "organizar" });
 await cris.espera(c => c.estado.sala.fase === "ordem");
 // Ana -> Beto -> Cris -> Ana, mas Cris erra primeiro escolhendo Beto
