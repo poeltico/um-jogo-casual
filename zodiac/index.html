@@ -705,7 +705,7 @@ function folhaSelecao(j, minhaVez, pausada) {
       '<button class="btn ' + (d && d.numero ? "btn-primary" : "btn-ghost") + ' small" data-act="previa-num" data-v="' + x.n + '">Número ' + x.n + ' · ' + qtdNum + '</button></div>' +
       (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para dar dica.") + '</p>' : "") +
       (j.lunetas === 0 && !travado ? '<p class="small muted center">Sem lunetas: acenda ou descarte uma carta sua.</p>' : "") +
-      '<button class="btn btn-primary" data-act="dar-dica"' + (!d || travado || j.lunetas === 0 ? " disabled" : "") + '>Dar a dica (gasta 1 luneta)</button>';
+      '<button class="btn btn-primary" data-act="pedir-jogada" data-v="dar-dica"' + (!d || travado || j.lunetas === 0 ? " disabled" : "") + '>Dar a dica (gasta 1 luneta)</button>';
   } else {
     const mao = j.maos[S.voce];
     const i = mao.findIndex(y => y.id === S.sel.carta);
@@ -714,8 +714,8 @@ function folhaSelecao(j, minhaVez, pausada) {
     const anota = S.estado.nivel !== "dificil";
     const nota = x.nota || {};
     corpo =
-      '<div class="row">' + (S.modo !== "descartar" ? '<button class="btn btn-primary btn-2l" data-act="acender"' + (travado ? " disabled" : "") + '>Acender esta carta<small>colocar no céu</small></button>' : "") +
-      (S.modo !== "acender" ? '<button class="btn ' + (S.modo === "descartar" ? "btn-danger" : "btn-ghost") + ' btn-2l" data-act="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Descartar esta carta<small>jogar fora · +1 luneta</small></button>' : "") + '</div>' +
+      '<div class="row">' + (S.modo !== "descartar" ? '<button class="btn btn-primary btn-2l" data-act="pedir-jogada" data-v="acender"' + (travado ? " disabled" : "") + '>Acender esta carta<small>colocar no céu</small></button>' : "") +
+      (S.modo !== "acender" ? '<button class="btn ' + (S.modo === "descartar" ? "btn-danger" : "btn-ghost") + ' btn-2l" data-act="pedir-jogada" data-v="guardar"' + (travado || j.lunetas >= 8 ? " disabled" : "") + '>Descartar esta carta<small>jogar fora · +1 luneta</small></button>' : "") + '</div>' +
       '<div class="explica"><b>Acender</b> é colocar esta carta no céu, no meio da mesa. Se ela for a próxima estrela da constelação, fica lá e vale ponto. Se não for, vira uma nuvem. <b>Descartar</b> é jogar a carta fora para ganhar 1 luneta. <button class="termo" data-act="regras-acender">Ver desenho</button></div>' +
       (travado ? '<p class="small muted center">' + (pausada ? "A partida está pausada." : "Espere a sua vez para acender ou descartar.") + '</p>' : (j.lunetas >= 8 ? '<p class="small muted center">Com as 8 lunetas livres não dá para descartar.</p>' : "")) +
       (anota ? '<div class="label">Sua suspeita (só você vê)</div><div class="chips">' + CORES.map(c => '<button class="chip' + (nota.c === c ? " on" : "") + '" style="' + corVar(c) + '" data-act="nota-cor" data-v="' + c + '">' + CONST[c].sim + ' ' + CONST[c].nome + '</button>').join("") + '</div>' +
@@ -725,7 +725,37 @@ function folhaSelecao(j, minhaVez, pausada) {
         [1, 2, 3, 4, 5].map(n => '<button class="chip' + ((nota.naoN || []).includes(n) ? " on" : "") + '" data-act="nota-nao-num" data-v="' + n + '">' + n + '</button>').join("") + '</div>' +
         (x.nota ? '<button class="chip" data-act="nota-limpar">Limpar anotações</button>' : "") : '<p class="small muted">No Difícil não tem anotação: guarde na cabeça.</p>');
   }
+  if (S.sel.confirma) [titulo, corpo] = confirmacaoJogada(j, travado);
   return '<div class="sheet-bg" data-act="fechar-sel"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '" data-stop="1"><div class="sheet-head"><h2>' + esc(titulo) + '</h2><button class="icon-btn" data-act="fechar-sel" aria-label="Fechar">×</button></div><div class="sheet-body">' + corpo + '</div></div></div>';
+}
+
+// Antes de gastar a vez, uma pergunta clara: um toque sozinho nunca encerra a jogada.
+function confirmacaoJogada(j, travado) {
+  const c = S.sel.confirma;
+  let titulo, pergunta, detalhe, sim;
+  if (c === "dar-dica") {
+    const d = S.sel.dica, mao = j.maos[S.sel.pid];
+    const qtd = mao.filter(x => d.cor ? x.c === d.cor : x.n === d.numero).length;
+    const o_que = d.cor ? CONST[d.cor].nome : "número " + d.numero;
+    titulo = "Confirmar dica";
+    pergunta = "Dar esta dica para " + esc(nomeDe(S.sel.pid)) + "?";
+    detalhe = '<span class="fala">"' + (qtd === 1 ? "Esta carta é " : "Estas " + qtd + " cartas são ") + esc(o_que) + '."</span><span class="small muted">Gasta 1 luneta e a sua vez acaba.</span>';
+    sim = "Sim, dar a dica";
+  } else {
+    const i = j.maos[S.voce].findIndex(y => y.id === S.sel.carta) + 1;
+    if (c === "acender") {
+      titulo = "Confirmar acender"; pergunta = "Acender a sua carta " + i + "?";
+      detalhe = '<span class="small">Ela vai para o céu. Se não for a próxima estrela da constelação, vira uma nuvem. Depois disso a sua vez acaba.</span>';
+      sim = "Sim, acender";
+    } else {
+      titulo = "Confirmar descarte"; pergunta = "Descartar a sua carta " + i + "?";
+      detalhe = '<span class="small">Ela sai do jogo e o grupo ganha 1 luneta. Depois disso a sua vez acaba.</span>';
+      sim = "Sim, descartar";
+    }
+  }
+  const corpo = '<div class="passo-acao" style="text-align:center"><b style="font-size:20px">' + pergunta + '</b>' + detalhe + '</div>' +
+    '<div class="row"><button class="btn btn-ghost" data-act="voltar-conf">Voltar</button><button class="btn ' + (c === "guardar" ? "btn-danger" : "btn-primary") + '" data-act="' + c + '"' + (travado ? " disabled" : "") + '>' + sim + '</button></div>';
+  return [titulo, corpo];
 }
 
 function telaFim() {
@@ -871,6 +901,8 @@ document.addEventListener("click", e => {
     case "outro": S.sel = { tipo: "outro", pid: alvo.dataset.pid, carta: Number(v), dica: null }; break;
     case "minha": S.sel = { tipo: "minha", pid: S.voce, carta: Number(v) }; break;
     case "fechar-sel": S.sel = null; break;
+    case "pedir-jogada": S.sel.confirma = v; break;
+    case "voltar-conf": S.sel.confirma = null; break;
     case "previa-cor": S.sel.dica = { cor: v }; break;
     case "previa-num": S.sel.dica = { numero: Number(v) }; break;
     case "dar-dica": S.modo = null; enviar({ t: "jogada", acao: { tipo: "dica", alvo: S.sel.pid, ...S.sel.dica } }); S.sel = null; break;
