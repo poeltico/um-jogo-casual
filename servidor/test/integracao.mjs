@@ -23,7 +23,7 @@ function celular(nome) {
   return c;
 }
 
-const ana = celular("Ana"), beto = celular("Beto"), cris = celular("Cris");
+let ana = celular("Ana"), beto = celular("Beto"), cris = celular("Cris");
 const r = await fetch(BASE + "/sala/nova", { method: "POST", headers: { Origin: ORIGEM, "Content-Type": "application/json" }, body: JSON.stringify({ token: ana.token, nome: "Ana", nivel: "facil" }) });
 assert.equal(r.status, 200);
 const { codigo } = await r.json();
@@ -109,6 +109,17 @@ beto2.enviar({ t: "pedirLugar", lugar: B, token: beto2.token });
 await ana.espera(c => c.estado.sala.pedidos.length === 1);
 ana.enviar({ t: "devolver", pedido: ana.estado.sala.pedidos[0].id, sim: true });
 await beto2.espera(c => c.estado?.voce === B);
+await ana.espera(c => c.estado.sala.pausa === null);
+
+// Quem criou a sala cai e volta por um celular novo: outra pessoa da mesa libera (antes ficava preso)
+ana.ws.close();
+const ana2 = celular("Ana"); await ana2.conectar(codigo);
+await ana2.espera(c => c.msgs.some(m => m.t === "escolherLugar"));
+ana2.enviar({ t: "pedirLugar", lugar: A, token: ana2.token });
+await cris.espera(c => c.estado.sala.pedidos.length === 1);
+cris.enviar({ t: "devolver", pedido: cris.estado.sala.pedidos[0].id, sim: true });
+await ana2.espera(c => c.estado?.voce === A);
+ana = ana2;
 await ana.espera(c => c.estado.sala.pausa === null);
 
 // Recomeçar

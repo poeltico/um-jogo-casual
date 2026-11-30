@@ -113,7 +113,9 @@ export class Sala extends DurableObject {
         roda: s.roda,
         rodaStatus: s.fase === "ordem" ? montarRoda(s.jogadores.map(p => p.id), s.esquerda) : null,
         pausa: this.pausa(exceto),
-        pedidos: pid === s.criador ? s.pedidos.map(p => ({ id: p.id, nome: p.nome, lugar: p.lugar })) : [],
+        // Qualquer pessoa na mesa vê e libera os pedidos de lugar (antes só quem criou a sala;
+        // se fosse justo ela que caiu, ninguém conseguia voltar).
+        pedidos: pid ? s.pedidos.filter(p => p.lugar !== pid).map(p => ({ id: p.id, nome: p.nome, lugar: p.lugar })) : [],
         jogo: s.jogo ? visaoDe(s.jogo, pid) : null
       }
     };
@@ -243,9 +245,9 @@ export class Sala extends DurableObject {
           s.jogo = null;
           break;
         case "devolver": {
-          soCriador();
           const ped = s.pedidos.find(p => p.id === m.pedido);
           if (!ped) throw new ErroJogo("Esse pedido já foi resolvido.");
+          if (ped.lugar === eu) throw new ErroJogo("Peça para outra pessoa da mesa liberar.");
           s.pedidos = s.pedidos.filter(p => p.id !== m.pedido);
           if (m.sim) {
             const lugar = s.jogadores.find(p => p.id === ped.lugar);
