@@ -47,6 +47,17 @@ Jogo de festa com um celular só, que fica com a plateia.
 - Antes de tocar em Valendo, trocar a ação é grátis. As ações não repetem na partida, e o celular evita as que já mostrou antes.
 - Página: `esquenta/index.html`. Ações: `esquenta/acoes.js` (206 ações, cada uma `"texto|F"`, `"|M"` ou `"|D"`). Os valores de tempo e pontos ficam no topo do script, em `PONTOS`, `MINIMO` e `TEMPO_PADRAO`.
 
+### Na Onda
+Jogo de festa de 3 a 20 pessoas: uma pergunta, cada um responde escondido, e quem der a resposta da maioria pontua.
+
+- Exemplo: "A melhor cor de roupa para o Réveillon, sem ser o branco". Não existe resposta certa: vale a que a turma mais der.
+- Banco com 274 perguntas em 13 temas (`onda/perguntas.js`), a maioria de resposta livre e curta, e 26 de "Escolha uma" com opções. Quem cria a sala escolhe os temas e pode trocar a pergunta ou escrever uma própria.
+- O app junta respostas iguais mesmo com acento, maiúscula, artigo, plural, número por extenso ("sete" e "7") ou um errinho de digitação. Quem criou a sala junta à mão o que a turma acha que é a mesma coisa e separa o que juntou errado.
+- Pontos: cada pessoa da resposta mais escolhida ganha 1. Empate no topo ou todo mundo diferente: ninguém pontua. Vence quem chegar à meta (8 pontos por padrão; 5, 10, 15 ou sem meta). Chegaram juntos: os dois vencem.
+- Cada um no seu celular: sala com código e QR, placar guardado no servidor entre as rodadas. Dá para entrar no meio (começa com 0) e voltar com o mesmo nome de outro celular. Se quem criou a sala cair, outra pessoa pode assumir o comando.
+- Um celular só: sem internet, com papel e caneta. O celular mostra a pergunta e marca quem pontuou; o placar fica guardado no aparelho.
+- Página: `onda/index.html`. Servidor das salas: pasta `servidor-onda/` (Worker `onda-salas`, https://onda-salas.poeltico.workers.dev).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -59,6 +70,9 @@ Jogo de festa com um celular só, que fica com a plateia.
 | `servidor-lies/` | Worker da Cloudflare com as salas do Lies (Durable Objects) e os testes das regras |
 | `esquenta/index.html` | O Esquenta (quente ou frio, celular único) |
 | `esquenta/acoes.js` | Banco de ações do Esquenta |
+| `onda/index.html` | O Na Onda (sala com um celular por pessoa, ou um celular só) |
+| `onda/perguntas.js` | Banco de perguntas do Na Onda (acrescente novas no fim) |
+| `servidor-onda/` | Worker da Cloudflare com as salas do Na Onda e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -110,3 +124,16 @@ npx wrangler deploy       # publica o Worker lies-salas
 ```
 
 A página aceita `?servidor=URL` para testar outro endereço. O Worker só aceita pedidos do site e de `localhost`.
+
+## Servidor das salas (Na Onda)
+
+```bash
+cd servidor-onda
+npm install
+npm test                  # regras: juntar respostas parecidas, empate, placar
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker onda-salas
+```
+
+A página aceita `?servidor=URL` para testar outro endereço. O Worker só aceita pedidos do site e de `localhost`.
+O modo "um celular só" não usa o servidor.

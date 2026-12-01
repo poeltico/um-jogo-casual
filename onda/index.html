@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Na Onda · Um Jogo Casual</title>
+<meta name="theme-color" content="#0B7FC1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Estilo base copiado do lies/index.html (mesmo visual do Pabla). Ao mudar o visual base lá, copie para cá. */
+/* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
+:root {
+  --bg: #F3F2FA;
+  --surface: #FFFFFF;
+  --ink: #1D1B3A;
+  --muted: #64628A;
+  --line: #DEDCEE;
+  --accent: #E8336D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDE2EB;
+  --warn: #F5B700;
+  --warn-soft: #FFF3C9;
+  --ok: #129A6B;
+  --ok-soft: #DDF4EA;
+  --stripe-1: #E3F4F4;
+  --stripe-2: #E8EEFC;
+  --stripe-3: #EFEAFC;
+  --t-coral: #F0544F;
+  --t-mar: #0E9C9C;
+  --t-sol: #D99A00;
+  --t-uva: #6C5AD0;
+  --t-lima: #4E9A22;
+  --t-ceu: #2A86E0;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+    --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+    --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+  --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+  --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+  --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+  --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+  color-scheme: dark;
+}
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+
+/* Botões */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn-soft); color: var(--ink); border: 1.5px solid var(--warn); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Barra superior */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.tip b { color: var(--accent); }
+.tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+
+/* Menu */
+.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
+.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 44px; height: 44px; }
+.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
+.game-card.open .chev { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparação */
+.section { display: flex; flex-direction: column; gap: 10px; }
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.mode { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on { border-color: var(--accent); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.team { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--tc); }
+.team-top { display: flex; gap: 8px; align-items: center; }
+.team-top input { font-weight: 700; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.notice { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.error { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-weight: 500; }
+.pack { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pack.off { opacity: .55; }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; }
+.pill.on { background: var(--ok-soft); color: var(--ok); }
+
+/* Placar */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.score-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.score-row .name { font-weight: 700; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.score-row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-row .pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tc, var(--accent)); border-radius: 99px; }
+
+/* Passar o celular */
+.handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
+.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+
+/* Carta */
+.card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
+.song { text-align: left; border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 2px; border: 2.5px solid transparent; position: relative; }
+.song:nth-child(1) { background: var(--stripe-1); }
+.song:nth-child(2) { background: var(--stripe-2); }
+.song:nth-child(3) { background: var(--stripe-3); }
+.song.desafio { background: var(--accent-soft); }
+.song.sel { border-color: var(--accent); }
+.song .t { font-weight: 700; font-size: 18px; line-height: 1.2; padding-right: 64px; }
+.song .a { font-size: 14px; color: var(--muted); }
+.song .l { font-style: italic; font-size: 15px; margin-top: 4px; }
+.song .tag { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); }
+.song.desafio .tag { background: var(--accent); color: var(--accent-ink); }
+
+/* Cantando */
+.stage { background: var(--surface); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; border: 1.5px solid var(--line); transition: background .3s; }
+.stage.dance { background: var(--warn-soft); border-color: var(--warn); }
+.ring { position: relative; width: 190px; height: 190px; max-width: 100%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+.stage.dance .ring .prog { stroke: var(--warn); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.now-song { font-size: 14px; color: var(--muted); }
+.now-song b { color: var(--ink); }
+.dance-msg { font-weight: 700; }
+.marks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mark { padding: 6px 12px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.singer-val { font-weight: 700; font-size: 18px; }
+.chooser { background: var(--bg); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { padding: 10px 14px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
+
+/* Resultado e vitória */
+.result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
+.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.answer { background: var(--bg); border-radius: 14px; padding: 12px; }
+.win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
+.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* Tutorial */
+.tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
+.tut .step { font-weight: 700; color: var(--accent); }
+.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* Regras */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
+.rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
+.rule h3 { font-size: 17px; margin-bottom: 4px; }
+.rule ul { margin: 4px 0 0; padding-left: 20px; }
+.rule.here { background: var(--accent-soft); }
+.rule.here h3::after { content: "  · você está aqui"; font-size: 12px; color: var(--accent); }
+
+.confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+:root { --res: var(--t-ceu); --esp: var(--accent); }
+.card-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.center { text-align: center; }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: 52px; line-height: 1; color: var(--accent); }
+.hero p { margin-top: 6px; }
+input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+.divisor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.erro { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 10px 14px; font-weight: 500; }
+.aviso { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.btn.small { min-height: 42px; font-size: 15px; padding: 8px 12px; }
+.btn-danger { background: var(--accent); color: var(--accent-ink); }
+.codigo-grande { font-family: var(--display); font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
+.qr { background: #fff; padding: 10px; border-radius: 14px; width: 168px; height: 168px; margin: 0 auto; box-sizing: content-box; }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; }
+.pessoas { display: flex; flex-direction: column; gap: 8px; }
+.pessoa { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.pessoa .nome { flex: 1; font-weight: 700; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.on { background: var(--ok); }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.roda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.roda .seta { color: var(--muted); }
+.pausa { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.conexao { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 14px; z-index: 30; }
+.switch { text-align: left; background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+.switch .box { width: 44px; height: 26px; border-radius: 99px; background: var(--line); flex: none; position: relative; margin-top: 1px; transition: background .15s; }
+.switch .box::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch.on { border-color: var(--accent); }
+.switch.on .box { background: var(--accent); }
+.switch.on .box::after { left: 21px; }
+.switch b { display: block; }
+.switch[disabled] { cursor: default; }
+
+/* ===== Na Onda ===== */
+/* Cor própria: azul do mar. */
+:root { --accent: #0B7FC1; --accent-ink: #FFFFFF; --accent-soft: #DDEFFA; --onda-1: #0E9C9C; --onda-2: #2A86E0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #4DB6F0; --accent-ink: #04131D; --accent-soft: #10334A; --onda-1: #157D86; --onda-2: #1F5FA8; }
+}
+:root[data-theme="dark"] { --accent: #4DB6F0; --accent-ink: #04131D; --accent-soft: #10334A; --onda-1: #157D86; --onda-2: #1F5FA8; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chips.left { justify-content: flex-start; }
+.hero h1 { color: var(--accent); }
+.pergunta-box { border-radius: 24px; padding: 20px 18px 22px; color: #fff; background: linear-gradient(135deg, var(--onda-1), var(--onda-2)); display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }
+.pergunta-box::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -30px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.pergunta-box .label { color: rgba(255,255,255,.85); }
+.pergunta-box h2 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.08; word-break: break-word; position: relative; z-index: 1; }
+.opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opcao { min-height: 64px; border-radius: 18px; background: var(--surface); border: 2px solid var(--line); font-weight: 700; font-size: 18px; padding: 10px; }
+.opcao.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.minha { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.minha div { flex: 1; min-width: 0; }
+.minha b { font-size: 22px; display: block; word-break: break-word; }
+.minha .btn { width: auto; min-height: 42px; font-size: 15px; padding: 8px 14px; }
+.falta { display: flex; flex-wrap: wrap; gap: 6px; }
+.falta span { padding: 4px 10px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; color: var(--muted); }
+.falta span.ok { background: var(--ok-soft); color: var(--ok); }
+.grupos { display: flex; flex-direction: column; gap: 8px; }
+.grupo { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; display: flex; flex-direction: column; }
+.grupo.topo { border-color: var(--ok); }
+.grupo.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.grupo .main { display: flex; gap: 12px; align-items: center; padding: 12px 14px; text-align: left; width: 100%; }
+.grupo .main[disabled] { cursor: default; }
+.grupo .txt { flex: 1; min-width: 0; }
+.grupo .rot, .grupo .quem, .grupo .var { display: block; }
+.grupo .rot { font-weight: 700; font-size: 19px; word-break: break-word; }
+.grupo .quem { font-size: 14px; color: var(--muted); }
+.grupo .var { font-size: 13px; color: var(--muted); font-style: italic; }
+.grupo .conta { font-family: var(--display); font-size: 28px; line-height: 1; min-width: 36px; text-align: center; }
+.grupo.topo .conta { color: var(--ok); }
+.grupo .sep { align-self: flex-start; margin: 0 14px 12px; font-size: 13px; font-weight: 700; color: var(--accent); padding: 6px 10px; border-radius: 99px; background: var(--accent-soft); }
+.previa { font-weight: 700; text-align: center; }
+.banner { border-radius: 24px; padding: 20px; text-align: center; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1.5px solid var(--line); }
+.banner.ok { background: var(--ok-soft); border-color: var(--ok); }
+.banner .big2 { font-family: var(--display); font-size: 40px; line-height: 1.05; word-break: break-word; }
+.banner.ok .big2 { color: var(--ok); }
+.mais { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); flex: none; }
+.ajuste { display: flex; align-items: center; gap: 8px; }
+.ajuste button { width: 36px; height: 36px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-weight: 700; font-size: 18px; }
+.cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cab .text-btn { height: 36px; font-size: 13px; }
+details.hist-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+details.hist-box summary { font-weight: 700; cursor: pointer; }
+.hist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.hi { background: var(--bg); border-radius: 14px; padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.marcar { display: flex; flex-wrap: wrap; gap: 8px; }
+.marcar .chip { min-height: 48px; font-size: 17px; }
+.win h1 { color: var(--accent); }
+textarea.nomes { min-height: 150px; }
+</style>
+</head>
+<body>
+
+<div id="app" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="perguntas.js"></script>
+<script>
+"use strict";
+/* ===== Na Onda =====
+   Uma pergunta por rodada. Cada um responde escondido; quem deu a resposta mais escolhida ganha 1 ponto.
+   Dois jeitos de jogar:
+   - Cada um no seu celular: o servidor das salas (pasta servidor-onda) guarda a partida e o placar.
+   - Um celular só: cada um escreve no papel e o celular só marca os pontos (fica guardado neste aparelho). */
+
+const PARAMS = new URLSearchParams(location.search);
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const SERVIDOR = PARAMS.get("servidor") || (LOCAL ? "http://localhost:8787" : "https://onda-salas.poeltico.workers.dev");
+const WS_BASE = SERVIDOR.replace(/^http/, "ws");
+const MIN = 3, MAX = 20, MAX_RESPOSTA = 40;
+const METAS = [5, 8, 10, 15, 0], META_PADRAO = 8; // 0 = sem meta
+const TODOS_TEMAS = Object.keys(TEMAS);
+
+/* ===== Estado local ===== */
+function ler(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch { return padrao; } }
+function gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+const S = {
+  nome: ler("onda-nome", ler("lies-nome", ler("zodiac-nome", ""))),
+  sessao: ler("onda-sessao", null), // { codigo, token }
+  codigoDigitado: (PARAMS.get("sala") || "").toUpperCase(),
+  metaNova: ler("onda-meta", META_PADRAO),
+  temas: ler("onda-temas", TODOS_TEMAS).filter(t => TEMAS[t]),
+  estado: null, voce: null, conexao: "off", erro: "", ocupado: false,
+  regras: null, confirmar: null,
+  rascunho: "", editando: false, sel: null, escrever: false, propria: "", corrigir: false,
+  // Um celular só
+  tela: null, // null | "papel-prep" | "papel"
+  papel: ler("onda-papel", null),
+  prepNomes: ler("onda-papel-nomes", ""), prepMeta: ler("onda-meta", META_PADRAO), novaPessoa: ""
+};
+if (!S.temas.length) S.temas = TODOS_TEMAS.slice();
+
+/* ===== Perguntas ===== */
+const vistas = () => ler("onda-vistas", []);
+function marcarVista(id) {
+  if (id == null) return;
+  const v = vistas().filter(x => x !== id);
+  v.push(id);
+  gravar("onda-vistas", v.slice(-600));
+}
+function perguntaDe(id) {
+  const [cat, texto, op] = PERGUNTAS[id].split("|");
+  return { id, cat, texto, opcoes: op ? op.split(";") : null };
+}
+function doTema() {
+  const temas = S.temas.length ? S.temas : TODOS_TEMAS;
+  return PERGUNTAS.map((_, i) => i).filter(i => temas.includes(PERGUNTAS[i].split("|")[0]));
+}
+// Sorteia sem repetir na partida e evitando as que este celular já mostrou antes.
+function sortear(usadas = [], atual = null) {
+  const base = doTema().filter(i => i !== atual);
+  const vs = new Set(vistas()), us = new Set(usadas);
+  let pool = base.filter(i => !us.has(i) && !vs.has(i));
+  if (!pool.length) pool = base.filter(i => !us.has(i));
+  if (!pool.length) pool = base.length ? base : PERGUNTAS.map((_, i) => i);
+  const id = pool[Math.floor(Math.random() * pool.length)];
+  marcarVista(id);
+  return perguntaDe(id);
+}
+function perguntaPropria() {
+  const t = S.propria.replace(/\s+/g, " ").trim();
+  if (!t) { S.erro = "Escreva a pergunta."; return null; }
+  return { id: null, cat: null, texto: t.slice(0, 160), opcoes: null };
+}
+
+/* ===== Conexão ===== */
+let ws = null, tentativas = 0, timerReconexao = null, timerPing = null, saindo = false;
+
+function conectar() {
+  if (!S.sessao) return;
+  clearTimeout(timerReconexao);
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+  saindo = false;
+  S.conexao = "conectando";
+  render();
+  const sock = new WebSocket(WS_BASE + "/sala/" + S.sessao.codigo + "/ws");
+  ws = sock;
+  sock.onopen = () => {
+    tentativas = 0;
+    sock.send(JSON.stringify({ t: "entrar", token: S.sessao.token, nome: S.nome }));
+    clearInterval(timerPing);
+    timerPing = setInterval(() => { if (sock.readyState === 1) sock.send("ping"); }, 25000);
+  };
+  sock.onmessage = e => { if (e.data !== "pong") receber(JSON.parse(e.data)); };
+  sock.onclose = ev => {
+    if (ws !== sock) return;
+    clearInterval(timerPing);
+    S.conexao = "off";
+    if (ev.code === 4004) { esquecerSala("Essa sala não existe mais. Ela some depois de um dia sem uso."); return; }
+    if (!saindo && S.sessao) timerReconexao = setTimeout(conectar, Math.min(10000, 1000 * 2 ** tentativas++));
+    render();
+  };
+}
+function enviar(m) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
+  S.erro = "Sem conexão com a sala. Tentando de novo…";
+  render(); conectar();
+  return false;
+}
+// Ações que avançam a rodada levam o passo: se alguém tocar duas vezes, só o primeiro toque vale.
+function jogar(acao, guarda) {
+  const j = S.estado && S.estado.jogo;
+  enviar({ t: "jogada", acao: guarda && j ? { ...acao, passo: j.passo } : acao });
+}
+function receber(m) {
+  if (m.t === "estado") {
+    const antes = S.estado;
+    S.estado = m.sala; S.voce = m.voce; S.conexao = "on"; S.erro = "";
+    avisar(antes, m.sala);
+    manterTelaAcesa();
+  } else if (m.t === "erro") {
+    S.erro = m.msg;
+  } else if (m.t === "naoExiste") {
+    esquecerSala("Não achei essa sala. Confira o código."); return;
+  } else if (m.t === "removido") {
+    esquecerSala(m.msg || "Você saiu da sala."); return;
+  }
+  render();
+}
+function esquecerSala(msg) {
+  saindo = true;
+  if (ws) try { ws.close(); } catch {}
+  ws = null;
+  S.sessao = null; gravar("onda-sessao", null);
+  S.estado = null; S.voce = null; S.confirmar = null;
+  S.conexao = "off"; S.erro = msg || "";
+  liberarTela(); render();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && S.sessao) { tentativas = 0; conectar(); manterTelaAcesa(); }
+});
+window.addEventListener("online", () => { if (S.sessao) { tentativas = 0; conectar(); } });
+
+function novoToken() { return crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); }
+async function criarSala() {
+  const nome = S.nome.trim();
+  if (!nome) { S.erro = "Escreva seu nome."; render(); return; }
+  S.ocupado = true; S.erro = ""; render();
+  const token = novoToken();
+  try {
+    const r = await fetch(SERVIDOR + "/sala/nova", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, nome, meta: S.metaNova }) });
+    if (!r.ok) throw new Error("status " + r.status);
+    const { codigo } = await r.json();
+    S.sessao = { codigo, token }; gravar("onda-sessao", S.sessao);
+    conectar();
+  } catch (e) {
+    S.erro = "Não consegui criar a sala. Confira a internet e tente de novo. Sem internet, dá para jogar com um celular só.";
+  }
+  S.ocupado = false; render();
+}
+function entrarSala() {
+  const codigo = S.codigoDigitado.trim().toUpperCase();
+  if (!S.nome.trim()) { S.erro = "Escreva seu nome."; render(); return; }
+  if (!/^[A-Z]{4}$/.test(codigo)) { S.erro = "O código tem 4 letras."; render(); return; }
+  const token = S.sessao && S.sessao.codigo === codigo ? S.sessao.token : novoToken();
+  S.sessao = { codigo, token }; gravar("onda-sessao", S.sessao);
+  S.erro = ""; conectar();
+}
+
+/* ===== Tela acesa e vibração ===== */
+let wakeLock = null;
+async function manterTelaAcesa() {
+  if (!("wakeLock" in navigator) || wakeLock || document.visibilityState !== "visible") return;
+  if (!S.estado && S.tela !== "papel") return;
+  try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch {}
+}
+function liberarTela() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+function avisar(antes, depois) {
+  const ja = antes && antes.jogo, jd = depois.jogo;
+  if (!jd) { S.sel = null; S.corrigir = false; return; }
+  const chaveP = j => j ? j.id + ":" + j.rodada + ":" + j.pergunta.texto : null;
+  if (chaveP(ja) !== chaveP(jd)) { S.rascunho = ""; S.editando = false; S.escrever = false; S.sel = null; vibrar([120, 60, 120]); topo(); }
+  if (ja && ja.fase !== jd.fase) {
+    S.sel = null;
+    if (jd.fase === "juntar" || jd.fase === "resultado") { vibrar(80); topo(); }
+  }
+}
+
+/* ===== Ajudantes ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function nomeDe(pid) {
+  const p = S.estado && S.estado.jogadores.find(x => x.id === pid);
+  return p ? p.nome : "alguém que saiu";
+}
+function Nome(pid) { return pid === S.voce ? "Você" : nomeDe(pid); }
+const lista = arr => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
+const souCriador = () => S.estado && S.estado.criador === S.voce;
+const textoMeta = m => m ? m + " pontos" : "sem meta";
+function topo() { try { window.scrollTo(0, 0); } catch {} }
+
+// A mesma regra do servidor, para mostrar a prévia antes de contar.
+function apurar(grupos) {
+  if (!grupos.length) return { motivo: "ninguem", vencedores: [] };
+  const max = grupos[0].pids.length, top = grupos.filter(g => g.pids.length === max);
+  if (max < 2) return { motivo: "todosDiferentes", vencedores: [] };
+  if (top.length > 1) return { motivo: "empate", vencedores: [], top };
+  return { motivo: "maioria", vencedores: top[0].pids, grupo: top[0] };
+}
+
+/* ===== Peças ===== */
+function topbar(extra) {
+  const naSala = !!S.sessao, noPapel = !!S.tela;
+  const volta = naSala ? "pedir-sair" : noPapel ? "papel-sair" : "home";
+  return '<div class="topbar">' +
+    '<button class="icon-btn" data-act="' + volta + '" aria-label="' + (naSala ? "Sair da sala" : "Voltar") + '">←</button>' +
+    '<div class="brand">Na Onda' + (S.estado ? ' <span class="small muted">· ' + esc(S.estado.codigo) + '</span>' : "") + '</div>' + (extra || "") +
+    '<button class="icon-btn" data-act="regras" aria-label="Regras">?</button></div>' + confirmacoes();
+}
+function caixa(titulo, texto, acoes) {
+  return '<div class="aviso" role="alertdialog"><b>' + titulo + '</b>' + (texto ? '<span class="small">' + texto + '</span>' : "") + '<div class="row">' + acoes + '</div></div>';
+}
+function confirmacoes() {
+  const cancelar = '<button class="btn btn-ghost small" data-act="cancelar">Cancelar</button>';
+  switch (S.confirmar) {
+    case "sair": {
+      const jogando = S.estado && S.estado.fase === "jogo";
+      return caixa("Sair da sala?", jogando ? "Seus pontos ficam guardados. Para voltar, abra o Na Onda de novo neste celular, ou entre pelo código com o mesmo nome." : "Você pode entrar de novo pelo código.",
+        '<button class="btn btn-ghost small" data-act="cancelar">Ficar</button><button class="btn btn-primary small" data-act="sair">Sair</button>');
+    }
+    case "trocar": return caixa("Trocar a pergunta?", "Quem já respondeu vai ter que responder de novo.", cancelar + '<button class="btn btn-primary small" data-act="trocar">Trocar</button>');
+    case "encerrar": return caixa("Encerrar a partida?", "Vence quem tem mais pontos agora.", cancelar + '<button class="btn btn-danger small" data-act="encerrar">Encerrar</button>');
+    case "papel-encerrar": return caixa("Encerrar a partida?", "Vence quem tem mais pontos agora.", cancelar + '<button class="btn btn-danger small" data-act="p-encerrar">Encerrar</button>');
+    case "papel-descartar": return caixa("Apagar a partida no papel?", "O placar guardado neste celular será perdido.", cancelar + '<button class="btn btn-danger small" data-act="p-descartar">Apagar</button>');
+  }
+  return "";
+}
+function blocoErro() { return S.erro ? '<div class="erro" role="alert">' + esc(S.erro) + '</div>' : ""; }
+function dica(html) { return '<div class="tip" role="status"><span class="dot"></span><div>' + html + '</div></div>'; }
+
+function chipsMeta(atual, act) {
+  return '<div class="chips left">' + METAS.map(m => '<button class="chip' + (m === atual ? " on" : "") + '" data-act="' + act + '" data-v="' + m + '" aria-pressed="' + (m === atual) + '">' + (m ? m + " pontos" : "Sem meta") + (m === META_PADRAO ? " (padrão)" : "") + '</button>').join("") + '</div>';
+}
+function chipsTemas() {
+  const todos = S.temas.length === TODOS_TEMAS.length;
+  return '<div class="chips left"><button class="chip' + (todos ? " on" : "") + '" data-act="tema" data-v="*" aria-pressed="' + todos + '">Todos</button>' +
+    TODOS_TEMAS.map(t => { const on = !todos && S.temas.includes(t); return '<button class="chip' + (on ? " on" : "") + '" data-act="tema" data-v="' + t + '" aria-pressed="' + on + '">' + esc(TEMAS[t]) + '</button>'; }).join("") +
+    '</div><span class="small muted">' + doTema().length + ' perguntas nos temas escolhidos.</span>';
+}
+
+function cartaoPergunta(p, rodada) {
+  return '<div class="pergunta-box"><div class="label">Rodada ' + rodada + (p.cat && TEMAS[p.cat] ? " · " + esc(TEMAS[p.cat]) : "") + '</div><h2>' + esc(p.texto) + '</h2></div>';
+}
+
+// linhas: [{ id, nome, pts, ganhou }]
+function placar(linhas, meta, corrigir, act) {
+  const ord = linhas.slice().sort((a, b) => b.pts - a.pts || a.nome.localeCompare(b.nome, "pt"));
+  const teto = meta || Math.max(5, ...ord.map(l => l.pts));
+  return '<div class="board">' + ord.map(l =>
+    '<div class="score-row"><div class="name"><span>' + esc(l.nome) + '</span>' + (l.ganhou ? '<span class="mais">+1</span>' : "") + '</div>' +
+    (corrigir
+      ? '<div class="ajuste"><button data-act="' + act + '" data-v="' + esc(l.id) + '" data-d="-1" aria-label="Tirar 1 ponto de ' + esc(l.nome) + '">−</button><span class="pts">' + l.pts + '</span><button data-act="' + act + '" data-v="' + esc(l.id) + '" data-d="1" aria-label="Dar 1 ponto para ' + esc(l.nome) + '">+</button></div>'
+      : '<div class="pts">' + l.pts + (meta ? " / " + meta : "") + '</div>') +
+    '<div class="bar"><i style="width:' + Math.min(100, l.pts / teto * 100) + '%"></i></div></div>').join("") + '</div>';
+}
+
+/* ===== Telas de entrada ===== */
+function telaInicio() {
+  const volta = S.sessao ? '<div class="aviso"><b>Você estava na sala ' + esc(S.sessao.codigo) + '.</b><div class="row"><button class="btn btn-primary small" data-act="reconectar">Voltar para a sala</button><button class="btn btn-ghost small" data-act="esquecer">Esquecer</button></div></div>' : "";
+  const p = S.papel;
+  const papelAberto = p && p.fase !== "fim" ? '<div class="resume"><b>Tem uma partida no papel em andamento (rodada ' + p.rodada + ').</b><div class="row"><button class="btn btn-primary small" data-act="p-continuar">Continuar</button><button class="btn btn-ghost small" data-act="pedir-p-descartar">Apagar</button></div></div>' : "";
+  return topbar() +
+    '<div class="hero"><h1>Na Onda</h1><p class="muted">Uma pergunta, cada um responde escondido. Quem pensar igual à maioria pontua. De 3 a 20 pessoas.</p></div>' +
+    volta + papelAberto + blocoErro() +
+    '<div class="card-box"><label class="label" for="nome">Seu nome</label><input id="nome" data-campo="nome" maxlength="16" autocomplete="nickname" value="' + esc(S.nome) + '" placeholder="Como te chamam na roda"></div>' +
+    '<div class="card-box"><div class="label">Entrar numa sala</div><input class="codigo" data-campo="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(S.codigoDigitado) + '" placeholder="ABCD" aria-label="Código da sala"><button class="btn btn-primary" data-act="entrar">Entrar</button><span class="small muted center">Ou leia o QR code no celular de quem criou a sala.</span></div>' +
+    '<div class="divisor">ou</div>' +
+    '<div class="card-box"><div class="label">Criar uma sala nova</div><span class="small muted">Vence quem chegar primeiro a:</span>' + chipsMeta(S.metaNova, "meta-nova") +
+    '<button class="btn btn-ghost" data-act="criar"' + (S.ocupado ? " disabled" : "") + '>' + (S.ocupado ? "Criando…" : "Criar sala") + '</button></div>' +
+    '<div class="divisor">sem internet</div>' +
+    '<div class="card-box"><div class="label">Um celular só</div><span class="small muted">Cada um escreve a resposta no papel. Este celular mostra as perguntas e guarda o placar de todo mundo.</span><button class="btn btn-ghost" data-act="papel-novo">Jogar com papel e caneta</button></div>' +
+    '<button class="btn btn-ghost" data-act="como">Como jogar</button>';
+}
+function telaConectando() {
+  return topbar() + blocoErro() + '<div class="card-box center"><b>Entrando na sala ' + esc(S.sessao.codigo) + '…</b><span class="small muted">Se demorar, confira a internet.</span></div>';
+}
+function linkSala() { return location.origin + location.pathname + "?sala=" + S.estado.codigo; }
+
+function telaEspera() {
+  const st = S.estado, n = st.jogadores.length;
+  const criador = st.jogadores.find(p => p.id === st.criador);
+  const pessoas = st.jogadores.map(p => '<div class="pessoa"><span class="dot' + (p.conectado ? " on" : "") + '"></span><span class="nome">' + esc(p.nome) + (p.id === S.voce ? " (você)" : "") + '</span>' +
+    (p.id === st.criador ? '<span class="tag">criou a sala</span>' : "") +
+    (souCriador() && p.id !== st.criador ? '<button class="icon-btn" data-act="remover" data-v="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + ' da sala">×</button>' : "") + '</div>').join("");
+  const acoes = souCriador()
+    ? '<div class="card-box"><div class="label">Vence quem chegar a</div>' + chipsMeta(st.meta, "meta-sala") + '</div>' +
+      '<div class="card-box"><div class="label">Temas das perguntas</div>' + chipsTemas() + '</div>' +
+      '<button class="btn btn-primary" data-act="comecar"' + (n < MIN ? " disabled" : "") + '>' + (n < MIN ? "Esperando mais gente (mínimo " + MIN + ")" : "Todos chegaram: começar") + '</button>'
+    : '<div class="card-box center"><span class="muted">Meta: <b>' + textoMeta(st.meta) + '</b>. Esperando ' + esc(criador ? criador.nome : "quem criou a sala") + ' começar.</span></div>';
+  return topbar() + blocoErro() +
+    '<div class="card-box center"><div class="label">Código da sala</div><div class="codigo-grande">' + esc(st.codigo) + '</div><div class="qr" id="qr" aria-label="QR code para entrar na sala"></div>' +
+    '<button class="btn btn-ghost small" data-act="compartilhar">Mandar o link</button></div>' +
+    '<div class="card-box"><div class="label">Na sala · ' + n + '</div><div class="pessoas">' + pessoas + '</div><span class="small muted">Quem chegar depois também entra, começando com 0 pontos.</span></div>' + acoes;
+}
+
+/* ===== Partida (cada um no seu celular) ===== */
+function avisoAnfitriao() {
+  const st = S.estado, c = st.jogadores.find(p => p.id === st.criador);
+  if (souCriador() || !c || c.conectado) return "";
+  return '<div class="aviso"><b>' + esc(c.nome) + ' (quem comanda a sala) caiu.</b><span class="small">Se não voltar logo, alguém pode assumir para trazer as perguntas e contar os pontos.</span><button class="btn btn-ghost small" data-act="assumir">Assumir o comando</button></div>';
+}
+function blocoEscrever() {
+  if (!S.escrever) return "";
+  return '<div class="card-box"><label class="label" for="propria">Sua pergunta</label><input id="propria" data-campo="propria" maxlength="160" value="' + esc(S.propria) + '" placeholder="Ex.: Um lugar para ir no domingo"><div class="row"><button class="btn btn-ghost small" data-act="escrever-fechar">Cancelar</button><button class="btn btn-primary small" data-act="usar-propria">Usar esta</button></div></div>';
+}
+function faseRespostas(j) {
+  const jog = Object.keys(j.pontos), resp = new Set(j.jaResponderam);
+  let entrada;
+  if (j.pergunta.opcoes) {
+    entrada = '<div class="opcoes">' + j.pergunta.opcoes.map((o, i) => '<button class="opcao' + (j.minhaResposta === o ? " on" : "") + '" data-act="opcao" data-v="' + i + '" aria-pressed="' + (j.minhaResposta === o) + '">' + esc(o) + '</button>').join("") + '</div>' +
+      (j.minhaResposta ? '<span class="small muted center">Dá para mudar até todo mundo responder.</span>' : "");
+  } else if (j.minhaResposta != null && !S.editando) {
+    entrada = '<div class="minha"><div><span class="label">Sua resposta</span><b>' + esc(j.minhaResposta) + '</b></div><button class="btn btn-ghost" data-act="mudar">Mudar</button></div>';
+  } else {
+    entrada = '<div class="card-box"><label class="label" for="resp">Sua resposta (escondida)</label><input id="resp" data-campo="resposta" maxlength="' + MAX_RESPOSTA + '" autocomplete="off" value="' + esc(S.rascunho) + '" placeholder="Pense no que a turma vai dizer"><button class="btn btn-primary" data-act="responder">Responder</button></div>';
+  }
+  const quem = '<div class="card-box"><div class="label">Responderam · ' + resp.size + ' de ' + jog.length + '</div><div class="falta">' +
+    jog.map(p => '<span class="' + (resp.has(p) ? "ok" : "") + '">' + esc(Nome(p)) + (resp.has(p) ? " ✓" : "") + '</span>').join("") + '</div>' +
+    '<span class="small muted">As respostas aparecem quando todo mundo responder.</span></div>';
+  const host = souCriador()
+    ? blocoEscrever() + '<div class="row"><button class="btn btn-ghost small" data-act="pedir-trocar">Trocar pergunta</button><button class="btn btn-ghost small" data-act="escrever">Escrever uma</button></div>' +
+      (resp.size >= 2 && resp.size < jog.length ? '<button class="btn btn-ghost" data-act="revelar">Revelar sem esperar quem falta</button>' : "")
+    : "";
+  return entrada + quem + host;
+}
+function linhaGrupo(g, opts) {
+  const nomes = g.pids.map(Nome);
+  return '<div class="grupo' + (opts.topo ? " topo" : "") + (opts.sel ? " sel" : "") + '">' +
+    '<button class="main" data-act="grupo" data-v="' + esc(g.chave) + '"' + (opts.clicavel ? "" : " disabled") + '><span class="conta">' + g.pids.length + '</span><span class="txt"><span class="rot">' + esc(g.rotulo) + '</span>' +
+    '<span class="quem">' + esc(lista(nomes)) + '</span>' + (g.variantes && g.variantes.length ? '<span class="var">também escrito: ' + esc(g.variantes.join(", ")) + '</span>' : "") + '</span></button>' +
+    (opts.separar && g.chaves && g.chaves.length > 1 ? '<button class="sep" data-act="separar" data-v="' + esc(g.chave) + '">Separar</button>' : "") + '</div>';
+}
+function textoPrevia(r) {
+  if (r.motivo === "maioria") return "Se contar agora: " + r.grupo.rotulo + " pontua (" + r.vencedores.length + " pessoas).";
+  if (r.motivo === "empate") return "Empate entre " + lista(r.top.map(g => g.rotulo)) + ": ninguém pontua.";
+  return "Cada um respondeu uma coisa: ninguém pontua.";
+}
+function faseJuntar(j) {
+  const host = souCriador(), gs = j.grupos || [], r = apurar(gs);
+  const topoChave = r.motivo === "maioria" ? r.grupo.chave : null;
+  const c = S.estado.jogadores.find(p => p.id === S.estado.criador);
+  return (host
+    ? dica("Toque numa resposta e depois em outra para <b>juntar</b> as duas, se a turma achar que são a mesma coisa. Juntou errado? Toque em <b>Separar</b>.")
+    : dica(esc(c ? c.nome : "Quem criou a sala") + " está conferindo as respostas. Achou que duas são a mesma coisa? Fale agora!")) +
+    (S.sel ? '<div class="small muted center">Agora toque na resposta para juntar com a marcada. <button class="text-btn" data-act="grupo-cancelar">Desmarcar</button></div>' : "") +
+    '<div class="grupos">' + gs.map(g => linhaGrupo(g, { topo: g.chave === topoChave, sel: S.sel === g.chave, clicavel: host, separar: host })).join("") + '</div>' +
+    '<div class="previa">' + esc(textoPrevia(r)) + '</div>' +
+    (host ? '<button class="btn btn-primary" data-act="contar">Contar os pontos</button><button class="btn btn-ghost small" data-act="reabrir">Reabrir as respostas</button>' : "");
+}
+function bannerResultado(r, eu) {
+  if (r.motivo === "maioria") {
+    const ganhei = eu != null && r.vencedores.includes(eu);
+    return '<div class="banner ok"><div class="label">A onda foi</div><div class="big2">' + esc(r.grupos[0].rotulo) + '</div><div>' +
+      (eu === undefined ? "" : ganhei ? "<b>Você foi na onda: +1!</b> " : eu != null ? "Você ficou fora da onda dessa vez. " : "") + '</div></div>';
+  }
+  const motivo = r.motivo === "empate" ? "Empate no topo: ninguém pontua." : "Cada um respondeu uma coisa: ninguém pontua.";
+  return '<div class="banner"><div class="label">Sem onda</div><div class="big2" style="font-size:30px">' + motivo + '</div></div>';
+}
+function faseResultado(j) {
+  const r = j.resultado, host = souCriador();
+  const c = S.estado.jogadores.find(p => p.id === S.estado.criador);
+  return bannerResultado(r, S.voce) +
+    '<div class="grupos">' + r.grupos.map((g, i) => linhaGrupo(g, { topo: r.motivo === "maioria" && i === 0 })).join("") + '</div>' +
+    (host
+      ? '<button class="btn btn-primary" data-act="proxima">Próxima pergunta</button><div class="row"><button class="btn btn-ghost small" data-act="desfazer">Desfazer a contagem</button><button class="btn btn-ghost small" data-act="pedir-encerrar">Encerrar</button></div>'
+      : '<div class="card-box center muted">Esperando ' + esc(c ? c.nome : "quem criou a sala") + ' trazer a próxima pergunta.</div>');
+}
+function linhasOnline(j, ganhou) {
+  return Object.keys(j.pontos).map(id => ({ id, nome: Nome(id), pts: j.pontos[id], ganhou: ganhou && ganhou.includes(id) }));
+}
+function blocoPlacar(j) {
+  const ganhou = j.fase === "resultado" && j.resultado ? j.resultado.vencedores : null;
+  return '<div class="card-box"><div class="cab"><div class="label">Placar · meta ' + textoMeta(j.meta) + '</div>' +
+    (souCriador() ? '<button class="text-btn" data-act="corrigir">' + (S.corrigir ? "Pronto" : "Corrigir") + '</button>' : "") + '</div>' +
+    placar(linhasOnline(j, ganhou), j.meta, S.corrigir && souCriador(), "ajustar") + '</div>';
+}
+function blocoHist(hist, nomesDe) {
+  if (!hist.length) return "";
+  return '<details class="hist-box"><summary>Rodadas anteriores (' + hist.length + ')</summary><div class="hist">' + hist.slice().reverse().map(h =>
+    '<div class="hi"><b>' + h.rodada + '. ' + esc(h.pergunta) + '</b><span class="muted">' +
+    (h.vencedores.length ? (h.rotulo ? esc(h.rotulo) + ": " : "") + esc(lista(nomesDe(h.vencedores))) + " +1" : h.motivo === "empate" ? "Empate: ninguém pontuou" : "Ninguém pontuou") + '</span></div>').join("") + '</div></details>';
+}
+function telaJogo() {
+  const st = S.estado, j = st.jogo;
+  if (j.fim) return telaFim();
+  const corpo = { respostas: faseRespostas, juntar: faseJuntar, resultado: faseResultado }[j.fase](j);
+  return topbar() + avisoAnfitriao() + blocoErro() + cartaoPergunta(j.pergunta, j.rodada) + corpo + blocoPlacar(j) +
+    blocoHist(j.hist, ids => ids.map(Nome)) +
+    (souCriador() && j.fase !== "resultado" ? '<button class="btn btn-ghost small" data-act="pedir-encerrar">Encerrar a partida</button>' : "");
+}
+function tituloVitoria(nomes) {
+  if (!nomes.length) return "Ninguém pontuou!";
+  if (nomes.length === 1) return nomes[0] === "Você" ? "Você venceu!" : nomes[0] + " venceu!";
+  return "Empate: " + lista(nomes) + "!";
+}
+function telaFim() {
+  const st = S.estado, j = st.jogo, host = souCriador();
+  const venc = j.fim.vencedores;
+  const ult = j.resultado;
+  return topbar() + blocoErro() +
+    '<div class="win"><div class="label">Fim de jogo · ' + (j.fim.motivo === "meta" ? "chegou a " + j.meta + " pontos" : "partida encerrada") + ' · ' + j.hist.length + (j.hist.length === 1 ? ' rodada' : ' rodadas') + '</div><h1>' + esc(tituloVitoria(venc.map(Nome))) + '</h1>' +
+    (venc.length && venc.includes(S.voce) ? '<p class="muted">Você é quem mais pensa igual à turma.</p>' : "") + '</div>' +
+    (ult && j.fim.motivo === "meta" ? bannerResultado(ult, S.voce) : "") +
+    '<div class="card-box"><div class="label">Placar final</div>' + placar(linhasOnline(j, null), j.meta, false) + '</div>' +
+    blocoHist(j.hist, ids => ids.map(Nome)) +
+    (host
+      ? '<button class="btn btn-primary" data-act="comecar">Jogar de novo (placar zerado)</button>' + (j.fim.motivo === "meta" ? '<button class="btn btn-ghost small" data-act="desfazer">Desfazer a última contagem</button>' : "") + '<button class="btn btn-ghost small" data-act="voltar-espera">Voltar para a sala de espera</button>'
+      : '<div class="card-box center muted">Esperando quem criou a sala começar outra partida.</div>');
+}
+
+/* ===== Um celular só (respostas no papel) ===== */
+function salvarPapel() { gravar("onda-papel", S.papel); }
+function nomesPrep() {
+  return [...new Map(S.prepNomes.split(/\n|,/).map(n => n.replace(/\s+/g, " ").trim().slice(0, 16)).filter(Boolean).map(n => [n.toLowerCase(), n])).values()];
+}
+function telaPapelPrep() {
+  const nomes = nomesPrep();
+  return topbar() + blocoErro() +
+    '<div class="hero"><h1 style="font-size:34px">Papel e caneta</h1><p class="muted">Este celular mostra a pergunta e guarda os pontos. Cada um escreve a resposta num papel, sem mostrar.</p></div>' +
+    '<div class="card-box"><label class="label" for="nomes">Quem vai jogar (um nome por linha)</label><textarea id="nomes" class="nomes" data-campo="nomes" placeholder="Ana\nBeto\nCarla">' + esc(S.prepNomes) + '</textarea><span class="small muted">' + nomes.length + (nomes.length === 1 ? " pessoa" : " pessoas") + (nomes.length < MIN ? " (mínimo " + MIN + ")" : "") + '</span></div>' +
+    '<div class="card-box"><div class="label">Vence quem chegar a</div>' + chipsMeta(S.prepMeta, "p-meta") + '</div>' +
+    '<div class="card-box"><div class="label">Temas das perguntas</div>' + chipsTemas() + '</div>' +
+    '<button class="btn btn-primary" data-act="p-comecar"' + (nomes.length < MIN ? " disabled" : "") + '>Começar</button>';
+}
+function novaPartidaPapel(nomes, meta) {
+  S.papel = { jogadores: nomes.map(n => ({ nome: n, pts: 0 })), meta, rodada: 1, pergunta: sortear([]), fase: "pergunta", marcados: [], hist: [], usadas: [], fim: null };
+  S.papel.usadas.push(S.papel.pergunta.id);
+  salvarPapel();
+}
+function lideresPapel(p) {
+  const max = Math.max(0, ...p.jogadores.map(x => x.pts));
+  return max > 0 ? p.jogadores.filter(x => x.pts === max).map(x => x.nome) : [];
+}
+function linhasPapel(p, ganhou) { return p.jogadores.map((x, i) => ({ id: String(i), nome: x.nome, pts: x.pts, ganhou: ganhou && ganhou.includes(i) })); }
+function placarPapel(p, ganhou) {
+  return '<div class="card-box"><div class="cab"><div class="label">Placar · meta ' + textoMeta(p.meta) + '</div><button class="text-btn" data-act="corrigir">' + (S.corrigir ? "Pronto" : "Corrigir") + '</button></div>' +
+    placar(linhasPapel(p, ganhou), p.meta, S.corrigir, "p-ajustar") +
+    (S.corrigir ? '<div class="row"><input data-campo="nova-pessoa" maxlength="16" value="' + esc(S.novaPessoa) + '" placeholder="Nome de quem chegou" aria-label="Nome de quem chegou"><button class="btn btn-ghost small" data-act="p-add" style="flex:none;width:auto">Entrar</button></div>' : "") + '</div>';
+}
+function telaPapel() {
+  const p = S.papel;
+  if (!p) { S.tela = null; return telaInicio(); }
+  const histP = blocoHist(p.hist, idx => idx.map(i => p.jogadores[i] ? p.jogadores[i].nome : "?"));
+  if (p.fase === "fim") {
+    const venc = p.fim.vencedores;
+    return topbar() +
+      '<div class="win"><div class="label">Fim de jogo · ' + p.hist.length + ' rodadas</div><h1>' + esc(tituloVitoria(venc)) + '</h1></div>' +
+      '<div class="card-box"><div class="label">Placar final</div>' + placar(linhasPapel(p), p.meta, false) + '</div>' + histP +
+      '<button class="btn btn-primary" data-act="p-de-novo">Jogar de novo (mesmas pessoas)</button>' +
+      (p.fim.motivo === "meta" ? '<button class="btn btn-ghost small" data-act="p-desfazer">Desfazer a última rodada</button>' : "") +
+      '<button class="btn btn-ghost small" data-act="p-trocar-pessoas">Trocar as pessoas</button>';
+  }
+  const cab = topbar() + blocoErro() + cartaoPergunta(p.pergunta, p.rodada);
+  if (p.fase === "pergunta") {
+    return cab +
+      (p.pergunta.opcoes ? '<div class="card-box"><div class="label">Opções</div><div class="falta">' + p.pergunta.opcoes.map(o => '<span>' + esc(o) + '</span>').join("") + '</div></div>' : "") +
+      dica("Cada um escreve a resposta no papel, <b>sem mostrar e sem combinar</b>. Quando todos terminarem, virem os papéis juntos.") +
+      '<button class="btn btn-primary" data-act="p-marcar">Todos mostraram: marcar quem pontuou</button>' +
+      blocoEscrever() + '<div class="row"><button class="btn btn-ghost small" data-act="p-trocar">Trocar pergunta</button><button class="btn btn-ghost small" data-act="escrever">Escrever uma</button></div>' +
+      placarPapel(p) + histP + '<button class="btn btn-ghost small" data-act="pedir-p-encerrar">Encerrar a partida</button>';
+  }
+  if (p.fase === "marcar") {
+    const n = p.marcados.length;
+    return cab +
+      '<div class="card-box"><b>Quem escreveu a resposta que mais apareceu?</b><span class="small muted">Respostas que querem dizer a mesma coisa contam juntas (a turma decide). Se duas respostas empataram no topo, ou cada um escreveu uma coisa, ninguém pontua.</span>' +
+      '<div class="marcar">' + p.jogadores.map((x, i) => { const on = p.marcados.includes(i); return '<button class="chip' + (on ? " on" : "") + '" data-act="p-toggle" data-v="' + i + '" aria-pressed="' + on + '">' + esc(x.nome) + '</button>'; }).join("") + '</div></div>' +
+      '<button class="btn btn-primary" data-act="p-confirmar"' + (n ? "" : " disabled") + '>' + (n ? "Dar +1 para " + n + (n === 1 ? " pessoa" : " pessoas") : "Marque quem pontuou") + '</button>' +
+      '<button class="btn btn-ghost" data-act="p-ninguem">Ninguém pontua nesta</button>' +
+      '<button class="btn btn-ghost small" data-act="p-voltar">Voltar para a pergunta</button>';
+  }
+  // placar da rodada
+  const ult = p.hist[p.hist.length - 1];
+  const nomesUlt = ult ? ult.vencedores.map(i => p.jogadores[i] ? p.jogadores[i].nome : "?") : [];
+  return topbar() + blocoErro() +
+    (ult && ult.vencedores.length
+      ? '<div class="banner ok"><div class="label">Rodada ' + ult.rodada + ' · foram na onda</div><div class="big2" style="font-size:30px">' + esc(lista(nomesUlt)) + '</div><div>+1 ponto para cada</div></div>'
+      : '<div class="banner"><div class="label">Rodada ' + (ult ? ult.rodada : p.rodada) + '</div><div class="big2" style="font-size:30px">Ninguém pontuou.</div></div>') +
+    '<button class="btn btn-primary" data-act="p-proxima">Próxima pergunta</button>' +
+    placarPapel(p, ult ? ult.vencedores : null) + histP +
+    '<div class="row"><button class="btn btn-ghost small" data-act="p-desfazer">Desfazer esta rodada</button><button class="btn btn-ghost small" data-act="pedir-p-encerrar">Encerrar</button></div>';
+}
+function fecharRodadaPapel(vencedores) {
+  const p = S.papel;
+  vencedores.forEach(i => { if (p.jogadores[i]) p.jogadores[i].pts += 1; });
+  p.hist.push({ rodada: p.rodada, pergunta: p.pergunta.texto, vencedores, motivo: vencedores.length ? "maioria" : "ninguem", rotulo: null });
+  p.marcados = [];
+  p.fase = "placar";
+  if (p.meta && Math.max(...p.jogadores.map(x => x.pts)) >= p.meta) { p.fase = "fim"; p.fim = { vencedores: lideresPapel(p), motivo: "meta" }; }
+  salvarPapel(); vibrar(60); topo();
+}
+function desfazerPapel() {
+  const p = S.papel, ult = p.hist.pop();
+  if (!ult) return;
+  ult.vencedores.forEach(i => { if (p.jogadores[i]) p.jogadores[i].pts = Math.max(0, p.jogadores[i].pts - 1); });
+  p.fim = null; p.fase = "marcar"; p.marcados = ult.vencedores.slice();
+  salvarPapel();
+}
+
+/* ===== Regras ===== */
+const PASSOS = [
+  ["O objetivo", "Pensar igual à turma. A cada rodada aparece uma pergunta, como \"A melhor cor de roupa para o Réveillon, sem ser o branco\". Não existe resposta certa: vale a que a maioria vai dar."],
+  ["Cada um responde escondido", "Cada um responde no seu celular (ou num papel), sem mostrar e sem combinar. Algumas perguntas têm opções para escolher; as outras são de escrever, com uma ou duas palavras."],
+  ["A revelação", "Quando todos respondem, as respostas aparecem juntas. O app junta as iguais mesmo com acento, maiúscula, plural ou um errinho de digitação diferentes. Quem criou a sala pode juntar respostas que a turma acha que são a mesma coisa e separar o que juntou errado. Vale protestar!"],
+  ["Quem pontua", "Só a resposta mais escolhida pontua: cada pessoa que deu essa resposta ganha 1 ponto. Se duas ou mais respostas empatarem no topo, ninguém pontua. Se cada um respondeu uma coisa diferente, também ninguém."],
+  ["Quem vence", "Quem chegar primeiro à meta (8 pontos, ou o que a sala escolher). Se duas pessoas chegarem juntas, as duas vencem. Sem meta, quem criou a sala encerra quando quiser e vence quem tiver mais pontos. O placar fica guardado de uma rodada para a outra, mesmo se alguém fechar o app."],
+  ["Um celular só", "Sem internet, ou com papel e caneta: o celular mostra a pergunta, cada um escreve no papel, todos viram juntos e o celular marca quem pontuou. O placar fica guardado neste celular."]
+];
+function folhaRegras() {
+  if (S.regras == null) return "";
+  const k = S.regras, [t, txt] = PASSOS[k], ultimo = k === PASSOS.length - 1;
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Regras do Na Onda" data-stop="1"><div class="sheet-head"><h2>Regras do Na Onda</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    '<div class="tut" style="border:0;padding:12px 4px"><span class="step">Passo ' + (k + 1) + ' de ' + PASSOS.length + '</span><h2 style="font-size:26px">' + t + '</h2><p>' + esc(txt) + '</p>' +
+    '<div class="dots">' + PASSOS.map((_, i) => '<i class="' + (i === k ? "on" : "") + '"></i>').join("") + '</div>' +
+    '<div class="row">' + (k > 0 ? '<button class="btn btn-ghost" data-act="regras-prev">Voltar</button>' : '<button class="btn btn-ghost" data-act="regras-fechar">Fechar</button>') +
+    '<button class="btn btn-primary" data-act="' + (ultimo ? "regras-fechar" : "regras-next") + '">' + (ultimo ? "Entendi" : "Próximo") + '</button></div></div></div></div></div>';
+}
+
+/* ===== Render ===== */
+function render() {
+  const app = document.getElementById("app");
+  const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.campo : null;
+  const pos = foco ? document.activeElement.selectionStart : null;
+  const abertos = [...app.querySelectorAll("details.hist-box")].map(d => d.open);
+  let html;
+  if (S.tela === "papel-prep") html = telaPapelPrep();
+  else if (S.tela === "papel") html = telaPapel();
+  else if (!S.sessao) html = telaInicio();
+  else if (!S.estado) html = telaConectando();
+  else if (S.estado.fase === "espera") html = telaEspera();
+  else html = telaJogo();
+  const aviso = S.sessao && S.estado && S.conexao !== "on" ? '<div class="conexao" role="status">Reconectando…</div>' : "";
+  app.innerHTML = html + folhaRegras() + aviso;
+  if (abertos.length) app.querySelectorAll("details.hist-box").forEach((d, i) => { if (abertos[i]) d.open = true; });
+  if (foco) { const el = app.querySelector('[data-campo="' + foco + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } }
+  const qr = document.getElementById("qr");
+  if (qr && window.QRCode) new QRCode(qr, { text: linkSala(), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  document.title = S.estado ? "Na Onda · " + S.estado.codigo : "Na Onda · Um Jogo Casual";
+}
+
+/* ===== Ações ===== */
+function responder() {
+  const t = S.rascunho.replace(/\s+/g, " ").trim();
+  if (!t) { S.erro = "Escreva uma resposta."; render(); return; }
+  S.editando = false; vibrar(40);
+  jogar({ tipo: "responder", texto: t });
+}
+function usarPropria() {
+  const p = perguntaPropria();
+  if (!p) { render(); return; }
+  S.escrever = false; S.propria = "";
+  if (S.tela === "papel") { S.papel.pergunta = p; salvarPapel(); render(); return; }
+  if (S.estado.fase === "espera" || (S.estado.jogo && S.estado.jogo.fim)) enviar({ t: "comecar", pergunta: p });
+  else jogar({ tipo: "pergunta", pergunta: p }, true);
+}
+document.addEventListener("input", e => {
+  const c = e.target.dataset.campo;
+  if (c === "nome") { S.nome = e.target.value; gravar("onda-nome", S.nome); }
+  if (c === "codigo") { S.codigoDigitado = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); e.target.value = S.codigoDigitado; }
+  if (c === "resposta") S.rascunho = e.target.value;
+  if (c === "propria") S.propria = e.target.value;
+  if (c === "nova-pessoa") S.novaPessoa = e.target.value;
+  if (c === "nomes") {
+    S.prepNomes = e.target.value; gravar("onda-papel-nomes", S.prepNomes);
+    // Só atualiza o contador e o botão, para não perder o cursor.
+    const n = nomesPrep().length, info = e.target.nextElementSibling, btn = document.querySelector('[data-act="p-comecar"]');
+    if (info) info.textContent = n + (n === 1 ? " pessoa" : " pessoas") + (n < MIN ? " (mínimo " + MIN + ")" : "");
+    if (btn) btn.disabled = n < MIN;
+  }
+});
+document.addEventListener("keydown", e => {
+  const c = e.target.dataset && e.target.dataset.campo;
+  if (e.key === "Enter" && c === "codigo") entrarSala();
+  if (e.key === "Enter" && c === "resposta") { e.preventDefault(); responder(); }
+  if (e.key === "Enter" && c === "propria") { e.preventDefault(); usarPropria(); }
+  if (e.key === "Escape") { S.regras = null; S.confirmar = null; render(); }
+});
+
+document.addEventListener("click", e => {
+  const alvo = e.target.closest("[data-act]");
+  if (!alvo || alvo.disabled) return;
+  if (alvo.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const act = alvo.dataset.act, v = alvo.dataset.v;
+  const j = S.estado && S.estado.jogo, p = S.papel;
+  switch (act) {
+    case "home": location.href = "../"; return;
+    case "como": case "regras": S.regras = 0; break;
+    case "regras-next": S.regras++; break;
+    case "regras-prev": S.regras--; break;
+    case "regras-fechar": S.regras = null; break;
+    case "cancelar": S.confirmar = null; break;
+    case "meta-nova": S.metaNova = +v; gravar("onda-meta", S.metaNova); break;
+    case "meta-sala": enviar({ t: "opcoes", meta: +v }); return;
+    case "tema": {
+      if (v === "*") S.temas = TODOS_TEMAS.slice();
+      else if (S.temas.length === TODOS_TEMAS.length) S.temas = [v];
+      else if (S.temas.includes(v)) S.temas = S.temas.length > 1 ? S.temas.filter(t => t !== v) : TODOS_TEMAS.slice();
+      else S.temas = [...S.temas, v];
+      gravar("onda-temas", S.temas);
+      break;
+    }
+    case "criar": criarSala(); return;
+    case "entrar": entrarSala(); return;
+    case "reconectar": S.erro = ""; tentativas = 0; conectar(); return;
+    case "esquecer": esquecerSala(""); return;
+    case "pedir-sair": S.confirmar = "sair"; topo(); break;
+    case "sair":
+      if (S.estado && !souCriador() && S.estado.fase === "espera") { enviar({ t: "sair" }); esquecerSala(""); return; }
+      // Na partida, a sessão fica guardada para voltar depois; só fechamos a conexão.
+      saindo = true; if (ws) ws.close(); ws = null; S.estado = null; S.confirmar = null; S.conexao = "off"; liberarTela();
+      location.href = "../"; return;
+    case "compartilhar": {
+      const url = linkSala();
+      if (navigator.share) navigator.share({ title: "Na Onda", text: "Entra na sala " + S.estado.codigo + " do Na Onda", url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { alvo.textContent = "Link copiado"; }).catch(() => {});
+      return;
+    }
+    case "remover": enviar({ t: "remover", pid: v }); return;
+    case "assumir": enviar({ t: "assumir" }); return;
+    case "comecar": enviar({ t: "comecar", pergunta: sortear([]) }); topo(); return;
+    case "voltar-espera": enviar({ t: "voltarEspera" }); return;
+    // Rodada
+    case "opcao": vibrar(40); jogar({ tipo: "responder", texto: j.pergunta.opcoes[+v] }); return;
+    case "responder": responder(); return;
+    case "mudar": S.editando = true; S.rascunho = j.minhaResposta || ""; render(); { const el = document.getElementById("resp"); if (el) el.focus(); } return;
+    case "pedir-trocar":
+      if (j && j.jaResponderam.length) { S.confirmar = "trocar"; topo(); break; }
+      jogar({ tipo: "pergunta", pergunta: sortear(j.usadas, j.pergunta.id) }, true); return;
+    case "trocar": S.confirmar = null; jogar({ tipo: "pergunta", pergunta: sortear(j.usadas, j.pergunta.id) }, true); return;
+    case "escrever": S.escrever = true; S.propria = ""; render(); { const el = document.getElementById("propria"); if (el) el.focus(); } return;
+    case "escrever-fechar": S.escrever = false; break;
+    case "usar-propria": usarPropria(); return;
+    case "revelar": jogar({ tipo: "revelar" }, true); return;
+    case "grupo":
+      if (!souCriador()) return;
+      if (!S.sel) { S.sel = v; break; }
+      if (S.sel === v) { S.sel = null; break; }
+      jogar({ tipo: "juntar", a: S.sel, b: v }); S.sel = null; return;
+    case "grupo-cancelar": S.sel = null; break;
+    case "separar": S.sel = null; jogar({ tipo: "separar", k: v }); return;
+    case "reabrir": jogar({ tipo: "reabrir" }, true); return;
+    case "contar": S.corrigir = false; jogar({ tipo: "contar" }, true); return;
+    case "desfazer": jogar({ tipo: "desfazer" }, true); return;
+    case "proxima": jogar({ tipo: "pergunta", pergunta: sortear(j.usadas) }, true); return;
+    case "pedir-encerrar": S.confirmar = "encerrar"; topo(); break;
+    case "encerrar": S.confirmar = null; jogar({ tipo: "encerrar" }); return;
+    case "corrigir": S.corrigir = !S.corrigir; break;
+    case "ajustar": jogar({ tipo: "ajustar", alvo: v, delta: +alvo.dataset.d }); return;
+    // Um celular só
+    case "papel-novo": S.erro = ""; S.tela = "papel-prep"; topo(); break;
+    case "papel-sair": S.tela = null; S.escrever = false; S.corrigir = false; liberarTela(); break;
+    case "p-continuar": S.tela = "papel"; manterTelaAcesa(); break;
+    case "pedir-p-descartar": S.confirmar = "papel-descartar"; break;
+    case "p-descartar": S.confirmar = null; S.papel = null; salvarPapel(); break;
+    case "p-meta": S.prepMeta = +v; gravar("onda-meta", S.prepMeta); break;
+    case "p-comecar": {
+      const nomes = nomesPrep();
+      if (nomes.length < MIN) { S.erro = "Coloque pelo menos " + MIN + " pessoas."; break; }
+      S.erro = ""; novaPartidaPapel(nomes, S.prepMeta); S.tela = "papel"; manterTelaAcesa(); topo(); break;
+    }
+    case "p-trocar": p.pergunta = sortear(p.usadas, p.pergunta.id); if (p.pergunta.id != null) p.usadas.push(p.pergunta.id); salvarPapel(); break;
+    case "p-marcar": p.fase = "marcar"; p.marcados = []; salvarPapel(); topo(); break;
+    case "p-voltar": p.fase = "pergunta"; salvarPapel(); break;
+    case "p-toggle": { const i = +v; p.marcados = p.marcados.includes(i) ? p.marcados.filter(x => x !== i) : [...p.marcados, i]; salvarPapel(); break; }
+    case "p-confirmar": fecharRodadaPapel(p.marcados.slice().sort((a, b) => a - b)); break;
+    case "p-ninguem": fecharRodadaPapel([]); break;
+    case "p-proxima":
+      p.rodada += 1; p.pergunta = sortear(p.usadas); if (p.pergunta.id != null) p.usadas.push(p.pergunta.id);
+      p.fase = "pergunta"; S.corrigir = false; salvarPapel(); topo(); break;
+    case "p-desfazer": desfazerPapel(); topo(); break;
+    case "pedir-p-encerrar": S.confirmar = "papel-encerrar"; topo(); break;
+    case "p-encerrar": S.confirmar = null; p.fase = "fim"; p.fim = { vencedores: lideresPapel(p), motivo: "encerrada" }; salvarPapel(); break;
+    case "p-ajustar": { const x = p.jogadores[+v]; if (x) x.pts = Math.max(0, x.pts + (+alvo.dataset.d)); salvarPapel(); break; }
+    case "p-add": {
+      const n = S.novaPessoa.replace(/\s+/g, " ").trim().slice(0, 16);
+      if (!n) break;
+      if (p.jogadores.some(x => x.nome.toLowerCase() === n.toLowerCase())) { S.erro = "Já tem alguém com esse nome."; break; }
+      p.jogadores.push({ nome: n, pts: 0 }); S.novaPessoa = ""; S.erro = ""; salvarPapel(); break;
+    }
+    case "p-de-novo": novaPartidaPapel(p.jogadores.map(x => x.nome), p.meta); topo(); break;
+    case "p-trocar-pessoas": S.prepNomes = p.jogadores.map(x => x.nome).join("\n"); S.prepMeta = p.meta; S.tela = "papel-prep"; topo(); break;
+  }
+  render();
+});
+
+render();
+if (S.sessao) conectar();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>

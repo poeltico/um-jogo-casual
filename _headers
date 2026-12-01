@@ -8,6 +8,8 @@
   Cache-Control: no-cache
 /esquenta/*
   Cache-Control: no-cache
+/onda/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
@@ -17,4 +19,6 @@
 /servidor/*
   X-Robots-Tag: noindex
 /servidor-lies/*
+  X-Robots-Tag: noindex
+/servidor-onda/*
   X-Robots-Tag: noindex
