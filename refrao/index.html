@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Refrão · Um Jogo Casual</title>
+<meta name="theme-color" content="#E8336D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Estilo base copiado do index.html (mesmo visual do Pabla). Ao mudar o visual base lá, copie para cá. */
+/* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
+:root {
+  --bg: #F3F2FA;
+  --surface: #FFFFFF;
+  --ink: #1D1B3A;
+  --muted: #64628A;
+  --line: #DEDCEE;
+  --accent: #E8336D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDE2EB;
+  --warn: #F5B700;
+  --warn-soft: #FFF3C9;
+  --ok: #129A6B;
+  --ok-soft: #DDF4EA;
+  --stripe-1: #E3F4F4;
+  --stripe-2: #E8EEFC;
+  --stripe-3: #EFEAFC;
+  --t-coral: #F0544F;
+  --t-mar: #0E9C9C;
+  --t-sol: #D99A00;
+  --t-uva: #6C5AD0;
+  --t-lima: #4E9A22;
+  --t-ceu: #2A86E0;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+    --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+    --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+  --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+  --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+  --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+  --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+  color-scheme: dark;
+}
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+
+/* Botões */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn-soft); color: var(--ink); border: 1.5px solid var(--warn); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Barra superior */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.tip b { color: var(--accent); }
+.tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+
+/* Menu */
+.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
+.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 44px; height: 44px; }
+.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
+.game-card.open .chev { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparação */
+.section { display: flex; flex-direction: column; gap: 10px; }
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.mode { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on { border-color: var(--accent); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.team { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--tc); }
+.team-top { display: flex; gap: 8px; align-items: center; }
+.team-top input { font-weight: 700; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.notice { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.error { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-weight: 500; }
+.pack { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pack.off { opacity: .55; }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; }
+.pill.on { background: var(--ok-soft); color: var(--ok); }
+
+/* Placar */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.score-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.score-row .name { font-weight: 700; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.score-row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-row .pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tc, var(--accent)); border-radius: 99px; }
+
+/* Passar o celular */
+.handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
+.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+
+/* Carta */
+.card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
+.song { text-align: left; border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 2px; border: 2.5px solid transparent; position: relative; }
+.song:nth-child(1) { background: var(--stripe-1); }
+.song:nth-child(2) { background: var(--stripe-2); }
+.song:nth-child(3) { background: var(--stripe-3); }
+.song.desafio { background: var(--accent-soft); }
+.song.sel { border-color: var(--accent); }
+.song .t { font-weight: 700; font-size: 18px; line-height: 1.2; padding-right: 64px; }
+.song .a { font-size: 14px; color: var(--muted); }
+.song .l { font-style: italic; font-size: 15px; margin-top: 4px; }
+.song .tag { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); }
+.song.desafio .tag { background: var(--accent); color: var(--accent-ink); }
+
+/* Cantando */
+.stage { background: var(--surface); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; border: 1.5px solid var(--line); transition: background .3s; }
+.stage.dance { background: var(--warn-soft); border-color: var(--warn); }
+.ring { position: relative; width: 190px; height: 190px; max-width: 100%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+.stage.dance .ring .prog { stroke: var(--warn); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.now-song { font-size: 14px; color: var(--muted); }
+.now-song b { color: var(--ink); }
+.dance-msg { font-weight: 700; }
+.marks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mark { padding: 6px 12px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.singer-val { font-weight: 700; font-size: 18px; }
+.chooser { background: var(--bg); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { padding: 10px 14px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
+
+/* Resultado e vitória */
+.result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
+.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.answer { background: var(--bg); border-radius: 14px; padding: 12px; }
+.win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
+.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* Tutorial */
+.tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
+.tut .step { font-weight: 700; color: var(--accent); }
+.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* Regras */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
+.rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
+.rule h3 { font-size: 17px; margin-bottom: 4px; }
+.rule ul { margin: 4px 0 0; padding-left: 20px; }
+.rule.here { background: var(--accent-soft); }
+.rule.here h3::after { content: "  · você está aqui"; font-size: 12px; color: var(--accent); }
+
+.confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+
+/* ===== Refrão ===== */
+.hero { text-align: center; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: 54px; line-height: 1; background: linear-gradient(90deg, var(--t-uva), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.box h2 { font-size: 18px; }
+.box ul, .box ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips.left { justify-content: flex-start; }
+.musica { border-radius: 24px; padding: 22px 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--surface); border: 2.5px solid var(--t-uva); }
+.musica .t { font-family: var(--display); font-weight: 400; font-size: 36px; line-height: 1.08; word-break: break-word; }
+.musica .a { font-size: 18px; font-weight: 700; color: var(--muted); }
+.musica.oculta .t, .musica.oculta .a { filter: blur(14px); user-select: none; }
+.tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--stripe-3); }
+a.btn { text-decoration: none; }
+.btn-grande { min-height: 64px; font-size: 20px; }
+.filtros { gap: 10px; }
+.filtros summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; list-style: none; }
+.filtros summary::-webkit-details-marker { display: none; }
+.filtros summary::after { content: "▾"; }
+.filtros[open] summary::after { content: "▴"; }
+.filtros[open] { display: flex; }
+.link { color: var(--accent); font-weight: 700; text-decoration: underline; text-align: center; padding: 6px; }
+.form-outra { display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="musicas.js"></script>
+<script>
+/* Refrão: jogo casual, sem pontos. O app só sorteia uma música e abre a busca no YouTube pela versão sem voz.
+   Quem canta não sabe qual é a música e canta a letra que achar que é. Se sair a letra de outra música, melhor. */
+const ORIGENS = { brasil: "Brasil", mundo: "Mundo" };
+const EPOCAS = { c: "Até 1989", "90": "Anos 90", "00": "Anos 2000", "10": "2010 em diante" };
+const EPOCA_CURTA = { c: "Clássico", "90": "Anos 90", "00": "Anos 2000", "10": "2010+" };
+
+/* ===== Armazenamento local (só neste aparelho) ===== */
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* Todas as músicas, com a chave "Artista|Música" (usada para não repetir). */
+const TODAS = [];
+for (const o of Object.keys(MUSICAS)) for (const linha of MUSICAS[o]) {
+  const [a, t, e] = linha.split("|");
+  TODAS.push({ a, t, e, o, k: a + "|" + t });
+}
+const filtrar = f => TODAS.filter(m => f.origens.includes(m.o) && f.epocas.includes(m.e));
+
+/* Link do YouTube: sempre uma busca (os vídeos mudam, a busca não quebra). O app não toca nem guarda áudio. */
+function linkYoutube(m, tipo) {
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(m.t + " " + m.a + " " + (tipo === "inst" ? "instrumental" : "karaoke"));
+}
+function abrirLink(url) {
+  let w = null;
+  try { w = window.open(url, "_blank"); } catch (e) {}
+  if (w) { try { w.opener = null; } catch (e) {} } else location.href = url;
+}
+
+const ORDEM_EPOCAS = ["c", "90", "00", "10"]; // os números como chave vão para o começo do objeto, por isso a ordem fica aqui
+const FILTRO_PADRAO = { origens: ["brasil", "mundo"], epocas: ORDEM_EPOCAS.slice() };
+let S = { filtro: { ...FILTRO_PADRAO, ...(store.get("refrao.filtro") || {}) }, atual: store.get("refrao.atual"), ver: false, outra: false, regras: false, err: "", qtd: store.get("refrao.qtd") || 0 };
+
+function salvar() { store.set("refrao.filtro", S.filtro); store.set("refrao.atual", S.atual); store.set("refrao.qtd", S.qtd); }
+
+// Sorteia uma música do filtro, evitando as que este celular já sorteou. Quando acabam, o histórico do filtro recomeça.
+function sortear() {
+  const todas = filtrar(S.filtro);
+  if (!todas.length) { S.err = "Marque pelo menos uma opção em cada grupo."; return; }
+  const tocadas = new Set(store.get("refrao.tocadas") || []);
+  let livres = todas.filter(m => !tocadas.has(m.k) && (!S.atual || m.k !== S.atual.k));
+  if (!livres.length) {
+    store.set("refrao.tocadas", [...tocadas].filter(k => !todas.some(m => m.k === k)));
+    livres = todas.filter(m => !S.atual || m.k !== S.atual.k);
+    if (!livres.length) livres = todas;
+  }
+  const m = livres[Math.floor(Math.random() * livres.length)];
+  const h = store.get("refrao.tocadas") || []; h.push(m.k); store.set("refrao.tocadas", h);
+  S.atual = { a: m.a, t: m.t, e: m.e, o: m.o, k: m.k };
+  S.err = ""; S.ver = false; S.outra = false; S.qtd++;
+}
+
+/* ===== Peças ===== */
+function topbar() {
+  return '<div class="topbar"><button class="icon-btn" data-act="home" aria-label="Voltar">←</button>' +
+    '<div class="brand">Refrão</div><button class="icon-btn" data-act="regras" aria-label="Como jogar">?</button></div>';
+}
+function dica(html) { return '<div class="tip" role="status"><span class="dot"></span><div>' + html + '</div></div>'; }
+function erro() { return S.err ? '<div class="error" role="alert">' + esc(S.err) + '</div>' : ""; }
+function chipsMulti(act, mapa, lista, ordem) {
+  return '<div class="chips left">' + (ordem || Object.keys(mapa)).map(k => { const on = lista.includes(k); return '<button class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + on + '">' + mapa[k] + '</button>'; }).join("") + '</div>';
+}
+
+/* ===== Tela ===== */
+function tela() {
+  const m = S.atual, n = filtrar(S.filtro).length;
+  const filtros = '<details class="box filtros"' + (m ? "" : " open") + '><summary><b>Quais músicas</b> <span class="small muted">' + n + ' no sorteio</span></summary>' +
+    '<span class="label">De onde</span>' + chipsMulti("origem", ORIGENS, S.filtro.origens) +
+    '<span class="label">De que época</span>' + chipsMulti("epoca", EPOCAS, S.filtro.epocas, ORDEM_EPOCAS) + '</details>';
+  if (!m) return topbar() +
+    '<div class="hero"><h1>Refrão</h1><p class="muted">Toca a música sem voz. Quem está cantando não sabe qual é.</p></div>' +
+    '<div class="box"><h2>Como joga</h2><ul>' +
+      '<li>Quem segura o celular sorteia uma música e abre a versão <b>karaokê ou instrumental</b> no YouTube, sem deixar ninguém ver a tela.</li>' +
+      '<li>Quem vai cantar escuta e solta a voz com a letra que <b>achar</b> que é.</li>' +
+      '<li>Tocando Legião Urbana e saindo Adele? Aí é que mora a graça.</li>' +
+      '<li>Depois mostra a resposta, passa o celular e sorteia outra.</li>' +
+    '</ul></div>' + filtros + erro() +
+    '<button class="btn btn-primary btn-grande" data-act="sortear">Sortear música</button>';
+  const tag = ORIGENS[m.o] ? ORIGENS[m.o] + " · " + EPOCA_CURTA[m.e] : "Escolhida por vocês";
+  const outra = S.outra
+    ? '<div class="box form-outra"><b>Escolher a música</b><span class="small muted">Para jogar com um tema: escreva a música e o artista.</span>' +
+      '<input data-campo="outra-t" placeholder="Música" maxlength="80" autocomplete="off"><input data-campo="outra-a" placeholder="Artista" maxlength="80" autocomplete="off">' +
+      '<div class="row"><button class="btn btn-ghost" data-act="outra-cancelar">Cancelar</button><button class="btn btn-primary" data-act="outra-usar">Usar esta</button></div></div>'
+    : "";
+  return topbar() + dica("Música <b>" + S.qtd + "</b>. Não deixe quem vai cantar ver a tela.") +
+    '<button class="musica' + (S.ver ? "" : " oculta") + '" data-act="ver" aria-label="' + (S.ver ? "Esconder a música" : "Mostrar a música") + '">' +
+      '<span class="tag">' + tag + '</span><div class="t">' + esc(m.t) + '</div><div class="a">' + esc(m.a) + '</div>' +
+      '<span class="small muted">' + (S.ver ? "Toque para esconder" : "Toque para ver a música") + '</span></button>' +
+    '<a class="btn btn-primary btn-grande" href="' + esc(linkYoutube(m, "karaoke")) + '" target="_blank" rel="noopener" data-act="tocar">▶ Tocar no YouTube (karaokê)</a>' +
+    '<a class="link" href="' + esc(linkYoutube(m, "inst")) + '" target="_blank" rel="noopener" data-act="tocar">Não achou? Buscar a versão instrumental</a>' +
+    erro() + outra +
+    '<button class="btn btn-ghost btn-grande" data-act="sortear">🎲 Sortear outra</button>' +
+    (S.outra ? "" : '<button class="btn btn-ghost" data-act="outra">Escolher a música</button>') +
+    filtros;
+}
+
+/* ===== Como jogar ===== */
+function folhaRegras() {
+  if (!S.regras) return "";
+  const sec = (t, h) => '<div class="rule"><h3>' + t + '</h3>' + h + '</div>';
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Como jogar o Refrão" data-stop="1"><div class="sheet-head"><h2>Como jogar</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    sec("A ideia", "<p>Toca a versão sem voz de uma música famosa, e quem está cantando não sabe qual é. A pessoa canta a letra que achar que é. Se tocar uma e sair a letra de outra, é aí que mora a graça.</p>") +
+    sec("Na vez", "<ul><li>Quem segura o celular toca em Sortear e depois em Tocar no YouTube.</li><li>No YouTube, escolha um vídeo sem voz (karaokê ou instrumental) e aumente o volume. Os vídeos de karaokê mostram a letra, então a tela fica virada para quem segura.</li><li>Se não tiver versão boa, ou ninguém conhecer, é só sortear outra.</li><li>Depois, mostre a resposta, passe o celular e comece de novo.</li></ul>") +
+    sec("Sem pontos", "<p>Não tem placar nem vencedor. É para cantar, errar e rir.</p>") +
+    sec("Tema", "<p>Querem só músicas de novela ou de um artista? Toque em Escolher a música e escreva a música e o artista.</p>") +
+    sec("As músicas", "<ul><li>" + TODAS.length + " músicas famosas, " + MUSICAS.brasil.length + " do Brasil e " + MUSICAS.mundo.length + " do mundo. Em Quais músicas dá para escolher de onde e de que época.</li><li>Este celular evita repetir as que já sorteou, até acabarem.</li><li>O app não guarda nenhum áudio: só abre a busca no YouTube. Precisa de internet.</li></ul>") +
+    '</div></div></div>';
+}
+
+function render() { document.getElementById("app").innerHTML = tela() + folhaRegras(); }
+function topo() { try { window.scrollTo(0, 0); } catch (e) {} }
+function alternar(lista, v) { const i = lista.indexOf(v); if (i >= 0) lista.splice(i, 1); else lista.push(v); }
+
+document.getElementById("app").addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  if (el.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  switch (a) {
+    case "home": location.href = "../"; return;
+    case "regras": S.regras = true; break;
+    case "regras-fechar": S.regras = false; break;
+    case "origem": alternar(S.filtro.origens, v); S.err = ""; break;
+    case "epoca": alternar(S.filtro.epocas, v); S.err = ""; break;
+    case "sortear": sortear(); topo(); break;
+    case "ver": S.ver = !S.ver; break;
+    case "tocar": e.preventDefault(); abrirLink(el.href); return;
+    case "outra": S.outra = true; break;
+    case "outra-cancelar": S.outra = false; S.err = ""; break;
+    case "outra-usar": {
+      const t = (document.querySelector('[data-campo="outra-t"]') || {}).value || "", ar = (document.querySelector('[data-campo="outra-a"]') || {}).value || "";
+      if (!t.trim()) { S.err = "Escreva pelo menos o nome da música."; break; }
+      S.err = ""; S.atual = { t: t.trim(), a: ar.trim(), e: "", o: "outra", k: "" }; S.outra = false; S.ver = false; S.qtd++; break;
+    }
+  }
+  // Mantém abertos os filtros se a pessoa estava mexendo neles.
+  const aberto = el.closest("details") ? true : null;
+  salvar(); render();
+  if (aberto) { const d = document.querySelector("details.filtros"); if (d) d.open = true; }
+});
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>

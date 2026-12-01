@@ -762,6 +762,8 @@ const LOGO_ZODIAC = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34
 
 const LOGO_ESQUENTA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c2 7 10 10 10 20a10 10 0 0 1-20 0c0-5 3-8 4-12 1 4 3 6 5 6-1-5 0-10 1-14z" fill="#fff"/><path d="M24 26c1 3 5 4 5 8a5 5 0 0 1-10 0c0-3 3-4 5-8z" fill="#F0544F"/></svg>';
 
+const LOGO_REFRAO = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="6" width="12" height="22" rx="6" fill="#fff"/><path d="M13 22a11 11 0 0 0 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M24 33v7M18 40h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M38 8v9a3 3 0 1 1-2-2.8V8z" fill="#FFD447"/></svg>';
+
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
    "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve. */
@@ -789,6 +791,12 @@ const JOGOS = [
     resumo: "Descubra a ação secreta só pelo barulho da galera: gritaria é quente, vaia é frio.",
     pessoas: "4 ou mais", idade: "6+", tipo: "Festa, movimento", duracao: "15 a 30 min",
     acao: "abrir-esquenta"
+  },
+  {
+    id: "refrao", nome: "Refrão", logo: LOGO_REFRAO, fundo: "linear-gradient(135deg, #6C5AD0, #E8336D)", sub: "Música · casual, um celular", pronto: true,
+    resumo: "Toca a versão sem voz de uma música famosa. Quem canta não sabe qual é, e a graça é quando sai a letra de outra.",
+    pessoas: "2 ou mais", idade: "8+", tipo: "Festa, música, sem pontos", duracao: "Quanto quiserem",
+    acao: "abrir-refrao"
   }
 ];
 
@@ -1045,6 +1053,7 @@ document.getElementById("app").addEventListener("click", e => {
     case "zodiac": location.href = "zodiac/"; return;
     case "abrir-lies": location.href = "lies/"; return;
     case "abrir-esquenta": location.href = "esquenta/"; return;
+    case "abrir-refrao": location.href = "refrao/"; return;
     case "tutorial": S.tut = 0; S.tutNext = "menu"; S.screen = "tutorial"; break;
     case "tut-next": S.tut++; break;
     case "tut-prev": S.tut--; break;
