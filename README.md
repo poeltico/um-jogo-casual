@@ -48,15 +48,13 @@ Jogo de festa com um celular só, que fica com a plateia.
 - Página: `esquenta/index.html`. Ações: `esquenta/acoes.js` (206 ações, cada uma `"texto|F"`, `"|M"` ou `"|D"`). Os valores de tempo e pontos ficam no topo do script, em `PONTOS`, `MINIMO` e `TEMPO_PADRAO`.
 
 ### Refrão
-Jogo de música com um celular só: a música toca sem voz e quem reconhecer canta a letra por cima.
+Jogo casual de música, com um celular só e sem pontos.
 
-- Só o DJ da vez vê a tela. O app sorteia uma música e abre a busca do YouTube pela versão karaokê (ou instrumental). O DJ toca no volume máximo e esconde a tela.
+- O app sorteia uma música famosa e abre a busca do YouTube pela versão karaokê (ou instrumental), sem voz.
+- Quem vai cantar não vê a tela nem sabe qual é a música: canta a letra que achar que é. Se tocar Legião Urbana e sair Adele, é aí que mora a graça.
 - O app nunca hospeda nem guarda áudio: só abre a busca no YouTube. A busca é usada em vez de links de vídeos fixos, que saem do ar.
-- Modo Times: de 2 a 4 times, o DJ é de outro time. Cantou a letra 3 pontos, só disse o nome 1. 5 vezes por time (3, 5, 8 ou 10).
-- Modo Roda: cada um por si, o DJ muda a cada música e quem cantar primeiro leva 1 ponto. Cada pessoa é DJ 2 vezes (1, 2 ou 3).
-- Filtros na preparação: Brasil e/ou Mundo, e as épocas (clássicos até 1989, anos 90, anos 2000, 2010 em diante).
-- O DJ pode trocar a música ou escrever outra (para jogar com um tema).
-- Página: `refrao/index.html`. Músicas: `refrao/musicas.js` (cada uma `"Artista|Música|época"`). Os pontos ficam no topo do script, em `PONTOS`.
+- Filtros: Brasil e/ou Mundo, e a época (até 1989, anos 90, anos 2000, 2010 em diante). Dá para sortear outra ou escrever uma música (para jogar com um tema).
+- Página: `refrao/index.html`. Músicas: `refrao/musicas.js` (cada uma `"Artista|Música|época"`).
 
 ## Arquivos
 
