@@ -47,6 +47,17 @@ Jogo de festa com um celular só, que fica com a plateia.
 - Antes de tocar em Valendo, trocar a ação é grátis. As ações não repetem na partida, e o celular evita as que já mostrou antes.
 - Página: `esquenta/index.html`. Ações: `esquenta/acoes.js` (206 ações, cada uma `"texto|F"`, `"|M"` ou `"|D"`). Os valores de tempo e pontos ficam no topo do script, em `PONTOS`, `MINIMO` e `TEMPO_PADRAO`.
 
+### Refrão
+Jogo de música com um celular só: a música toca sem voz e quem reconhecer canta a letra por cima.
+
+- Só o DJ da vez vê a tela. O app sorteia uma música e abre a busca do YouTube pela versão karaokê (ou instrumental). O DJ toca no volume máximo e esconde a tela.
+- O app nunca hospeda nem guarda áudio: só abre a busca no YouTube. A busca é usada em vez de links de vídeos fixos, que saem do ar.
+- Modo Times: de 2 a 4 times, o DJ é de outro time. Cantou a letra 3 pontos, só disse o nome 1. 5 vezes por time (3, 5, 8 ou 10).
+- Modo Roda: cada um por si, o DJ muda a cada música e quem cantar primeiro leva 1 ponto. Cada pessoa é DJ 2 vezes (1, 2 ou 3).
+- Filtros na preparação: Brasil e/ou Mundo, e as épocas (clássicos até 1989, anos 90, anos 2000, 2010 em diante).
+- O DJ pode trocar a música ou escrever outra (para jogar com um tema).
+- Página: `refrao/index.html`. Músicas: `refrao/musicas.js` (cada uma `"Artista|Música|época"`). Os pontos ficam no topo do script, em `PONTOS`.
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -59,6 +70,8 @@ Jogo de festa com um celular só, que fica com a plateia.
 | `servidor-lies/` | Worker da Cloudflare com as salas do Lies (Durable Objects) e os testes das regras |
 | `esquenta/index.html` | O Esquenta (quente ou frio, celular único) |
 | `esquenta/acoes.js` | Banco de ações do Esquenta |
+| `refrao/index.html` | O Refrão (música sem voz, celular único) |
+| `refrao/musicas.js` | Lista de músicas do Refrão |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |

@@ -1,7 +1,7 @@
 // Service worker do Um Jogo Casual.
 // Guarda o app no aparelho para abrir sem internet (o Zodiac e o Lies precisam de internet para a sala).
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const VERSAO = "v14";
+const VERSAO = "v15";
 const CACHE = "jogo-casual-" + VERSAO;
 const ARQUIVOS = [
   "./",
@@ -11,6 +11,8 @@ const ARQUIVOS = [
   "lies/",
   "esquenta/",
   "esquenta/acoes.js",
+  "refrao/",
+  "refrao/musicas.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Refrão · Um Jogo Casual</title>
+<meta name="theme-color" content="#E8336D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Estilo base copiado do index.html (mesmo visual do Pabla). Ao mudar o visual base lá, copie para cá. */
+/* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
+:root {
+  --bg: #F3F2FA;
+  --surface: #FFFFFF;
+  --ink: #1D1B3A;
+  --muted: #64628A;
+  --line: #DEDCEE;
+  --accent: #E8336D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDE2EB;
+  --warn: #F5B700;
+  --warn-soft: #FFF3C9;
+  --ok: #129A6B;
+  --ok-soft: #DDF4EA;
+  --stripe-1: #E3F4F4;
+  --stripe-2: #E8EEFC;
+  --stripe-3: #EFEAFC;
+  --t-coral: #F0544F;
+  --t-mar: #0E9C9C;
+  --t-sol: #D99A00;
+  --t-uva: #6C5AD0;
+  --t-lima: #4E9A22;
+  --t-ceu: #2A86E0;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+    --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+    --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+  --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+  --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+  --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+  --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+  color-scheme: dark;
+}
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+
+/* Botões */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn-soft); color: var(--ink); border: 1.5px solid var(--warn); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Barra superior */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.tip b { color: var(--accent); }
+.tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+
+/* Menu */
+.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
+.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 44px; height: 44px; }
+.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
+.game-card.open .chev { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparação */
+.section { display: flex; flex-direction: column; gap: 10px; }
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.mode { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on { border-color: var(--accent); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.team { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--tc); }
+.team-top { display: flex; gap: 8px; align-items: center; }
+.team-top input { font-weight: 700; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.notice { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.error { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-weight: 500; }
+.pack { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pack.off { opacity: .55; }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; }
+.pill.on { background: var(--ok-soft); color: var(--ok); }
+
+/* Placar */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.score-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.score-row .name { font-weight: 700; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.score-row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-row .pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tc, var(--accent)); border-radius: 99px; }
+
+/* Passar o celular */
+.handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
+.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+
+/* Carta */
+.card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
+.song { text-align: left; border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 2px; border: 2.5px solid transparent; position: relative; }
+.song:nth-child(1) { background: var(--stripe-1); }
+.song:nth-child(2) { background: var(--stripe-2); }
+.song:nth-child(3) { background: var(--stripe-3); }
+.song.desafio { background: var(--accent-soft); }
+.song.sel { border-color: var(--accent); }
+.song .t { font-weight: 700; font-size: 18px; line-height: 1.2; padding-right: 64px; }
+.song .a { font-size: 14px; color: var(--muted); }
+.song .l { font-style: italic; font-size: 15px; margin-top: 4px; }
+.song .tag { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); }
+.song.desafio .tag { background: var(--accent); color: var(--accent-ink); }
+
+/* Cantando */
+.stage { background: var(--surface); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; border: 1.5px solid var(--line); transition: background .3s; }
+.stage.dance { background: var(--warn-soft); border-color: var(--warn); }
+.ring { position: relative; width: 190px; height: 190px; max-width: 100%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+.stage.dance .ring .prog { stroke: var(--warn); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.now-song { font-size: 14px; color: var(--muted); }
+.now-song b { color: var(--ink); }
+.dance-msg { font-weight: 700; }
+.marks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mark { padding: 6px 12px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.singer-val { font-weight: 700; font-size: 18px; }
+.chooser { background: var(--bg); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { padding: 10px 14px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
+
+/* Resultado e vitória */
+.result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
+.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.answer { background: var(--bg); border-radius: 14px; padding: 12px; }
+.win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
+.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* Tutorial */
+.tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
+.tut .step { font-weight: 700; color: var(--accent); }
+.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* Regras */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
+.rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
+.rule h3 { font-size: 17px; margin-bottom: 4px; }
+.rule ul { margin: 4px 0 0; padding-left: 20px; }
+.rule.here { background: var(--accent-soft); }
+.rule.here h3::after { content: "  · você está aqui"; font-size: 12px; color: var(--accent); }
+
+.confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+
+/* ===== Refrão ===== */
+.hero { text-align: center; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: 54px; line-height: 1; background: linear-gradient(90deg, var(--t-uva), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.box h2 { font-size: 18px; }
+.box ul, .box ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips.left { justify-content: flex-start; }
+.team .x { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); flex: none; font-size: 18px; }
+.aviso-costas { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; font-weight: 700; text-align: center; }
+.musica { border-radius: 24px; padding: 22px 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--surface); border: 2.5px solid var(--t-uva); }
+.musica .t { font-family: var(--display); font-weight: 400; font-size: 36px; line-height: 1.08; word-break: break-word; }
+.musica .a { font-size: 18px; font-weight: 700; color: var(--muted); }
+.musica.oculta .t, .musica.oculta .a { filter: blur(14px); user-select: none; }
+.tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--stripe-3); }
+a.btn { text-decoration: none; }
+.link { color: var(--accent); font-weight: 700; text-decoration: underline; text-align: center; padding: 6px; }
+.passos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.julgar { display: flex; flex-direction: column; gap: 10px; }
+.btn-letra { min-height: 68px; font-size: 20px; background: var(--ok); color: #fff; }
+.chips.nomes .chip { font-size: 17px; padding: 12px 16px; }
+.form-outra { display: flex; flex-direction: column; gap: 8px; }
+.rank { display: flex; flex-direction: column; gap: 8px; }
+.rank div { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--line); border-left: 8px solid var(--tc, var(--accent)); border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+.rank .pos { font-family: var(--display); font-weight: 400; font-size: 22px; width: 28px; }
+.rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .pt { font-variant-numeric: tabular-nums; }
+.big.zero { color: var(--muted); }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script src="musicas.js"></script>
+<script>
+/* ===== Regras (ajuste aqui) ===== */
+const PONTOS = { letra: 3, nome: 1 };   // modo Times: cantou a letra junto / só disse o nome
+const RODADAS_PADRAO = 5;               // vezes de cada time
+const OPCOES_RODADAS = [3, 5, 8, 10];
+const VEZES_DJ_PADRAO = 2;              // modo Roda: quantas vezes cada pessoa é DJ
+const OPCOES_VEZES_DJ = [1, 2, 3];
+const ORIGENS = { brasil: "Brasil", mundo: "Mundo" };
+const EPOCAS = { c: "Clássicos (até 1989)", "90": "Anos 90", "00": "Anos 2000", "10": "2010 em diante" };
+const EPOCA_CURTA = { c: "Clássico", "90": "Anos 90", "00": "Anos 2000", "10": "2010+" };
+const CORES = ["coral", "mar", "sol", "uva"];
+const NOMES = ["Time Coral", "Time Mar", "Time Sol", "Time Uva"];
+
+/* ===== Armazenamento local (só neste aparelho) ===== */
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parseNomes = s => String(s || "").split(/[,\n;]/).map(x => x.trim()).filter(Boolean);
+
+/* Todas as músicas, com a chave "Artista|Música" (usada para não repetir). */
+const TODAS = [];
+for (const o of Object.keys(MUSICAS)) for (const linha of MUSICAS[o]) {
+  const [a, t, e] = linha.split("|");
+  TODAS.push({ a, t, e, o, k: a + "|" + t });
+}
+function filtrar(origens, epocas) { return TODAS.filter(m => origens.includes(m.o) && epocas.includes(m.e)); }
+
+/* Link do YouTube: sempre uma busca (os vídeos mudam, a busca não quebra). O app não toca nem guarda áudio. */
+function linkYoutube(m, tipo) {
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(m.t + " " + m.a + " " + (tipo === "inst" ? "instrumental" : "karaoke"));
+}
+function abrirLink(url) {
+  let w = null;
+  try { w = window.open(url, "_blank"); } catch (e) {}
+  if (w) { try { w.opener = null; } catch (e) {} } else location.href = url;
+}
+
+function setupPadrao() {
+  return { modo: "times", teams: [0, 1].map(i => ({ name: NOMES[i], color: CORES[i] })), rodadas: RODADAS_PADRAO, origens: ["brasil", "mundo"], epocas: Object.keys(EPOCAS), pessoas: "", vezesDj: VEZES_DJ_PADRAO };
+}
+
+let S = { screen: "inicio", setup: { ...setupPadrao(), ...(store.get("refrao.setup") || {}) }, game: store.get("refrao.game"), regras: false, confirmar: null, err: "", outra: false, oculta: false };
+if (S.game && S.game.fim) S.game = null;
+
+function salvar() { store.set("refrao.setup", S.setup); if (S.game) store.set("refrao.game", S.game); else store.del("refrao.game"); store.set("refrao.screen", S.screen); }
+
+let wakeLock = null;
+async function telaAcesa() { try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.game) telaAcesa(); });
+
+/* ===== Lógica da partida ===== */
+function novaPartida(s) {
+  const base = { origens: s.origens.slice(), epocas: s.epocas.slice(), usadas: [], cur: null, ultimo: null, log: [], fim: false };
+  if (s.modo === "roda") {
+    const pessoas = parseNomes(s.pessoas).map(name => ({ name, score: 0 }));
+    return { ...base, modo: "roda", pessoas, dj: 0, vezesDj: s.vezesDj, total: pessoas.length * s.vezesDj };
+  }
+  return { ...base, modo: "times", teams: s.teams.map((t, i) => ({ name: t.name.trim() || NOMES[i], color: t.color, score: 0 })), turn: 0, rodada: 1, rodadas: s.rodadas };
+}
+
+// Sorteia uma música que ainda não saiu nesta partida. Entre elas, prefere as que este celular ainda não sorteou.
+function sortear(g) {
+  const usadas = new Set(g.usadas);
+  let livres = filtrar(g.origens, g.epocas).filter(m => !usadas.has(m.k));
+  if (!livres.length) return null;
+  const tocadas = new Set(store.get("refrao.tocadas") || []);
+  const novas = livres.filter(m => !tocadas.has(m.k));
+  if (novas.length) livres = novas;
+  else store.set("refrao.tocadas", [...tocadas].filter(k => !livres.some(m => m.k === k))); // acabaram as inéditas deste filtro: o histórico dele recomeça
+  const m = livres[Math.floor(Math.random() * livres.length)];
+  g.usadas.push(m.k);
+  const h = store.get("refrao.tocadas") || []; h.push(m.k); store.set("refrao.tocadas", h);
+  return m;
+}
+
+function novaMusica(g) {
+  const m = sortear(g);
+  if (!m) { S.err = "Acabaram as músicas desse filtro nesta partida. Escreva uma música no Escolher outra, ou encerre a partida."; return false; }
+  S.err = "";
+  const trocas = g.cur ? g.cur.trocas.concat([g.cur.m]) : [];
+  g.cur = { m: { a: m.a, t: m.t, e: m.e, o: m.o }, tocou: false, trocas };
+  return true;
+}
+
+function nomeDj(g) { return g.modo === "roda" ? g.pessoas[g.dj % g.pessoas.length].name : null; }
+function timeDj(g) { return g.modo === "times" ? g.teams[(g.turn + 1) % g.teams.length] : null; }
+
+function marcar(g, res) {
+  const c = g.cur;
+  let r;
+  if (g.modo === "roda") {
+    const quem = res === "ninguem" ? null : +res;
+    if (quem != null) g.pessoas[quem].score++;
+    r = { dj: g.dj % g.pessoas.length, quem, m: c.m, pts: quem != null ? 1 : 0 };
+    g.dj++;
+    if (g.dj >= g.total) g.fim = true;
+  } else {
+    const pts = PONTOS[res] || 0;
+    g.teams[g.turn].score += pts;
+    r = { team: g.turn, res, m: c.m, pts, rodada: g.rodada };
+    g.turn++;
+    if (g.turn >= g.teams.length) { g.turn = 0; g.rodada++; }
+    if (g.rodada > g.rodadas) g.fim = true;
+  }
+  g.log.push(r); g.ultimo = r; g.cur = null;
+  S.outra = false; S.oculta = false;
+  vibrar(r.pts ? [60, 40, 60] : 200);
+  S.screen = "resultado";
+}
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+/* ===== Peças ===== */
+function topbar() {
+  const jogando = !!S.game && S.screen !== "inicio" && S.screen !== "setup";
+  return '<div class="topbar">' +
+    '<button class="icon-btn" data-act="' + (jogando ? "pedir-sair" : (S.screen === "setup" ? "inicio" : "home")) + '" aria-label="Voltar">←</button>' +
+    '<div class="brand">Refrão</div>' +
+    '<button class="icon-btn" data-act="regras" aria-label="Regras">?</button></div>' + confirmacoes();
+}
+function confirmacoes() {
+  if (S.confirmar === "sair") return '<div class="confirm" role="alertdialog"><b>Sair da partida?</b><span class="small">A partida fica salva neste celular. Dá para continuar depois pela tela do Refrão.</span><div class="row"><button class="btn btn-ghost" data-act="cancelar">Ficar</button><button class="btn btn-primary" data-act="sair">Sair</button></div><button class="btn btn-ghost" data-act="encerrar">Encerrar a partida</button></div>';
+  return "";
+}
+function dica(html) { return '<div class="tip" role="status"><span class="dot"></span><div>' + html + '</div></div>'; }
+function erro() { return S.err ? '<div class="error" role="alert">' + esc(S.err) + '</div>' : ""; }
+function chips(act, opcoes, atual, fmt) {
+  return '<div class="chips left">' + opcoes.map(o => '<button class="chip' + (o === atual ? " on" : "") + '" data-act="' + act + '" data-v="' + o + '" aria-pressed="' + (o === atual) + '">' + fmt(o) + '</button>').join("") + '</div>';
+}
+function chipsMulti(act, mapa, lista) {
+  return '<div class="chips left">' + Object.keys(mapa).map(k => { const on = lista.includes(k); return '<button class="chip' + (on ? " on" : "") + '" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + on + '">' + mapa[k] + '</button>'; }).join("") + '</div>';
+}
+function placar(g) {
+  if (g.modo === "roda") {
+    const ord = g.pessoas.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score);
+    const teto = Math.max(1, ord[0].score);
+    return '<div class="board">' + ord.map(p => '<div class="score-row"><div class="name"><span>' + esc(p.name) + '</span></div><div class="pts">' + p.score + '</div><div class="bar"><i style="width:' + (p.score / teto * 100) + '%"></i></div></div>').join("") + '</div>';
+  }
+  const teto = Math.max(1, ...g.teams.map(t => t.score));
+  return '<div class="board">' + g.teams.map((t, i) =>
+    '<div class="score-row" style="--tc:var(--t-' + t.color + ')"><div class="name"><span class="swatch"></span><span>' + esc(t.name) + (i === g.turn && !g.fim ? " · na vez" : "") + '</span></div><div class="pts">' + t.score + '</div><div class="bar"><i style="width:' + (t.score / teto * 100) + '%"></i></div></div>').join("") + '</div>';
+}
+const nomeMusica = m => '<b>' + esc(m.t) + '</b> · ' + esc(m.a);
+
+/* ===== Telas ===== */
+function telaInicio() {
+  const g = S.game;
+  const andamento = !g ? "" : '<div class="resume"><b>Tem uma partida em andamento</b><span class="small">' +
+    (g.modo === "roda" ? "Música " + Math.min(g.dj + 1, g.total) + " de " + g.total : "Rodada " + Math.min(g.rodada, g.rodadas) + " de " + g.rodadas + " · " + g.teams.map(t => esc(t.name) + " " + t.score).join(" · ")) +
+    '</span><button class="btn btn-primary" data-act="continuar">Continuar</button></div>';
+  return topbar() +
+    '<div class="hero"><h1>Refrão</h1><p class="muted">A música toca sem voz. Quem souber, que cante.</p></div>' + andamento +
+    '<div class="box"><h2>Como funciona</h2><ul>' +
+      '<li>Uma pessoa é o <b>DJ</b> da vez: só ela vê a tela do celular.</li>' +
+      '<li>O app sorteia uma música famosa e abre a busca no YouTube pela versão <b>karaokê ou instrumental</b>, sem voz.</li>' +
+      '<li>O DJ toca no volume máximo, sem mostrar a tela. Quem reconhecer tem que <b>cantar a letra</b> por cima.</li>' +
+      '<li>O DJ marca no app como foi, e passa para a próxima.</li>' +
+    '</ul><span class="small muted">' + TODAS.length + ' músicas: ' + MUSICAS.brasil.length + ' do Brasil e ' + MUSICAS.mundo.length + ' do mundo. Precisa de internet para o YouTube.</span></div>' +
+    '<span class="label">Escolham o modo</span>' +
+    '<div class="box"><h2>Times</h2><p class="small">De 2 a 4 times, cada um na sua vez. Alguém de outro time é o DJ. Cantou a letra junto com a música: ' + PONTOS.letra + ' pontos. Só lembrou o nome: ' + PONTOS.nome + '. Cada time joga ' + RODADAS_PADRAO + ' vezes e vence quem somar mais.</p>' +
+    '<button class="btn btn-primary" data-act="preparar" data-v="times">Jogar em Times</button></div>' +
+    '<div class="box"><h2>Roda</h2><p class="small">Todo mundo contra todo mundo. O DJ muda a cada música e o resto disputa: quem cantar primeiro leva 1 ponto.</p>' +
+    '<button class="btn btn-ghost" data-act="preparar" data-v="roda">Jogar na Roda</button></div>';
+}
+
+function filtrosMusicas(s) {
+  const n = filtrar(s.origens, s.epocas).length;
+  return '<div class="section"><span class="label">Músicas de onde</span>' + chipsMulti("origem", ORIGENS, s.origens) + '</div>' +
+    '<div class="section"><span class="label">De que época</span>' + chipsMulti("epoca", EPOCAS, s.epocas) +
+    '<span class="small muted">' + (n ? n + " músicas com esse filtro." : "Nenhuma música com esse filtro. Marque pelo menos uma opção em cada grupo.") + '</span></div>';
+}
+
+function telaSetup() {
+  const s = S.setup;
+  if (s.modo === "roda") return topbar() + '<h1 style="font-family:var(--display);font-weight:400;font-size:32px">Roda</h1>' +
+    '<div class="section"><span class="label">Quem joga (3 ou mais)</span><textarea data-campo="pessoas" rows="3" placeholder="Nomes separados por vírgula, na ordem da roda. Cada um vira DJ na sua vez.">' + esc(s.pessoas) + '</textarea></div>' +
+    '<div class="section"><span class="label">Vezes de DJ por pessoa</span>' + chips("vezesDj", OPCOES_VEZES_DJ, s.vezesDj, o => o) +
+      '<span class="small muted">' + (parseNomes(s.pessoas).length >= 3 ? parseNomes(s.pessoas).length * s.vezesDj + " músicas no total." : "") + '</span></div>' +
+    filtrosMusicas(s) + erro() +
+    '<button class="btn btn-primary" data-act="comecar-partida">Começar</button>';
+  return topbar() + '<h1 style="font-family:var(--display);font-weight:400;font-size:32px">Times</h1>' +
+    '<div class="section"><span class="label">Times (2 a 4)</span>' +
+    s.teams.map((t, i) => '<div class="team" style="--tc:var(--t-' + t.color + ')"><div class="team-top"><span class="swatch"></span><input data-campo="nome-' + i + '" value="' + esc(t.name) + '" aria-label="Nome do time" maxlength="24">' +
+      (s.teams.length > 2 ? '<button class="x" data-act="remover" data-v="' + i + '" aria-label="Remover time">×</button>' : "") + '</div></div>').join("") +
+    (s.teams.length < 4 ? '<button class="btn btn-ghost" data-act="adicionar">+ Adicionar time</button>' : "") + '</div>' +
+    '<div class="section"><span class="label">Vezes de cada time</span>' + chips("rodadas", OPCOES_RODADAS, s.rodadas, o => o) + '</div>' +
+    filtrosMusicas(s) + erro() +
+    '<button class="btn btn-primary" data-act="comecar-partida">Começar</button>';
+}
+
+function telaPasse() {
+  const g = S.game;
+  if (g.modo === "roda") {
+    return topbar() + dica("Música <b>" + (g.dj + 1) + " de " + g.total + "</b>") +
+      '<div class="handoff"><span class="label">DJ da vez</span><div class="who">' + esc(nomeDj(g)) + '</div>' +
+      '<div class="aviso-costas">Pegue o celular. Ninguém mais pode ver a tela.</div></div>' +
+      placar(g) +
+      '<button class="btn btn-primary" data-act="sou-dj">Sou ' + esc(nomeDj(g)) + ', estou com o celular</button>';
+  }
+  const t = g.teams[g.turn], dj = timeDj(g);
+  return topbar() + dica("Rodada <b>" + g.rodada + " de " + g.rodadas + "</b>") +
+    '<div class="handoff" style="--tc:var(--t-' + t.color + ')"><span class="label">Vez do</span><div class="who">' + esc(t.name) + '</div>' +
+    '<p>Quem é o DJ: alguém do <b>' + esc(dj.name) + '</b>.</p>' +
+    '<div class="aviso-costas">O ' + esc(t.name) + ' não pode ver a tela. Entregue o celular para o DJ.</div></div>' +
+    placar(g) +
+    '<button class="btn btn-primary" data-act="sou-dj">Sou o DJ, estou com o celular</button>';
+}
+
+function telaDj() {
+  const g = S.game, m = g.cur.m, roda = g.modo === "roda";
+  const quem = roda ? "Quem cantar primeiro" : "O " + esc(g.teams[g.turn].name);
+  const julgar = roda
+    ? '<span class="label">Quem cantou primeiro?</span><div class="chips nomes left">' + g.pessoas.map((p, i) => i === g.dj % g.pessoas.length ? "" : '<button class="chip" data-act="marcar" data-v="' + i + '">' + esc(p.name) + '</button>').join("") + '</div>' +
+      '<button class="btn btn-ghost" data-act="marcar" data-v="ninguem">Ninguém acertou</button>'
+    : '<span class="label">Como foi?</span>' +
+      '<button class="btn btn-letra" data-act="marcar" data-v="letra">Cantou a letra · +' + PONTOS.letra + '</button>' +
+      '<button class="btn btn-ghost" data-act="marcar" data-v="nome">Só disse o nome · +' + PONTOS.nome + '</button>' +
+      '<button class="btn btn-ghost" data-act="marcar" data-v="errou">Não acertou · 0</button>';
+  const outra = S.outra
+    ? '<div class="box form-outra"><b>Escolher outra música</b><span class="small muted">Para quando a turma quer um tema: escreva a música e o artista.</span>' +
+      '<input data-campo="outra-t" placeholder="Música" maxlength="80" autocomplete="off"><input data-campo="outra-a" placeholder="Artista" maxlength="80" autocomplete="off">' +
+      '<div class="row"><button class="btn btn-ghost" data-act="outra-cancelar">Cancelar</button><button class="btn btn-primary" data-act="outra-usar">Usar esta</button></div></div>'
+    : "";
+  return topbar() + dica("Só o DJ olha. " + quem + " não pode ver a tela.") +
+    '<button class="musica' + (S.oculta ? " oculta" : "") + '" data-act="ocultar" aria-label="' + (S.oculta ? "Mostrar a música" : "Esconder a música") + '">' +
+      '<span class="tag">' + (ORIGENS[m.o] ? ORIGENS[m.o] + " · " + EPOCA_CURTA[m.e] : "Escolhida pelo DJ") + '</span>' +
+      '<div class="t">' + esc(m.t) + '</div><div class="a">' + esc(m.a) + '</div>' +
+      '<span class="small muted">' + (S.oculta ? "Toque para mostrar" : "Toque para esconder") + '</span></button>' + erro() +
+    '<a class="btn btn-primary" href="' + esc(linkYoutube(m, "karaoke")) + '" target="_blank" rel="noopener" data-act="tocar" data-v="karaoke">▶ Tocar no YouTube (karaokê)</a>' +
+    '<a class="link" href="' + esc(linkYoutube(m, "inst")) + '" target="_blank" rel="noopener" data-act="tocar" data-v="inst">Não achou? Buscar a versão instrumental</a>' +
+    '<div class="box"><ol class="passos"><li>No YouTube, escolha um vídeo <b>sem voz</b> (karaokê ou instrumental).</li><li>Volume no máximo e a tela virada para você.</li><li>Deixe tocar até o fim do primeiro refrão.</li><li>Volte para este app e marque como foi.</li></ol></div>' +
+    outra +
+    '<div class="julgar">' + julgar + '</div>' +
+    (S.outra ? "" : '<div class="row"><button class="btn btn-ghost" data-act="trocar">Trocar música</button><button class="btn btn-ghost" data-act="outra">Escolher outra</button></div>');
+}
+
+function telaResultado() {
+  const g = S.game, r = g.ultimo, roda = g.modo === "roda";
+  let titulo, rotulo;
+  if (roda) { titulo = r.quem != null ? esc(g.pessoas[r.quem].name) + " cantou primeiro!" : "Ninguém acertou"; rotulo = "DJ: " + esc(g.pessoas[r.dj].name); }
+  else { titulo = r.res === "letra" ? "Cantou a letra!" : r.res === "nome" ? "Só lembrou o nome" : "Não foi dessa vez"; rotulo = esc(g.teams[r.team].name); }
+  const t = roda ? null : g.teams[r.team];
+  const prox = g.fim ? '<button class="btn btn-primary" data-act="ver-fim">Ver o resultado final</button>'
+    : '<button class="btn btn-primary" data-act="proxima">' + (roda ? "Próximo DJ: " + esc(nomeDj(g)) : "Próxima: " + esc(g.teams[g.turn].name)) + '</button>';
+  return topbar() +
+    '<div class="result"' + (t ? ' style="--tc:var(--t-' + t.color + ')"' : "") + '><span class="label">' + rotulo + '</span><h2>' + titulo + '</h2>' +
+    '<div class="big' + (r.pts ? "" : " zero") + '">+' + r.pts + '</div>' +
+    '<div class="answer"><span class="small muted">A música era</span><br>' + nomeMusica(r.m) + '</div></div>' +
+    placar(g) + prox;
+}
+
+function telaFim() {
+  const g = S.game, roda = g.modo === "roda";
+  const lista = roda ? g.pessoas.map((p, i) => ({ name: p.name, score: p.score, color: CORES[i % 4] })) : g.teams;
+  const ord = lista.slice().sort((a, b) => b.score - a.score);
+  const topo = ord.filter(t => t.score === ord[0].score);
+  const acertos = g.log.filter(r => r.pts).length;
+  return topbar() +
+    '<div class="win" style="--tc:var(--t-' + topo[0].color + ')">' + (topo.length > 1
+      ? '<span class="label">Empate</span><h1>' + topo.map(t => esc(t.name)).join(" e ") + '</h1>'
+      : '<span class="label">Venceu</span><h1>' + esc(topo[0].name) + '</h1>') +
+    '<p class="muted">' + ord[0].score + (ord[0].score === 1 ? ' ponto · ' : ' pontos · ') + acertos + ' de ' + g.log.length + ' músicas acertadas</p></div>' +
+    '<div class="rank">' + ord.map((t, k) => '<div style="--tc:var(--t-' + t.color + ')"><span class="pos">' + (k + 1) + '</span><span class="nm">' + esc(t.name) + '</span><span class="pt">' + t.score + (t.score === 1 ? ' pt' : ' pts') + '</span></div>').join("") + '</div>' +
+    '<button class="btn btn-primary" data-act="revanche">Jogar de novo</button>' +
+    '<button class="btn btn-ghost" data-act="inicio-fim">Voltar ao início</button>';
+}
+
+/* ===== Regras ===== */
+function folhaRegras() {
+  if (!S.regras) return "";
+  const sec = (t, h) => '<div class="rule"><h3>' + t + '</h3>' + h + '</div>';
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Regras do Refrão" data-stop="1"><div class="sheet-head"><h2>Regras do Refrão</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    sec("Objetivo", "<p>Reconhecer a música só pela parte instrumental e cantar a letra por cima dela.</p>") +
+    sec("O DJ", "<ul><li>Só o DJ vê a tela. O app mostra a música sorteada e abre a busca no YouTube pela versão karaokê ou instrumental.</li><li>O DJ escolhe um vídeo sem voz, toca no volume máximo e esconde a tela (os vídeos de karaokê mostram a letra).</li><li>Se o vídeo tiver voz, ou ninguém da sala conhecer a música, o DJ troca antes de começar. Não custa nada.</li><li>A música toca até o fim do primeiro refrão. Aí o DJ volta para o app e marca como foi.</li></ul>") +
+    sec("Vale e não vale", "<ul><li>Vale cantar, cantarolar a melodia com a letra e errar uma palavra ou outra.</li><li>Cantar a letra certa conta como acerto, mesmo sem saber o nome da música.</li><li>Não vale pegar o celular do DJ nem usar outro celular para descobrir a música.</li></ul>") +
+    sec("Modo Times", "<ul><li>De 2 a 4 times. Na vez de um time, o DJ é alguém de outro time.</li><li>O time todo pode cantar junto.</li><li>Cantou a letra junto com a música: " + PONTOS.letra + " pontos. Só disse o nome ou o artista, sem cantar: " + PONTOS.nome + " ponto. Não acertou: zero.</li><li>Cada time joga " + RODADAS_PADRAO + " vezes (dá para mudar). Vence quem somar mais. Pode dar empate.</li></ul>") +
+    sec("Modo Roda", "<ul><li>Cada um por si, de 3 pessoas em diante. O DJ muda a cada música, na ordem da roda.</li><li>Todo mundo menos o DJ disputa: quem cantar a letra certa primeiro leva 1 ponto.</li><li>Cada pessoa é DJ " + VEZES_DJ_PADRAO + " vezes (dá para mudar). Vence quem tiver mais pontos.</li></ul>") +
+    sec("Escolher outra música", "<ul><li>Querem um tema (por exemplo, músicas de novela ou de um artista)? O DJ toca em Escolher outra e escreve a música e o artista. O app abre a busca do mesmo jeito.</li></ul>") +
+    sec("As músicas", "<ul><li>" + TODAS.length + " músicas famosas, do Brasil e do mundo, de várias épocas. Na preparação dá para escolher só Brasil, só Mundo e as épocas.</li><li>As músicas não repetem na mesma partida. Este celular também evita as que já sorteou antes, até acabarem.</li><li>O app não guarda nenhum áudio: só abre a busca no YouTube. Precisa de internet.</li></ul>") +
+    '</div></div></div>';
+}
+
+/* ===== Render ===== */
+function render() {
+  const telas = { inicio: telaInicio, setup: telaSetup, passe: telaPasse, dj: telaDj, resultado: telaResultado, fim: telaFim };
+  if (S.screen !== "inicio" && S.screen !== "setup" && !S.game) S.screen = "inicio";
+  if (S.screen === "dj" && !S.game.cur) S.screen = "passe";
+  document.getElementById("app").innerHTML = (telas[S.screen] || telaInicio)() + folhaRegras();
+}
+function topo() { try { window.scrollTo(0, 0); } catch (e) {} }
+function retomar() {
+  const g = S.game;
+  if (g.fim) return "fim";
+  if (g.cur) return "dj";
+  return g.ultimo && store.get("refrao.screen") === "resultado" ? "resultado" : "passe";
+}
+function alternar(lista, v) { const i = lista.indexOf(v); if (i >= 0) lista.splice(i, 1); else lista.push(v); }
+
+/* ===== Eventos ===== */
+document.getElementById("app").addEventListener("input", e => {
+  const c = e.target.dataset.campo; if (!c) return;
+  if (c.startsWith("nome-")) S.setup.teams[+c.slice(5)].name = e.target.value;
+  if (c === "pessoas") S.setup.pessoas = e.target.value;
+  if (c.startsWith("outra-")) return;
+  store.set("refrao.setup", S.setup);
+});
+
+document.getElementById("app").addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  if (el.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const a = el.dataset.act, v = el.dataset.v, g = S.game, s = S.setup;
+  switch (a) {
+    case "home": location.href = "../"; return;
+    case "inicio": S.screen = "inicio"; S.err = ""; topo(); break;
+    case "regras": S.regras = true; break;
+    case "regras-fechar": S.regras = false; break;
+    case "pedir-sair": S.confirmar = "sair"; break;
+    case "cancelar": S.confirmar = null; break;
+    case "sair": S.confirmar = null; S.screen = "inicio"; break;
+    case "encerrar": S.confirmar = null; S.game = null; S.screen = "inicio"; break;
+    case "continuar": S.screen = retomar(); telaAcesa(); break;
+    case "preparar": S.err = ""; s.modo = v; S.screen = "setup"; topo(); break;
+    case "adicionar": { const livre = CORES.find(c => !s.teams.some(t => t.color === c)); s.teams.push({ name: NOMES[CORES.indexOf(livre)], color: livre }); break; }
+    case "remover": s.teams.splice(+v, 1); break;
+    case "rodadas": s.rodadas = +v; break;
+    case "vezesDj": s.vezesDj = +v; break;
+    case "origem": alternar(s.origens, v); S.err = ""; break;
+    case "epoca": alternar(s.epocas, v); S.err = ""; break;
+    case "comecar-partida": {
+      if (!filtrar(s.origens, s.epocas).length) { S.err = "Escolha pelo menos uma origem e uma época."; break; }
+      if (s.modo === "roda") {
+        const nomes = parseNomes(s.pessoas);
+        if (nomes.length < 3) { S.err = "A Roda precisa de pelo menos 3 nomes."; break; }
+        if (new Set(nomes.map(n => n.toLowerCase())).size !== nomes.length) { S.err = "Tem dois nomes iguais. Coloque a inicial do sobrenome."; break; }
+      } else {
+        const nomes = s.teams.map(t => t.name.trim().toLowerCase());
+        if (new Set(nomes).size !== nomes.length) { S.err = "Dois times estão com o mesmo nome."; break; }
+      }
+      S.err = ""; S.game = novaPartida(s); S.screen = "passe"; telaAcesa(); topo(); break;
+    }
+    case "sou-dj": if (!g.cur && !novaMusica(g)) break; S.oculta = false; S.screen = "dj"; topo(); break;
+    case "ocultar": S.oculta = !S.oculta; break;
+    case "tocar": e.preventDefault(); g.cur.tocou = true; salvar(); abrirLink(el.href); break;
+    case "trocar": novaMusica(g); S.oculta = false; topo(); break;
+    case "outra": S.outra = true; break;
+    case "outra-cancelar": S.outra = false; break;
+    case "outra-usar": {
+      const t = (document.querySelector('[data-campo="outra-t"]') || {}).value || "", ar = (document.querySelector('[data-campo="outra-a"]') || {}).value || "";
+      if (!t.trim()) { S.err = "Escreva pelo menos o nome da música."; break; }
+      S.err = ""; g.cur.trocas.push(g.cur.m); g.cur.m = { t: t.trim(), a: ar.trim(), e: "", o: "outra" }; g.cur.tocou = false; S.outra = false; break;
+    }
+    case "marcar": marcar(g, v); topo(); break;
+    case "proxima": S.screen = "passe"; topo(); break;
+    case "ver-fim": S.screen = "fim"; topo(); break;
+    case "revanche":
+      S.game = g.modo === "roda"
+        ? novaPartida({ modo: "roda", pessoas: g.pessoas.map(p => p.name).join(", "), vezesDj: g.vezesDj, origens: g.origens, epocas: g.epocas })
+        : novaPartida({ modo: "times", teams: g.teams.map(t => ({ name: t.name, color: t.color })), rodadas: g.rodadas, origens: g.origens, epocas: g.epocas });
+      S.screen = "passe"; topo(); break;
+    case "inicio-fim": S.game = null; S.screen = "inicio"; break;
+  }
+  salvar(); render();
+});
+
+// Voltando do YouTube, a página pode ter sido recarregada: retoma direto a partida em andamento.
+const telaSalva = store.get("refrao.screen");
+if (S.game && telaSalva && telaSalva !== "inicio" && telaSalva !== "setup") S.screen = retomar();
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>
