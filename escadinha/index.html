@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Escadinha · Um Jogo Casual</title>
+<meta name="theme-color" content="#D9581A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Estilo base copiado do lies/index.html (mesmo visual do Pabla). Ao mudar o visual base lá, copie para cá. */
+/* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
+:root {
+  --bg: #F3F2FA;
+  --surface: #FFFFFF;
+  --ink: #1D1B3A;
+  --muted: #64628A;
+  --line: #DEDCEE;
+  --accent: #E8336D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDE2EB;
+  --warn: #F5B700;
+  --warn-soft: #FFF3C9;
+  --ok: #129A6B;
+  --ok-soft: #DDF4EA;
+  --stripe-1: #E3F4F4;
+  --stripe-2: #E8EEFC;
+  --stripe-3: #EFEAFC;
+  --t-coral: #F0544F;
+  --t-mar: #0E9C9C;
+  --t-sol: #D99A00;
+  --t-uva: #6C5AD0;
+  --t-lima: #4E9A22;
+  --t-ceu: #2A86E0;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+    --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+    --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+  --accent: #FF5C8E; --accent-ink: #1A0710; --accent-soft: #4A1D31;
+  --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C;
+  --stripe-1: #173638; --stripe-2: #1C2847; --stripe-3: #2A2350;
+  --t-coral: #FF7A74; --t-mar: #2FC4C4; --t-sol: #F2B92E; --t-uva: #9C8CFF; --t-lima: #7BC74A; --t-ceu: #5AA8F5;
+  color-scheme: dark;
+}
+html, body { height: 100%; overscroll-behavior-y: none; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 48px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+
+/* Botões */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn-soft); color: var(--ink); border: 1.5px solid var(--warn); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* Barra superior */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.tip b { color: var(--accent); }
+.tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+
+/* Menu */
+.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
+.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.logo svg { width: 44px; height: 44px; }
+.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
+.game-card.open .chev { transform: rotate(180deg); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.fact .v { font-weight: 700; }
+.fact.wide { grid-column: 1 / -1; }
+.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Preparação */
+.section { display: flex; flex-direction: column; gap: 10px; }
+.modes { display: flex; flex-direction: column; gap: 8px; }
+.mode { text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 2px; display: grid; place-items: center; }
+.mode.on { border-color: var(--accent); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.team { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--tc); }
+.team-top { display: flex; gap: 8px; align-items: center; }
+.team-top input { font-weight: 700; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--tc); flex: none; }
+.notice { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.error { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-weight: 500; }
+.pack { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.pack.off { opacity: .55; }
+.pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; }
+.pill.on { background: var(--ok-soft); color: var(--ok); }
+
+/* Placar */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.score-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.score-row .name { font-weight: 700; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.score-row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-row .pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tc, var(--accent)); border-radius: 99px; }
+
+/* Passar o celular */
+.handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
+.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+
+/* Carta */
+.card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
+.song { text-align: left; border-radius: 16px; padding: 14px 14px 14px 16px; display: flex; flex-direction: column; gap: 2px; border: 2.5px solid transparent; position: relative; }
+.song:nth-child(1) { background: var(--stripe-1); }
+.song:nth-child(2) { background: var(--stripe-2); }
+.song:nth-child(3) { background: var(--stripe-3); }
+.song.desafio { background: var(--accent-soft); }
+.song.sel { border-color: var(--accent); }
+.song .t { font-weight: 700; font-size: 18px; line-height: 1.2; padding-right: 64px; }
+.song .a { font-size: 14px; color: var(--muted); }
+.song .l { font-style: italic; font-size: 15px; margin-top: 4px; }
+.song .tag { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); }
+.song.desafio .tag { background: var(--accent); color: var(--accent-ink); }
+
+/* Cantando */
+.stage { background: var(--surface); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; border: 1.5px solid var(--line); transition: background .3s; }
+.stage.dance { background: var(--warn-soft); border-color: var(--warn); }
+.ring { position: relative; width: 190px; height: 190px; max-width: 100%; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+.stage.dance .ring .prog { stroke: var(--warn); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.now-song { font-size: 14px; color: var(--muted); }
+.now-song b { color: var(--ink); }
+.dance-msg { font-weight: 700; }
+.marks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mark { padding: 6px 12px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; }
+.mark.ok { background: var(--ok-soft); color: var(--ok); }
+.singer-val { font-weight: 700; font-size: 18px; }
+.chooser { background: var(--bg); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { padding: 10px 14px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
+
+/* Resultado e vitória */
+.result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
+.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.answer { background: var(--bg); border-radius: 14px; padding: 12px; }
+.win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
+.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+/* Tutorial */
+.tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
+.tut .step { font-weight: 700; color: var(--accent); }
+.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* Regras */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
+.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
+.rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
+.rule h3 { font-size: 17px; margin-bottom: 4px; }
+.rule ul { margin: 4px 0 0; padding-left: 20px; }
+.rule.here { background: var(--accent-soft); }
+.rule.here h3::after { content: "  · você está aqui"; font-size: 12px; color: var(--accent); }
+
+.confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+:root { --res: var(--t-ceu); --esp: var(--accent); }
+.card-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.center { text-align: center; }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: 52px; line-height: 1; color: var(--accent); }
+.hero p { margin-top: 6px; }
+input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+.divisor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.erro { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 10px 14px; font-weight: 500; }
+.aviso { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.btn.small { min-height: 42px; font-size: 15px; padding: 8px 12px; }
+.btn-danger { background: var(--accent); color: var(--accent-ink); }
+.codigo-grande { font-family: var(--display); font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
+.qr { background: #fff; padding: 10px; border-radius: 14px; width: 168px; height: 168px; margin: 0 auto; box-sizing: content-box; }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; }
+.pessoas { display: flex; flex-direction: column; gap: 8px; }
+.pessoa { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.pessoa .nome { flex: 1; font-weight: 700; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.on { background: var(--ok); }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.roda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.roda .seta { color: var(--muted); }
+.pausa { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.conexao { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 14px; z-index: 30; }
+.switch { text-align: left; background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+.switch .box { width: 44px; height: 26px; border-radius: 99px; background: var(--line); flex: none; position: relative; margin-top: 1px; transition: background .15s; }
+.switch .box::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch.on { border-color: var(--accent); }
+.switch.on .box { background: var(--accent); }
+.switch.on .box::after { left: 21px; }
+.switch b { display: block; }
+.switch[disabled] { cursor: default; }
+
+/* ===== Escadinha ===== */
+/* Cor própria: tangerina. Os degraus vão do mais forte (1º) ao mais claro (5º). */
+:root { --accent: #D9581A; --accent-ink: #FFFFFF; --accent-soft: #FCE6D9;
+  --d1: #D9581A; --d2: #E8792F; --d3: #F09A45; --d4: #F2B866; --d5: #F3D08F; --d-ink: #2B1404; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #FF8A4C; --accent-ink: #220C00; --accent-soft: #4A2412;
+    --d1: #FF8A4C; --d2: #F49A5A; --d3: #E8A867; --d4: #D9B479; --d5: #C9BC92; --d-ink: #1E0D02; }
+}
+:root[data-theme="dark"] { --accent: #FF8A4C; --accent-ink: #220C00; --accent-soft: #4A2412;
+  --d1: #FF8A4C; --d2: #F49A5A; --d3: #E8A867; --d4: #D9B479; --d5: #C9BC92; --d-ink: #1E0D02; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chips.left { justify-content: flex-start; }
+.hero h1 { color: var(--accent); }
+.tema-box { border-radius: 24px; padding: 18px 18px 20px; background: var(--accent); color: var(--accent-ink); display: flex; flex-direction: column; gap: 6px; }
+.tema-box .label { color: inherit; opacity: .85; }
+.tema-box h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.08; word-break: break-word; }
+.tema-box .quem { font-weight: 700; font-size: 15px; }
+.escada { display: flex; flex-direction: column; gap: 6px; }
+.ponta { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.degrau { display: flex; align-items: center; gap: 10px; min-height: 50px; border-radius: 14px; padding: 6px 12px 6px 6px; background: var(--surface); border: 1.5px dashed var(--line); text-align: left; width: 100%; box-sizing: border-box; }
+.degrau .n { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-family: var(--display); font-size: 20px; flex: none; background: var(--bg); color: var(--muted); }
+.degrau .it { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; word-break: break-word; }
+.degrau .x { color: var(--muted); font-size: 14px; flex: none; }
+.degrau.cheio { border-style: solid; border-color: transparent; }
+.degrau.cheio .n { color: var(--d-ink); }
+.degrau[data-d="0"].cheio { background: color-mix(in srgb, var(--d1) 22%, var(--surface)); } .degrau[data-d="0"] .n { background: var(--d1); }
+.degrau[data-d="1"].cheio { background: color-mix(in srgb, var(--d2) 22%, var(--surface)); } .degrau[data-d="1"] .n { background: var(--d2); }
+.degrau[data-d="2"].cheio { background: color-mix(in srgb, var(--d3) 22%, var(--surface)); } .degrau[data-d="2"] .n { background: var(--d3); }
+.degrau[data-d="3"].cheio { background: color-mix(in srgb, var(--d4) 22%, var(--surface)); } .degrau[data-d="3"] .n { background: var(--d4); }
+.degrau[data-d="4"].cheio { background: color-mix(in srgb, var(--d5) 22%, var(--surface)); } .degrau[data-d="4"] .n { background: var(--d5); }
+.degrau:not(.cheio) .n { background: var(--bg); color: var(--muted); }
+.degrau.prox { border-color: var(--accent); border-style: dashed; }
+.degrau[disabled] { cursor: default; }
+.soltos { display: flex; flex-wrap: wrap; gap: 8px; }
+.solto { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--surface); border: 2px solid var(--accent); font-weight: 700; font-size: 16px; }
+.comparar .degrau { border-style: solid; }
+.comparar .degrau .meu { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.comparar .degrau .ok { color: var(--ok); font-weight: 700; }
+.comparar .degrau .marca { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.comparar .degrau .marca.sim { background: var(--ok); color: #fff; }
+.comparar .degrau .marca.nao { background: var(--line); color: var(--muted); }
+.palpites { display: flex; flex-direction: column; gap: 8px; }
+.palpite { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.palpite .nome { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quadros { display: flex; gap: 4px; flex: none; }
+.quadros i { width: 14px; height: 14px; border-radius: 4px; background: var(--line); }
+.quadros i.sim { background: var(--ok); }
+.palpite .pts { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.banner { border-radius: 24px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1.5px solid var(--line); }
+.banner.ok { background: var(--ok-soft); border-color: var(--ok); }
+.banner .big2 { font-family: var(--display); font-size: 36px; line-height: 1.05; word-break: break-word; }
+.banner.ok .big2 { color: var(--ok); }
+.mais { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); flex: none; }
+.falta { display: flex; flex-wrap: wrap; gap: 6px; }
+.falta span { padding: 4px 10px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; color: var(--muted); }
+.falta span.ok { background: var(--ok-soft); color: var(--ok); }
+.falta span.leitor { background: var(--accent-soft); color: var(--accent); }
+.ajuste { display: flex; align-items: center; gap: 8px; }
+.ajuste button { width: 36px; height: 36px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-weight: 700; font-size: 18px; }
+.cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cab .text-btn { height: 36px; font-size: 13px; }
+details.hist-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+details.hist-box summary { font-weight: 700; cursor: pointer; }
+.hist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.hi { background: var(--bg); border-radius: 14px; padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.win h1 { color: var(--accent); }
+textarea.nomes { min-height: 150px; }
+.itens-form { display: flex; flex-direction: column; gap: 6px; }
+.itens-form .linha { display: flex; gap: 8px; align-items: center; }
+.itens-form .linha b { width: 22px; text-align: center; color: var(--muted); flex: none; }
+.capa { background: var(--surface); border-radius: 24px; padding: 28px 20px; text-align: center; display: flex; flex-direction: column; gap: 14px; border-top: 10px solid var(--accent); }
+.capa .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; color: var(--accent); }
+.roda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+.roda .seta { color: var(--muted); }
+.roda .agora { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="app" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="temas.js"></script>
+<script>
+"use strict";
+/* ===== Escadinha =====
+   A cada vez, uma pessoa sobe a escada: ordena 5 itens de um tema, do 1º ao 5º, escondido.
+   Os outros tentam adivinhar a ordem dela. Item no degrau certo vale 1 ponto; os 5 certos valem 8.
+   Quem ordenou ganha a média da turma. Dois jeitos de jogar:
+   - Cada um no seu celular: o servidor das salas (pasta servidor-escadinha) guarda a partida e o placar.
+   - Um celular só: a turma adivinha junta, conversando, e soma pontos em equipe (fica guardado neste aparelho). */
+
+const PARAMS = new URLSearchParams(location.search);
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const SERVIDOR = PARAMS.get("servidor") || (LOCAL ? "http://localhost:8787" : "https://escadinha-salas.poeltico.workers.dev");
+const WS_BASE = SERVIDOR.replace(/^http/, "ws");
+const MIN = 2, MIN_PAPEL = 2, N = 5, BONUS = 3;
+const VOLTAS = [1, 2, 3], VOLTAS_PADRAO = 2;
+const TODAS_CATS = Object.keys(CATEGORIAS);
+
+/* ===== Estado local ===== */
+function ler(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch { return padrao; } }
+function gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+const S = {
+  nome: ler("escadinha-nome", ler("onda-nome", ler("lies-nome", ler("zodiac-nome", "")))),
+  sessao: ler("escadinha-sessao", null), // { codigo, token }
+  codigoDigitado: (PARAMS.get("sala") || "").toUpperCase(),
+  voltasNova: ler("escadinha-voltas", VOLTAS_PADRAO),
+  cats: ler("escadinha-cats", TODAS_CATS).filter(c => CATEGORIAS[c]),
+  estado: null, voce: null, conexao: "off", erro: "", ocupado: false,
+  regras: null, confirmar: null, corrigir: false,
+  sel: [], editando: false, // a ordem sendo montada neste celular (índices dos itens)
+  escrever: false, proprio: { texto: "", itens: ["", "", "", "", ""] },
+  // Um celular só
+  tela: null, // null | "papel-prep" | "papel"
+  papel: ler("escadinha-papel", null),
+  prepNomes: ler("escadinha-papel-nomes", ""), prepVoltas: ler("escadinha-voltas", VOLTAS_PADRAO)
+};
+if (!S.cats.length) S.cats = TODAS_CATS.slice();
+
+/* ===== Temas ===== */
+const vistos = () => ler("escadinha-vistos", []);
+function marcarVisto(id) {
+  if (id == null) return;
+  const v = vistos().filter(x => x !== id);
+  v.push(id);
+  gravar("escadinha-vistos", v.slice(-400));
+}
+function embaralhar(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+  return a;
+}
+function temaDe(id) {
+  const [cat, texto, itens, pontas] = LISTA[id].split("|");
+  return { id, cat, texto, itens: embaralhar(itens.split(";")).slice(0, N), pontas: pontas ? pontas.split(";") : ["Mais", "Menos"] };
+}
+function daCategoria() {
+  const cs = S.cats.length ? S.cats : TODAS_CATS;
+  return LISTA.map((_, i) => i).filter(i => cs.includes(LISTA[i].split("|")[0]));
+}
+// Sorteia sem repetir na partida e evitando os que este celular já mostrou antes.
+function sortear(usados = [], atual = null) {
+  const base = daCategoria().filter(i => i !== atual);
+  const vs = new Set(vistos()), us = new Set(usados);
+  let pool = base.filter(i => !us.has(i) && !vs.has(i));
+  if (!pool.length) pool = base.filter(i => !us.has(i));
+  if (!pool.length) pool = base.length ? base : LISTA.map((_, i) => i);
+  const id = pool[Math.floor(Math.random() * pool.length)];
+  marcarVisto(id);
+  return temaDe(id);
+}
+function temaProprio() {
+  const texto = S.proprio.texto.replace(/\s+/g, " ").trim().slice(0, 120);
+  const itens = S.proprio.itens.map(i => i.replace(/\s+/g, " ").trim().slice(0, 40));
+  if (!texto) { S.erro = "Escreva o tema."; return null; }
+  if (itens.some(i => !i)) { S.erro = "Escreva os " + N + " itens."; return null; }
+  if (new Set(itens.map(i => i.toLowerCase())).size < N) { S.erro = "Os itens precisam ser diferentes."; return null; }
+  S.erro = "";
+  return { id: null, cat: null, texto, itens, pontas: ["Mais", "Menos"] };
+}
+
+/* ===== Pontos (a mesma regra do servidor) ===== */
+function acertos(palpite, certa) { let n = 0; for (let i = 0; i < N; i++) if (palpite[i] === certa[i]) n++; return n; }
+const pontosDe = a => a + (a === N ? BONUS : 0);
+
+/* ===== Conexão ===== */
+let ws = null, tentativas = 0, timerReconexao = null, timerPing = null, saindo = false;
+
+function conectar() {
+  if (!S.sessao) return;
+  clearTimeout(timerReconexao);
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+  saindo = false;
+  S.conexao = "conectando";
+  render();
+  const sock = new WebSocket(WS_BASE + "/sala/" + S.sessao.codigo + "/ws");
+  ws = sock;
+  sock.onopen = () => {
+    tentativas = 0;
+    sock.send(JSON.stringify({ t: "entrar", token: S.sessao.token, nome: S.nome }));
+    clearInterval(timerPing);
+    timerPing = setInterval(() => { if (sock.readyState === 1) sock.send("ping"); }, 25000);
+  };
+  sock.onmessage = e => { if (e.data !== "pong") receber(JSON.parse(e.data)); };
+  sock.onclose = ev => {
+    if (ws !== sock) return;
+    clearInterval(timerPing);
+    S.conexao = "off";
+    if (ev.code === 4004) { esquecerSala("Essa sala não existe mais. Ela some depois de um dia sem uso."); return; }
+    if (!saindo && S.sessao) timerReconexao = setTimeout(conectar, Math.min(10000, 1000 * 2 ** tentativas++));
+    render();
+  };
+}
+function enviar(m) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
+  S.erro = "Sem conexão com a sala. Tentando de novo…";
+  render(); conectar();
+  return false;
+}
+// Ações que avançam a vez levam o passo: se alguém tocar duas vezes, só o primeiro toque vale.
+function jogar(acao, guarda) {
+  const j = S.estado && S.estado.jogo;
+  enviar({ t: "jogada", acao: guarda && j ? { ...acao, passo: j.passo } : acao });
+}
+function receber(m) {
+  if (m.t === "estado") {
+    const antes = S.estado;
+    S.estado = m.sala; S.voce = m.voce; S.conexao = "on"; S.erro = "";
+    avisar(antes, m.sala);
+    manterTelaAcesa();
+  } else if (m.t === "erro") {
+    S.erro = m.msg;
+  } else if (m.t === "naoExiste") {
+    esquecerSala("Não achei essa sala. Confira o código."); return;
+  } else if (m.t === "removido") {
+    esquecerSala(m.msg || "Você saiu da sala."); return;
+  }
+  render();
+}
+function esquecerSala(msg) {
+  saindo = true;
+  if (ws) try { ws.close(); } catch {}
+  ws = null;
+  S.sessao = null; gravar("escadinha-sessao", null);
+  S.estado = null; S.voce = null; S.confirmar = null;
+  S.conexao = "off"; S.erro = msg || "";
+  liberarTela(); render();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && S.sessao) { tentativas = 0; conectar(); manterTelaAcesa(); }
+});
+window.addEventListener("online", () => { if (S.sessao) { tentativas = 0; conectar(); } });
+
+function novoToken() { return crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); }
+async function criarSala() {
+  const nome = S.nome.trim();
+  if (!nome) { S.erro = "Escreva seu nome."; render(); return; }
+  S.ocupado = true; S.erro = ""; render();
+  const token = novoToken();
+  try {
+    const r = await fetch(SERVIDOR + "/sala/nova", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, nome, voltas: S.voltasNova }) });
+    if (!r.ok) throw new Error("status " + r.status);
+    const { codigo } = await r.json();
+    S.sessao = { codigo, token }; gravar("escadinha-sessao", S.sessao);
+    conectar();
+  } catch (e) {
+    S.erro = "Não consegui criar a sala. Confira a internet e tente de novo. Sem internet, dá para jogar com um celular só.";
+  }
+  S.ocupado = false; render();
+}
+function entrarSala() {
+  const codigo = S.codigoDigitado.trim().toUpperCase();
+  if (!S.nome.trim()) { S.erro = "Escreva seu nome."; render(); return; }
+  if (!/^[A-Z]{4}$/.test(codigo)) { S.erro = "O código tem 4 letras."; render(); return; }
+  const token = S.sessao && S.sessao.codigo === codigo ? S.sessao.token : novoToken();
+  S.sessao = { codigo, token }; gravar("escadinha-sessao", S.sessao);
+  S.erro = ""; conectar();
+}
+
+/* ===== Tela acesa e vibração ===== */
+let wakeLock = null;
+async function manterTelaAcesa() {
+  if (!("wakeLock" in navigator) || wakeLock || document.visibilityState !== "visible") return;
+  if (!S.estado && S.tela !== "papel") return;
+  try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch {}
+}
+function liberarTela() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+function avisar(antes, depois) {
+  const ja = antes && antes.jogo, jd = depois.jogo;
+  if (!jd) { S.sel = []; S.corrigir = false; return; }
+  const chaveT = j => j ? j.id + ":" + j.rodada + ":" + j.leitor + ":" + j.tema.texto + ":" + j.tema.itens.join(",") : null;
+  if (chaveT(ja) !== chaveT(jd)) {
+    S.sel = []; S.editando = false; S.escrever = false;
+    vibrar(jd.leitor === S.voce ? [200, 80, 200] : [120, 60, 120]); topo();
+  }
+  if (ja && ja.fase !== jd.fase && jd.fase === "revelado") { vibrar(80); topo(); }
+}
+
+/* ===== Ajudantes ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function nomeDe(pid) {
+  const p = S.estado && S.estado.jogadores.find(x => x.id === pid);
+  return p ? p.nome : "alguém que saiu";
+}
+function Nome(pid) { return pid === S.voce ? "Você" : nomeDe(pid); }
+const lista = arr => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
+const souCriador = () => S.estado && S.estado.criador === S.voce;
+const textoVoltas = v => v === 1 ? "1 vez cada" : v + " vezes cada";
+function topo() { try { window.scrollTo(0, 0); } catch {} }
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+
+/* ===== Peças ===== */
+function topbar() {
+  const naSala = !!S.sessao, noPapel = !!S.tela;
+  const volta = naSala ? "pedir-sair" : noPapel ? "papel-sair" : "home";
+  return '<div class="topbar">' +
+    '<button class="icon-btn" data-act="' + volta + '" aria-label="' + (naSala ? "Sair da sala" : "Voltar") + '">←</button>' +
+    '<div class="brand">Escadinha' + (S.estado ? ' <span class="small muted">· ' + esc(S.estado.codigo) + '</span>' : "") + '</div>' +
+    '<button class="icon-btn" data-act="regras" aria-label="Regras">?</button></div>' + confirmacoes();
+}
+function caixa(titulo, texto, acoes) {
+  return '<div class="aviso" role="alertdialog"><b>' + titulo + '</b>' + (texto ? '<span class="small">' + texto + '</span>' : "") + '<div class="row">' + acoes + '</div></div>';
+}
+function confirmacoes() {
+  const cancelar = '<button class="btn btn-ghost small" data-act="cancelar">Cancelar</button>';
+  switch (S.confirmar) {
+    case "sair": {
+      const jogando = S.estado && S.estado.fase === "jogo";
+      return caixa("Sair da sala?", jogando ? "Seus pontos ficam guardados. Para voltar, abra a Escadinha de novo neste celular, ou entre pelo código com o mesmo nome." : "Você pode entrar de novo pelo código.",
+        '<button class="btn btn-ghost small" data-act="cancelar">Ficar</button><button class="btn btn-primary small" data-act="sair">Sair</button>');
+    }
+    case "trocar": return caixa("Trocar o tema?", "Quem já ordenou vai ter que ordenar de novo.", cancelar + '<button class="btn btn-primary small" data-act="trocar">Trocar</button>');
+    case "pular": return caixa("Pular a vez de " + esc(nomeDe(S.estado.jogo.leitor)) + "?", "Ninguém pontua e a vez passa para a próxima pessoa da roda.", cancelar + '<button class="btn btn-primary small" data-act="pular">Pular</button>');
+    case "encerrar": return caixa("Encerrar a partida?", "Vence quem tem mais pontos agora.", cancelar + '<button class="btn btn-danger small" data-act="encerrar">Encerrar</button>');
+    case "papel-encerrar": return caixa("Encerrar a partida?", "A turma fica com os pontos que já fez.", cancelar + '<button class="btn btn-danger small" data-act="p-encerrar">Encerrar</button>');
+    case "papel-descartar": return caixa("Apagar a partida deste celular?", "Os pontos guardados serão perdidos.", cancelar + '<button class="btn btn-danger small" data-act="p-descartar">Apagar</button>');
+  }
+  return "";
+}
+function blocoErro() { return S.erro ? '<div class="erro" role="alert">' + esc(S.erro) + '</div>' : ""; }
+function dica(html) { return '<div class="tip" role="status"><span class="dot"></span><div>' + html + '</div></div>'; }
+
+function chipsVoltas(atual, act) {
+  return '<div class="chips left">' + VOLTAS.map(v => '<button class="chip' + (v === atual ? " on" : "") + '" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (v === atual) + '">' + textoVoltas(v) + (v === VOLTAS_PADRAO ? " (padrão)" : "") + '</button>').join("") + '</div>';
+}
+function chipsCats() {
+  const todas = S.cats.length === TODAS_CATS.length;
+  return '<div class="chips left"><button class="chip' + (todas ? " on" : "") + '" data-act="cat" data-v="*" aria-pressed="' + todas + '">Todos</button>' +
+    TODAS_CATS.map(c => { const on = !todas && S.cats.includes(c); return '<button class="chip' + (on ? " on" : "") + '" data-act="cat" data-v="' + c + '" aria-pressed="' + on + '">' + esc(CATEGORIAS[c]) + '</button>'; }).join("") +
+    '</div><span class="small muted">' + daCategoria().length + ' temas nas categorias escolhidas.</span>';
+}
+
+function cartaoTema(t, rodada, quem) {
+  return '<div class="tema-box"><div class="label">Vez ' + rodada + (t.cat && CATEGORIAS[t.cat] ? " · " + esc(CATEGORIAS[t.cat]) : "") + '</div><h2>' + esc(t.texto) + '</h2>' +
+    (quem ? '<div class="quem">' + quem + '</div>' : "") + '</div>';
+}
+
+// A escada para montar: toque nos itens na ordem; toque num degrau para tirar o item dele.
+function montador(t, sel, act) {
+  const livres = t.itens.map((_, i) => i).filter(i => !sel.includes(i));
+  const degraus = [];
+  for (let d = 0; d < N; d++) {
+    const i = sel[d];
+    const cheio = i != null;
+    degraus.push('<button class="degrau' + (cheio ? " cheio" : "") + (d === sel.length ? " prox" : "") + '" data-d="' + d + '" data-act="' + act + '-tirar" data-v="' + d + '"' + (cheio ? "" : " disabled") +
+      ' aria-label="' + (d + 1) + 'º degrau' + (cheio ? ": " + esc(t.itens[i]) + ". Toque para tirar" : ", vazio") + '"><span class="n">' + (d + 1) + '</span><span class="it">' + (cheio ? esc(t.itens[i]) : "") + '</span>' + (cheio ? '<span class="x">tirar</span>' : "") + '</button>');
+  }
+  return '<div class="card-box">' +
+    (livres.length ? '<div class="label">' + (sel.length ? "Agora o " + (sel.length + 1) + "º" : "Toque no 1º") + '</div><div class="soltos">' +
+      livres.map(i => '<button class="solto" data-act="' + act + '-por" data-v="' + i + '">' + esc(t.itens[i]) + '</button>').join("") + '</div>' : "") +
+    '<div class="escada"><div class="ponta">▲ ' + esc(t.pontas[0]) + '</div>' + degraus.join("") + '<div class="ponta">▼ ' + esc(t.pontas[1]) + '</div></div>' +
+    (sel.length ? '<button class="btn btn-ghost small" data-act="' + act + '-limpar">Recomeçar</button>' : "") + '</div>';
+}
+// Uma escada já montada, só para ver.
+function escadaPronta(t, ordem, titulo) {
+  return '<div class="card-box"><div class="label">' + titulo + '</div><div class="escada"><div class="ponta">▲ ' + esc(t.pontas[0]) + '</div>' +
+    ordem.map((i, d) => '<div class="degrau cheio" data-d="' + d + '"><span class="n">' + (d + 1) + '</span><span class="it">' + esc(t.itens[i]) + '</span></div>').join("") +
+    '<div class="ponta">▼ ' + esc(t.pontas[1]) + '</div></div></div>';
+}
+// A escada certa com o palpite por baixo de cada degrau.
+function comparacao(t, certa, palpite, titulo) {
+  return '<div class="card-box comparar"><div class="label">' + titulo + '</div><div class="escada"><div class="ponta">▲ ' + esc(t.pontas[0]) + '</div>' +
+    certa.map((i, d) => {
+      const ok = palpite && palpite[d] === i;
+      return '<div class="degrau cheio" data-d="' + d + '"><span class="n">' + (d + 1) + '</span><span class="it">' + esc(t.itens[i]) +
+        (palpite ? (ok ? '<span class="meu ok">acertou</span>' : '<span class="meu">palpite: ' + esc(t.itens[palpite[d]]) + '</span>') : "") + '</span>' +
+        (palpite ? '<span class="marca ' + (ok ? "sim" : "nao") + '">' + (ok ? "✓" : "×") + '</span>' : "") + '</div>';
+    }).join("") + '<div class="ponta">▼ ' + esc(t.pontas[1]) + '</div></div></div>';
+}
+function quadros(palpite, certa) {
+  return '<span class="quadros" aria-hidden="true">' + certa.map((i, d) => '<i class="' + (palpite[d] === i ? "sim" : "") + '"></i>').join("") + '</span>';
+}
+function blocoEscrever() {
+  if (!S.escrever) return "";
+  return '<div class="card-box"><label class="label" for="proprio">Seu tema</label><input id="proprio" data-campo="proprio" maxlength="120" value="' + esc(S.proprio.texto) + '" placeholder="Ex.: Lugar da cidade que você mais gosta">' +
+    '<div class="label">Os 5 itens</div><div class="itens-form">' + S.proprio.itens.map((v, i) => '<div class="linha"><b>' + (i + 1) + '</b><input data-campo="item" data-i="' + i + '" maxlength="40" value="' + esc(v) + '" aria-label="Item ' + (i + 1) + '"></div>').join("") + '</div>' +
+    '<span class="small muted">O 1º degrau é o que você mais gosta (ou mais…), o 5º o que menos. A ordem dos itens aqui não importa.</span>' +
+    '<div class="row"><button class="btn btn-ghost small" data-act="escrever-fechar">Cancelar</button><button class="btn btn-primary small" data-act="usar-proprio">Usar este</button></div></div>';
+}
+
+// linhas: [{ id, nome, pts, ganhou }]
+function placar(linhas, corrigir, act) {
+  const ord = linhas.slice().sort((a, b) => b.pts - a.pts || a.nome.localeCompare(b.nome, "pt"));
+  const teto = Math.max(8, ...ord.map(l => l.pts));
+  return '<div class="board">' + ord.map(l =>
+    '<div class="score-row"><div class="name"><span>' + esc(l.nome) + '</span>' + (l.ganhou ? '<span class="mais">+' + l.ganhou + '</span>' : "") + '</div>' +
+    (corrigir
+      ? '<div class="ajuste"><button data-act="' + act + '" data-v="' + esc(l.id) + '" data-d="-1" aria-label="Tirar 1 ponto de ' + esc(l.nome) + '">−</button><span class="pts">' + l.pts + '</span><button data-act="' + act + '" data-v="' + esc(l.id) + '" data-d="1" aria-label="Dar 1 ponto para ' + esc(l.nome) + '">+</button></div>'
+      : '<div class="pts">' + l.pts + '</div>') +
+    '<div class="bar"><i style="width:' + Math.min(100, l.pts / teto * 100) + '%"></i></div></div>').join("") + '</div>';
+}
+
+/* ===== Telas de entrada ===== */
+function telaInicio() {
+  const volta = S.sessao ? '<div class="aviso"><b>Você estava na sala ' + esc(S.sessao.codigo) + '.</b><div class="row"><button class="btn btn-primary small" data-act="reconectar">Voltar para a sala</button><button class="btn btn-ghost small" data-act="esquecer">Esquecer</button></div></div>' : "";
+  const p = S.papel;
+  const papelAberto = p && p.fase !== "fim" ? '<div class="resume"><b>Tem uma partida num celular só em andamento (vez ' + p.rodada + ' de ' + p.total + ').</b><div class="row"><button class="btn btn-primary small" data-act="p-continuar">Continuar</button><button class="btn btn-ghost small" data-act="pedir-p-descartar">Apagar</button></div></div>' : "";
+  return topbar() +
+    '<div class="hero"><h1>Escadinha</h1><p class="muted">Uma pessoa ordena 5 coisas do jeito dela, do 1º ao 5º degrau. A turma tenta adivinhar a ordem. De 2 a 20 pessoas.</p></div>' +
+    volta + papelAberto + blocoErro() +
+    '<div class="card-box"><label class="label" for="nome">Seu nome</label><input id="nome" data-campo="nome" maxlength="16" autocomplete="nickname" value="' + esc(S.nome) + '" placeholder="Como te chamam na roda"></div>' +
+    '<div class="card-box"><div class="label">Entrar numa sala</div><input class="codigo" data-campo="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(S.codigoDigitado) + '" placeholder="ABCD" aria-label="Código da sala"><button class="btn btn-primary" data-act="entrar">Entrar</button><span class="small muted center">Ou leia o QR code no celular de quem criou a sala.</span></div>' +
+    '<div class="divisor">ou</div>' +
+    '<div class="card-box"><div class="label">Criar uma sala nova</div><span class="small muted">Quantas vezes cada pessoa sobe a escada:</span>' + chipsVoltas(S.voltasNova, "voltas-nova") +
+    '<button class="btn btn-ghost" data-act="criar"' + (S.ocupado ? " disabled" : "") + '>' + (S.ocupado ? "Criando…" : "Criar sala") + '</button></div>' +
+    '<div class="divisor">sem internet</div>' +
+    '<div class="card-box"><div class="label">Um celular só</div><span class="small muted">O celular passa para quem ordena e depois fica com a turma, que adivinha junto, conversando. Todos somam pontos para a mesma equipe.</span><button class="btn btn-ghost" data-act="papel-novo">Jogar com um celular só</button></div>' +
+    '<button class="btn btn-ghost" data-act="como">Como jogar</button>';
+}
+function telaConectando() {
+  return topbar() + blocoErro() + '<div class="card-box center"><b>Entrando na sala ' + esc(S.sessao.codigo) + '…</b><span class="small muted">Se demorar, confira a internet.</span></div>';
+}
+function linkSala() { return location.origin + location.pathname + "?sala=" + S.estado.codigo; }
+
+function telaEspera() {
+  const st = S.estado, n = st.jogadores.length;
+  const criador = st.jogadores.find(p => p.id === st.criador);
+  const pessoas = st.jogadores.map(p => '<div class="pessoa"><span class="dot' + (p.conectado ? " on" : "") + '"></span><span class="nome">' + esc(p.nome) + (p.id === S.voce ? " (você)" : "") + '</span>' +
+    (p.id === st.criador ? '<span class="tag">criou a sala</span>' : "") +
+    (souCriador() && p.id !== st.criador ? '<button class="icon-btn" data-act="remover" data-v="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + ' da sala">×</button>' : "") + '</div>').join("");
+  const acoes = souCriador()
+    ? '<div class="card-box"><div class="label">Cada pessoa sobe a escada</div>' + chipsVoltas(st.voltas, "voltas-sala") + '<span class="small muted">' + plural(n * st.voltas, "vez", "vezes") + ' no total com ' + plural(n, "pessoa", "pessoas") + '.</span></div>' +
+      '<div class="card-box"><div class="label">Categorias dos temas</div>' + chipsCats() + '</div>' +
+      '<button class="btn btn-primary" data-act="comecar"' + (n < MIN ? " disabled" : "") + '>' + (n < MIN ? "Esperando mais gente (mínimo " + MIN + ")" : "Todos chegaram: começar") + '</button><span class="small muted center">Quem começa é sorteado. Depois a vez segue a ordem da lista.</span>'
+    : '<div class="card-box center"><span class="muted">Cada um sobe a escada <b>' + textoVoltas(st.voltas).replace(" cada", "") + '</b>. Esperando ' + esc(criador ? criador.nome : "quem criou a sala") + ' começar.</span></div>';
+  return topbar() + blocoErro() +
+    '<div class="card-box center"><div class="label">Código da sala</div><div class="codigo-grande">' + esc(st.codigo) + '</div><div class="qr" id="qr" aria-label="QR code para entrar na sala"></div>' +
+    '<button class="btn btn-ghost small" data-act="compartilhar">Mandar o link</button></div>' +
+    '<div class="card-box"><div class="label">Na sala · ' + n + '</div><div class="pessoas">' + pessoas + '</div><span class="small muted">Quem chegar depois também entra, começando com 0 pontos.</span></div>' + acoes;
+}
+
+/* ===== Partida (cada um no seu celular) ===== */
+function avisoAnfitriao() {
+  const st = S.estado, c = st.jogadores.find(p => p.id === st.criador);
+  if (souCriador() || !c || c.conectado) return "";
+  return '<div class="aviso"><b>' + esc(c.nome) + ' (quem comanda a sala) caiu.</b><span class="small">Se não voltar logo, alguém pode assumir para pular vezes e corrigir o placar.</span><button class="btn btn-ghost small" data-act="assumir">Assumir o comando</button></div>';
+}
+function blocoRoda(j) {
+  return '<div class="roda" aria-label="Ordem da vez">' + j.roda.map((pid, i) =>
+    (i ? '<span class="seta">›</span>' : "") + '<span class="' + (pid === j.leitor ? "agora" : "muted") + '">' + esc(Nome(pid)) + '</span>').join("") + '</div>';
+}
+function faseOrdenar(j) {
+  const souLeitor = j.leitor === S.voce;
+  const leitor = Nome(j.leitor);
+  const minha = j.minhaOrdem;
+  let entrada;
+  if (minha && !S.editando) {
+    entrada = escadaPronta(j.tema, minha, souLeitor ? "Sua escada (escondida)" : "Seu palpite") +
+      '<button class="btn btn-ghost small" data-act="mudar">Mudar</button>';
+  } else {
+    entrada = (souLeitor
+      ? dica("<b>Sua vez de subir a escada!</b> Ordene do seu jeito, com sinceridade. Não mostre a tela.")
+      : dica("Como <b>" + esc(leitor) + "</b> ordenaria? Monte a escada que você acha que é a dela.")) +
+      montador(j.tema, S.sel, "o") +
+      (S.sel.length === N ? '<button class="btn btn-primary" data-act="mandar">' + (souLeitor ? "Pronto, esta é a minha ordem" : "Mandar palpite") + '</button>' : "");
+  }
+  const jog = Object.keys(j.pontos), ja = new Set(j.jaOrdenaram);
+  const quem = '<div class="card-box"><div class="label">Prontos · ' + ja.size + ' de ' + jog.length + '</div><div class="falta">' +
+    jog.map(p => '<span class="' + (ja.has(p) ? "ok" : p === j.leitor ? "leitor" : "") + '">' + esc(Nome(p)) + (p === j.leitor ? " (sobe)" : "") + (ja.has(p) ? " ✓" : "") + '</span>').join("") + '</div>' +
+    '<span class="small muted">A escada aparece quando todo mundo terminar.</span></div>';
+  const manda = souLeitor || souCriador();
+  const podeRevelar = manda && ja.has(j.leitor) && ja.size >= 2 && ja.size < jog.length;
+  const ctrl = (manda ? blocoEscrever() + '<div class="row"><button class="btn btn-ghost small" data-act="pedir-trocar">Trocar tema</button><button class="btn btn-ghost small" data-act="escrever">Escrever um</button></div>' : "") +
+    (podeRevelar ? '<button class="btn btn-ghost" data-act="revelar">Revelar sem esperar quem falta</button>' : "") +
+    (souCriador() && !souLeitor ? '<button class="btn btn-ghost small" data-act="pedir-pular">Pular a vez de ' + esc(leitor) + '</button>' : "");
+  return entrada + quem + ctrl;
+}
+function faseRevelado(j) {
+  const r = j.resultado, t = r.tema, souLeitor = r.leitor === S.voce;
+  const meu = r.ordens[S.voce], minhaPont = r.porPessoa[S.voce];
+  let banner;
+  if (souLeitor) {
+    banner = '<div class="banner' + (minhaPont.pontos ? " ok" : "") + '"><div class="label">A turma te conhece?</div><div class="big2">+' + minhaPont.pontos + '</div><div>Você ganha a média dos pontos da turma.</div></div>';
+  } else if (meu) {
+    const a = minhaPont.acertos;
+    banner = '<div class="banner' + (a ? " ok" : "") + '"><div class="label">' + (a === N ? "Escada perfeita!" : "Seu palpite") + '</div><div class="big2">' + plural(a, "acerto", "acertos") + '</div><div><b>+' + minhaPont.pontos + '</b>' + (a === N ? " (com bônus de " + BONUS + ")" : "") + '</div></div>';
+  } else {
+    banner = '<div class="banner"><div class="label">Você não mandou palpite</div><div class="big2">+0</div></div>';
+  }
+  const outros = Object.keys(r.porPessoa).filter(p => p !== r.leitor && r.ordens[p])
+    .sort((a, b) => r.porPessoa[b].pontos - r.porPessoa[a].pontos || Nome(a).localeCompare(Nome(b), "pt"));
+  const palpites = outros.length ? '<div class="card-box"><div class="label">Palpites</div><div class="palpites">' + outros.map(p =>
+    '<div class="palpite"><span class="nome">' + esc(Nome(p)) + '</span>' + quadros(r.ordens[p], r.certa) + '<span class="pts">+' + r.porPessoa[p].pontos + '</span></div>').join("") +
+    '<div class="palpite"><span class="nome">' + esc(Nome(r.leitor)) + ' (média)</span><span class="pts">+' + r.porPessoa[r.leitor].pontos + '</span></div></div></div>' : "";
+  const manda = souLeitor || souCriador();
+  const prox = j.roda.length ? proximoNome(j) : null;
+  return banner + comparacao(t, r.certa, souLeitor ? null : meu, "A escada de " + esc(Nome(r.leitor))) + palpites +
+    (manda
+      ? '<button class="btn btn-primary" data-act="proxima">' + (prox ? "Próxima vez: " + esc(prox) : "Ver o resultado final") + '</button>'
+      : '<div class="card-box center muted">Esperando ' + esc(Nome(r.leitor)) + ' passar a vez' + (prox ? " para " + esc(prox === "Você" ? "você" : prox) : "") + '.</div>') +
+    (souCriador() ? '<div class="row"><button class="btn btn-ghost small" data-act="desfazer">Desfazer a revelação</button><button class="btn btn-ghost small" data-act="pedir-encerrar">Encerrar</button></div>' : "");
+}
+// Quem sobe depois (a mesma conta do servidor).
+function proximoNome(j) {
+  const n = j.roda.length, pos = Math.max(0, j.roda.indexOf(j.resultado.leitor));
+  const base = j.roda.includes(j.resultado.leitor) ? pos : pos - 1;
+  for (let k = 1; k <= n; k++) {
+    const pid = j.roda[(base + k + n) % n];
+    if ((j.subiu[pid] || 0) < j.voltas) return Nome(pid);
+  }
+  return null;
+}
+function linhasOnline(j, ganhou) {
+  return Object.keys(j.pontos).map(id => ({ id, nome: Nome(id), pts: j.pontos[id], ganhou: ganhou && ganhou[id] ? ganhou[id].pontos : 0 }));
+}
+function blocoPlacar(j) {
+  const ganhou = j.fase === "revelado" && j.resultado ? j.resultado.porPessoa : null;
+  return '<div class="card-box"><div class="cab"><div class="label">Placar · ' + (j.faltam ? "faltam " + plural(j.faltam, "vez", "vezes") : "última vez") + '</div>' +
+    (souCriador() ? '<button class="text-btn" data-act="corrigir">' + (S.corrigir ? "Pronto" : "Corrigir") + '</button>' : "") + '</div>' +
+    placar(linhasOnline(j, ganhou), S.corrigir && souCriador(), "ajustar") + blocoRoda(j) + '</div>';
+}
+function blocoHist(hist, nomeDeId) {
+  if (!hist.length) return "";
+  return '<details class="hist-box"><summary>Vezes anteriores (' + hist.length + ')</summary><div class="hist">' + hist.slice().reverse().map(h =>
+    '<div class="hi"><b>' + h.rodada + '. ' + esc(h.tema) + '</b><span class="muted">' + esc(nomeDeId(h.leitor)) + ' pôs no topo: ' + esc(h.primeiro) + '</span>' +
+    (h.resumo ? '<span class="muted">' + esc(h.resumo) + '</span>' : "") + '</div>').join("") + '</div></details>';
+}
+function telaJogo() {
+  const st = S.estado, j = st.jogo;
+  if (j.fim) return telaFim();
+  const corpo = j.fase === "ordenar" ? faseOrdenar(j) : faseRevelado(j);
+  const leitorNome = j.leitor === S.voce ? "Você sobe a escada" : j.leitor ? esc(Nome(j.leitor)) + " sobe a escada" : "";
+  const t = j.fase === "revelado" ? j.resultado.tema : j.tema;
+  return topbar() + avisoAnfitriao() + blocoErro() + cartaoTema(t, j.fase === "revelado" ? j.resultado.rodada : j.rodada, j.fase === "revelado" ? "" : leitorNome) + corpo + blocoPlacar(j) +
+    blocoHist(j.hist.slice(0, j.fase === "revelado" ? -1 : undefined), Nome) +
+    (souCriador() && j.fase !== "revelado" ? '<button class="btn btn-ghost small" data-act="pedir-encerrar">Encerrar a partida</button>' : "");
+}
+function tituloVitoria(nomes) {
+  if (!nomes.length) return "Ninguém pontuou!";
+  if (nomes.length === 1) return nomes[0] === "Você" ? "Você venceu!" : nomes[0] + " venceu!";
+  return "Empate: " + lista(nomes) + "!";
+}
+function telaFim() {
+  const st = S.estado, j = st.jogo, host = souCriador();
+  const venc = j.fim.vencedores;
+  return topbar() + blocoErro() +
+    '<div class="win"><div class="label">Fim de jogo · ' + (j.fim.motivo === "voltas" ? "todo mundo subiu a escada" : "partida encerrada") + ' · ' + plural(j.hist.length, "vez", "vezes") + '</div><h1>' + esc(tituloVitoria(venc.map(Nome))) + '</h1>' +
+    (venc.includes(S.voce) ? '<p class="muted">Ninguém leu a turma tão bem quanto você.</p>' : "") + '</div>' +
+    '<div class="card-box"><div class="label">Placar final</div>' + placar(linhasOnline(j, null), false) + '</div>' +
+    blocoHist(j.hist, Nome) +
+    (host
+      ? '<button class="btn btn-primary" data-act="comecar">Jogar de novo (placar zerado)</button><button class="btn btn-ghost small" data-act="desfazer">Desfazer a última revelação</button><button class="btn btn-ghost small" data-act="voltar-espera">Voltar para a sala de espera</button>'
+      : '<div class="card-box center muted">Esperando quem criou a sala começar outra partida.</div>');
+}
+
+/* ===== Um celular só (a turma adivinha junta) ===== */
+function salvarPapel() { gravar("escadinha-papel", S.papel); }
+function nomesPrep() {
+  return [...new Map(S.prepNomes.split(/\n|,/).map(n => n.replace(/\s+/g, " ").trim().slice(0, 16)).filter(Boolean).map(n => [n.toLowerCase(), n])).values()];
+}
+function telaPapelPrep() {
+  const nomes = nomesPrep();
+  return topbar() + blocoErro() +
+    '<div class="hero"><h1 style="font-size:34px">Um celular só</h1><p class="muted">Na sua vez, você pega o celular e ordena escondido. Depois entrega para a turma, que monta um palpite só, conversando. Todo mundo é da mesma equipe.</p></div>' +
+    '<div class="card-box"><label class="label" for="nomes">Quem vai jogar (um nome por linha, na ordem da roda)</label><textarea id="nomes" class="nomes" data-campo="nomes" placeholder="Ana\nBeto\nCarla">' + esc(S.prepNomes) + '</textarea><span class="small muted">' + plural(nomes.length, "pessoa", "pessoas") + (nomes.length < MIN_PAPEL ? " (mínimo " + MIN_PAPEL + ")" : "") + '</span></div>' +
+    '<div class="card-box"><div class="label">Cada pessoa sobe a escada</div>' + chipsVoltas(S.prepVoltas, "p-voltas") + '</div>' +
+    '<div class="card-box"><div class="label">Categorias dos temas</div>' + chipsCats() + '</div>' +
+    '<button class="btn btn-primary" data-act="p-comecar"' + (nomes.length < MIN_PAPEL ? " disabled" : "") + '>Começar</button>';
+}
+function novaPartidaPapel(nomes, voltas) {
+  const p = { jogadores: nomes, voltas, total: nomes.length * voltas, vez: 0, rodada: 1, tema: null, certa: null, palpite: [], fase: "passar", hist: [], usados: [], pontos: 0, fim: false };
+  S.papel = p; novoTemaPapel(); salvarPapel();
+}
+function novoTemaPapel(atual) {
+  const p = S.papel;
+  p.tema = sortear(p.usados, atual);
+  if (p.tema.id != null) p.usados.push(p.tema.id);
+  p.certa = null; p.palpite = [];
+}
+const leitorPapel = p => p.jogadores[p.vez % p.jogadores.length];
+function notaTurma(p) {
+  const max = p.hist.length * (N + BONUS);
+  const pct = max ? p.pontos / max : 0;
+  if (pct >= .7) return "A turma se conhece demais. Ninguém tem segredo aqui.";
+  if (pct >= .45) return "Nada mal! A turma se conhece bem.";
+  if (pct >= .25) return "Dá para melhorar. Conversem mais nas próximas festas.";
+  return "Quem são essas pessoas? Parece que acabaram de se conhecer.";
+}
+function telaPapel() {
+  const p = S.papel;
+  if (!p) { S.tela = null; return telaInicio(); }
+  const histP = blocoHist(p.hist.map(h => ({ rodada: h.rodada, leitor: h.leitor, tema: h.tema.texto, primeiro: h.tema.itens[h.certa[0]], resumo: "A turma acertou " + h.acertos + " de " + N + " (+" + pontosDe(h.acertos) + ")" })), x => x);
+  const totalBox = '<div class="card-box"><div class="cab"><div class="label">Pontos da turma</div><b>' + p.pontos + ' de ' + p.hist.length * (N + BONUS) + '</b></div><span class="small muted">Vez ' + p.rodada + ' de ' + p.total + '. Cada degrau certo vale 1; a escada toda certa vale 8.</span></div>';
+  const quem = leitorPapel(p);
+  if (p.fase === "fim") {
+    const melhor = p.hist.length ? p.hist.reduce((a, h) => h.acertos > a.acertos ? h : a) : null;
+    return topbar() +
+      '<div class="win"><div class="label">Fim de jogo · ' + plural(p.hist.length, "vez", "vezes") + '</div><h1>' + p.pontos + ' pontos</h1><p class="muted">' + esc(notaTurma(p)) + '</p></div>' +
+      (melhor && melhor.acertos ? '<div class="banner ok"><div class="label">Escada mais fácil de ler</div><div class="big2" style="font-size:30px">' + esc(melhor.leitor) + '</div><div>' + esc(melhor.tema.texto) + ': ' + plural(melhor.acertos, "acerto", "acertos") + '</div></div>' : "") +
+      histP + '<button class="btn btn-primary" data-act="p-de-novo">Jogar de novo (mesmas pessoas)</button>' +
+      '<button class="btn btn-ghost small" data-act="p-desfazer">Desfazer a última vez</button>' +
+      '<button class="btn btn-ghost small" data-act="p-trocar-pessoas">Trocar as pessoas</button>';
+  }
+  if (p.fase === "passar") {
+    return topbar() + blocoErro() +
+      '<div class="capa"><div class="label">Vez ' + p.rodada + ' de ' + p.total + '</div><div>Passe o celular para</div><div class="who">' + esc(quem) + '</div><div class="muted">Só ' + esc(quem) + ' olha a tela agora.</div>' +
+      '<button class="btn btn-primary" data-act="p-mostrar">Sou ' + esc(quem) + ': mostrar o tema</button></div>' +
+      totalBox + histP + '<button class="btn btn-ghost small" data-act="pedir-p-encerrar">Encerrar a partida</button>';
+  }
+  if (p.fase === "ordenar") {
+    return topbar() + blocoErro() + cartaoTema(p.tema, p.rodada, esc(quem) + " sobe a escada") +
+      dica("<b>" + esc(quem) + ", ordene do seu jeito</b>, sem mostrar para ninguém.") +
+      montador(p.tema, S.sel, "p") +
+      (S.sel.length === N ? '<button class="btn btn-primary" data-act="p-guardar">Pronto, esconder minha ordem</button>' : "") +
+      blocoEscrever() + '<div class="row"><button class="btn btn-ghost small" data-act="p-trocar">Trocar tema</button><button class="btn btn-ghost small" data-act="escrever">Escrever um</button></div>';
+  }
+  if (p.fase === "entregar") {
+    return topbar() +
+      '<div class="capa"><div class="label">Ordem guardada</div><div class="who">Agora é com a turma</div><div class="muted">' + esc(quem) + ', entregue o celular. A turma conversa e monta um palpite só. ' + esc(quem) + ' fica quietinho e não pode dar pista!</div>' +
+      '<button class="btn btn-primary" data-act="p-turma">Somos a turma: montar o palpite</button></div>';
+  }
+  if (p.fase === "turma") {
+    return topbar() + blocoErro() + cartaoTema(p.tema, p.rodada, "Como " + esc(quem) + " ordenou?") +
+      dica("Conversem e montem a escada que vocês acham que é a de <b>" + esc(quem) + "</b>.") +
+      montador(p.tema, S.sel, "p") +
+      (S.sel.length === N ? '<button class="btn btn-primary" data-act="p-revelar">Revelar a escada de ' + esc(quem) + '</button>' : "") + totalBox;
+  }
+  // revelado
+  const h = p.hist[p.hist.length - 1];
+  const prox = p.vez + 1 < p.total ? p.jogadores[(p.vez + 1) % p.jogadores.length] : null;
+  return topbar() + blocoErro() + cartaoTema(h.tema, h.rodada, "") +
+    '<div class="banner' + (h.acertos ? " ok" : "") + '"><div class="label">' + (h.acertos === N ? "Escada perfeita!" : "A turma acertou") + '</div><div class="big2">' + h.acertos + ' de ' + N + '</div><div><b>+' + pontosDe(h.acertos) + '</b> para a turma</div></div>' +
+    comparacao(h.tema, h.certa, h.palpite, "A escada de " + esc(h.leitor)) +
+    '<button class="btn btn-primary" data-act="p-proxima">' + (prox ? "Próxima vez: " + esc(prox) : "Ver o resultado final") + '</button>' +
+    totalBox + blocoHist([], x => x) +
+    '<div class="row"><button class="btn btn-ghost small" data-act="p-desfazer">Desfazer esta vez</button><button class="btn btn-ghost small" data-act="pedir-p-encerrar">Encerrar</button></div>';
+}
+function desfazerPapel() {
+  const p = S.papel, h = p.hist.pop();
+  if (!h) return;
+  p.pontos = Math.max(0, p.pontos - pontosDe(h.acertos));
+  p.vez = h.vez; p.rodada = h.rodada; p.tema = h.tema; p.certa = h.certa; p.palpite = [];
+  p.fase = "turma"; p.fim = false; S.sel = h.palpite.slice();
+  salvarPapel();
+}
+
+/* ===== Regras ===== */
+const PASSOS = [
+  ["O objetivo", "Adivinhar como a outra pessoa pensa. A cada vez, alguém sobe a escada: recebe um tema, como \"O que você mais gosta num churrasco\", e 5 itens, como picanha, farofa, pão de alho, linguiça e queijo coalho."],
+  ["Quem sobe ordena", "Quem está na vez ordena os 5 itens do seu jeito, escondido: no 1º degrau o que mais gosta, no 5º o que menos. Vale ser sincero, porque quem sobe ganha pontos quando a turma acerta."],
+  ["A turma adivinha", "Cada um monta no seu celular a escada que acha que é a da pessoa da vez. Dá para mudar até todo mundo terminar. Quem sobe pode trocar o tema ou escrever um."],
+  ["Os pontos", "Cada item no degrau certo vale 1 ponto. Acertar os 5 vale 8 (5 mais 3 de bônus). Quem subiu a escada ganha a média dos pontos da turma, arredondada."],
+  ["A roda", "A vez passa para a próxima pessoa da lista até todo mundo subir a escada 2 vezes (ou 1 ou 3, a sala escolhe). Vence quem tiver mais pontos no fim. Se alguém sai, a vez pula essa pessoa."],
+  ["Um celular só", "Sem internet: quem sobe pega o celular e ordena escondido, depois entrega para a turma, que conversa e monta um palpite só. Todo mundo é da mesma equipe e soma os pontos juntos. Quem subiu fica quieto!"]
+];
+function folhaRegras() {
+  if (S.regras == null) return "";
+  const k = S.regras, [t, txt] = PASSOS[k], ultimo = k === PASSOS.length - 1;
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Regras da Escadinha" data-stop="1"><div class="sheet-head"><h2>Regras da Escadinha</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><div class="sheet-body">' +
+    '<div class="tut" style="border:0;padding:12px 4px"><span class="step">Passo ' + (k + 1) + ' de ' + PASSOS.length + '</span><h2 style="font-size:26px">' + t + '</h2><p>' + esc(txt) + '</p>' +
+    '<div class="dots">' + PASSOS.map((_, i) => '<i class="' + (i === k ? "on" : "") + '"></i>').join("") + '</div>' +
+    '<div class="row">' + (k > 0 ? '<button class="btn btn-ghost" data-act="regras-prev">Voltar</button>' : '<button class="btn btn-ghost" data-act="regras-fechar">Fechar</button>') +
+    '<button class="btn btn-primary" data-act="' + (ultimo ? "regras-fechar" : "regras-next") + '">' + (ultimo ? "Entendi" : "Próximo") + '</button></div></div></div></div></div>';
+}
+
+/* ===== Render ===== */
+function render() {
+  const app = document.getElementById("app");
+  const ae = document.activeElement;
+  const foco = ae && ae.dataset && ae.dataset.campo ? ae.dataset.campo + (ae.dataset.i != null ? ":" + ae.dataset.i : "") : null;
+  const pos = foco ? ae.selectionStart : null;
+  const abertos = [...app.querySelectorAll("details.hist-box")].map(d => d.open);
+  let html;
+  if (S.tela === "papel-prep") html = telaPapelPrep();
+  else if (S.tela === "papel") html = telaPapel();
+  else if (!S.sessao) html = telaInicio();
+  else if (!S.estado) html = telaConectando();
+  else if (S.estado.fase === "espera") html = telaEspera();
+  else html = telaJogo();
+  const aviso = S.sessao && S.estado && S.conexao !== "on" ? '<div class="conexao" role="status">Reconectando…</div>' : "";
+  app.innerHTML = html + folhaRegras() + aviso;
+  if (abertos.length) app.querySelectorAll("details.hist-box").forEach((d, i) => { if (abertos[i]) d.open = true; });
+  if (foco) {
+    const [c, i] = foco.split(":");
+    const el = app.querySelector('[data-campo="' + c + '"]' + (i != null ? '[data-i="' + i + '"]' : ""));
+    if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+  }
+  const qr = document.getElementById("qr");
+  if (qr && window.QRCode) new QRCode(qr, { text: linkSala(), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  document.title = S.estado ? "Escadinha · " + S.estado.codigo : "Escadinha · Um Jogo Casual";
+}
+
+/* ===== Ações ===== */
+function usarProprio() {
+  const t = temaProprio();
+  if (!t) { render(); return; }
+  S.escrever = false; S.proprio = { texto: "", itens: ["", "", "", "", ""] }; S.sel = [];
+  if (S.tela === "papel") { S.papel.tema = t; salvarPapel(); render(); return; }
+  jogar({ tipo: "tema", tema: t }, true);
+}
+document.addEventListener("input", e => {
+  const c = e.target.dataset.campo;
+  if (c === "nome") { S.nome = e.target.value; gravar("escadinha-nome", S.nome); }
+  if (c === "codigo") { S.codigoDigitado = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); e.target.value = S.codigoDigitado; }
+  if (c === "proprio") S.proprio.texto = e.target.value;
+  if (c === "item") S.proprio.itens[+e.target.dataset.i] = e.target.value;
+  if (c === "nomes") {
+    S.prepNomes = e.target.value; gravar("escadinha-papel-nomes", S.prepNomes);
+    // Só atualiza o contador e o botão, para não perder o cursor.
+    const n = nomesPrep().length, info = e.target.nextElementSibling, btn = document.querySelector('[data-act="p-comecar"]');
+    if (info) info.textContent = plural(n, "pessoa", "pessoas") + (n < MIN_PAPEL ? " (mínimo " + MIN_PAPEL + ")" : "");
+    if (btn) btn.disabled = n < MIN_PAPEL;
+  }
+});
+document.addEventListener("keydown", e => {
+  const c = e.target.dataset && e.target.dataset.campo;
+  if (e.key === "Enter" && c === "codigo") entrarSala();
+  if (e.key === "Escape") { S.regras = null; S.confirmar = null; render(); }
+});
+
+document.addEventListener("click", e => {
+  const alvo = e.target.closest("[data-act]");
+  if (!alvo || alvo.disabled) return;
+  if (alvo.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const act = alvo.dataset.act, v = alvo.dataset.v;
+  const j = S.estado && S.estado.jogo, p = S.papel;
+  switch (act) {
+    case "home": location.href = "../"; return;
+    case "como": case "regras": S.regras = 0; break;
+    case "regras-next": S.regras++; break;
+    case "regras-prev": S.regras--; break;
+    case "regras-fechar": S.regras = null; break;
+    case "cancelar": S.confirmar = null; break;
+    case "voltas-nova": S.voltasNova = +v; gravar("escadinha-voltas", S.voltasNova); break;
+    case "voltas-sala": enviar({ t: "opcoes", voltas: +v }); return;
+    case "cat": {
+      if (v === "*") S.cats = TODAS_CATS.slice();
+      else if (S.cats.length === TODAS_CATS.length) S.cats = [v];
+      else if (S.cats.includes(v)) S.cats = S.cats.length > 1 ? S.cats.filter(c => c !== v) : TODAS_CATS.slice();
+      else S.cats = [...S.cats, v];
+      gravar("escadinha-cats", S.cats);
+      break;
+    }
+    case "criar": criarSala(); return;
+    case "entrar": entrarSala(); return;
+    case "reconectar": S.erro = ""; tentativas = 0; conectar(); return;
+    case "esquecer": esquecerSala(""); return;
+    case "pedir-sair": S.confirmar = "sair"; topo(); break;
+    case "sair":
+      if (S.estado && !souCriador() && S.estado.fase === "espera") { enviar({ t: "sair" }); esquecerSala(""); return; }
+      // Na partida, a sessão fica guardada para voltar depois; só fechamos a conexão.
+      saindo = true; if (ws) ws.close(); ws = null; S.estado = null; S.confirmar = null; S.conexao = "off"; liberarTela();
+      location.href = "../"; return;
+    case "compartilhar": {
+      const url = linkSala();
+      if (navigator.share) navigator.share({ title: "Escadinha", text: "Entra na sala " + S.estado.codigo + " da Escadinha", url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { alvo.textContent = "Link copiado"; }).catch(() => {});
+      return;
+    }
+    case "remover": enviar({ t: "remover", pid: v }); return;
+    case "assumir": enviar({ t: "assumir" }); return;
+    case "comecar": enviar({ t: "comecar", tema: sortear([]) }); topo(); return;
+    case "voltar-espera": enviar({ t: "voltarEspera" }); return;
+    // Montar a escada (o = online, p = celular só)
+    case "o-por": case "p-por": if (S.sel.length < N && !S.sel.includes(+v)) { S.sel.push(+v); vibrar(15); } break;
+    case "o-tirar": case "p-tirar": S.sel.splice(+v, 1); break;
+    case "o-limpar": case "p-limpar": S.sel = []; break;
+    // Vez
+    case "mandar":
+      if (S.sel.length !== N) break;
+      vibrar(40); S.editando = false;
+      jogar({ tipo: "ordenar", ordem: S.sel.slice() }); return;
+    case "mudar": S.editando = true; S.sel = j.minhaOrdem ? j.minhaOrdem.slice() : []; break;
+    case "pedir-trocar":
+      if (j && j.jaOrdenaram.length) { S.confirmar = "trocar"; topo(); break; }
+      S.sel = []; jogar({ tipo: "tema", tema: sortear(j.usados, j.tema.id) }, true); return;
+    case "trocar": S.confirmar = null; S.sel = []; jogar({ tipo: "tema", tema: sortear(j.usados, j.tema.id) }, true); return;
+    case "escrever": S.escrever = true; render(); { const el = document.getElementById("proprio"); if (el) el.focus(); } return;
+    case "escrever-fechar": S.escrever = false; S.erro = ""; break;
+    case "usar-proprio": usarProprio(); return;
+    case "revelar": jogar({ tipo: "revelar" }, true); return;
+    case "pedir-pular": S.confirmar = "pular"; topo(); break;
+    case "pular": S.confirmar = null; jogar({ tipo: "pular", tema: sortear(j.usados) }, true); return;
+    case "proxima": jogar({ tipo: "proxima", tema: sortear(j.usados) }, true); return;
+    case "desfazer": jogar({ tipo: "desfazer" }, true); return;
+    case "pedir-encerrar": S.confirmar = "encerrar"; topo(); break;
+    case "encerrar": S.confirmar = null; jogar({ tipo: "encerrar" }); return;
+    case "corrigir": S.corrigir = !S.corrigir; break;
+    case "ajustar": jogar({ tipo: "ajustar", alvo: v, delta: +alvo.dataset.d }); return;
+    // Um celular só
+    case "papel-novo": S.erro = ""; S.tela = "papel-prep"; topo(); break;
+    case "papel-sair": S.tela = null; S.escrever = false; S.sel = []; liberarTela(); break;
+    case "p-continuar": S.tela = "papel"; S.sel = p.fase === "turma" ? p.palpite.slice() : []; manterTelaAcesa(); break;
+    case "pedir-p-descartar": S.confirmar = "papel-descartar"; break;
+    case "p-descartar": S.confirmar = null; S.papel = null; salvarPapel(); break;
+    case "p-voltas": S.prepVoltas = +v; gravar("escadinha-voltas", S.prepVoltas); break;
+    case "p-comecar": {
+      const nomes = nomesPrep();
+      if (nomes.length < MIN_PAPEL) { S.erro = "Coloque pelo menos " + MIN_PAPEL + " pessoas."; break; }
+      S.erro = ""; S.sel = []; novaPartidaPapel(nomes, S.prepVoltas); S.tela = "papel"; manterTelaAcesa(); topo(); break;
+    }
+    case "p-mostrar": p.fase = "ordenar"; S.sel = []; salvarPapel(); topo(); break;
+    case "p-trocar": novoTemaPapel(p.tema.id); S.sel = []; salvarPapel(); break;
+    case "p-guardar": if (S.sel.length === N) { p.certa = S.sel.slice(); S.sel = []; S.escrever = false; p.fase = "entregar"; salvarPapel(); vibrar(40); topo(); } break;
+    case "p-turma": p.fase = "turma"; S.sel = []; salvarPapel(); topo(); break;
+    case "p-revelar": {
+      if (S.sel.length !== N) break;
+      const a = acertos(S.sel, p.certa);
+      p.hist.push({ vez: p.vez, rodada: p.rodada, leitor: leitorPapel(p), tema: p.tema, certa: p.certa, palpite: S.sel.slice(), acertos: a });
+      p.pontos += pontosDe(a); p.fase = "revelado"; S.sel = []; salvarPapel(); vibrar(80); topo(); break;
+    }
+    case "p-proxima":
+      if (p.vez + 1 >= p.total) { p.fase = "fim"; p.fim = true; }
+      else { p.vez += 1; p.rodada += 1; novoTemaPapel(); p.fase = "passar"; }
+      salvarPapel(); topo(); break;
+    case "p-desfazer": desfazerPapel(); topo(); break;
+    case "pedir-p-encerrar": S.confirmar = "papel-encerrar"; topo(); break;
+    case "p-encerrar": S.confirmar = null; p.fase = "fim"; p.fim = true; salvarPapel(); break;
+    case "p-de-novo": S.sel = []; novaPartidaPapel(p.jogadores, p.voltas); topo(); break;
+    case "p-trocar-pessoas": S.prepNomes = p.jogadores.join("\n"); S.prepVoltas = p.voltas; S.tela = "papel-prep"; topo(); break;
+  }
+  // No celular só, guarda o palpite da turma enquanto monta (se o app fechar, volta de onde parou).
+  if (S.tela === "papel" && S.papel && S.papel.fase === "turma" && act.startsWith("p-") && act !== "p-revelar") { S.papel.palpite = S.sel.slice(); salvarPapel(); }
+  render();
+});
+
+render();
+if (S.sessao) conectar();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>
