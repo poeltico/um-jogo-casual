@@ -47,6 +47,16 @@ Jogo de festa com um celular só, que fica com a plateia.
 - Antes de tocar em Valendo, trocar a ação é grátis. As ações não repetem na partida, e o celular evita as que já mostrou antes.
 - Página: `esquenta/index.html`. Ações: `esquenta/acoes.js` (206 ações, cada uma `"texto|F"`, `"|M"` ou `"|D"`). Os valores de tempo e pontos ficam no topo do script, em `PONTOS`, `MINIMO` e `TEMPO_PADRAO`.
 
+### Escadinha
+Jogo de palpites de 2 a 20 pessoas: uma pessoa ordena 5 itens de um tema do jeito dela, do 1º ao 5º degrau, e a turma tenta adivinhar a ordem.
+
+- Cada um no seu celular: quem sobe a escada ordena escondido; os outros montam o palpite no próprio celular. Revela sozinho quando todos terminam (quem sobe ou quem criou a sala pode revelar antes).
+- Pontos: 1 por item no degrau certo; os 5 certos valem 8 (bônus de 3). Quem subiu ganha a média dos pontos da turma, arredondada.
+- A vez roda pela lista da sala (quem começa é sorteado) até cada um subir 2 vezes (1, 2 ou 3, a sala escolhe). Vence quem tiver mais pontos.
+- Quem sobe pode trocar o tema ou escrever um. Quem criou a sala pode pular a vez de quem sumiu, desfazer a revelação, corrigir o placar e encerrar.
+- Um celular só (sem internet): quem sobe ordena escondido e entrega o celular; a turma monta um palpite só, conversando, e soma pontos em equipe.
+- Página: `escadinha/index.html`. Temas: `escadinha/temas.js` (220 temas com 7 ou 8 itens; o app sorteia 5 a cada vez). Servidor das salas: pasta `servidor-escadinha/` (Worker `escadinha-salas`).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -59,6 +69,9 @@ Jogo de festa com um celular só, que fica com a plateia.
 | `servidor-lies/` | Worker da Cloudflare com as salas do Lies (Durable Objects) e os testes das regras |
 | `esquenta/index.html` | O Esquenta (quente ou frio, celular único) |
 | `esquenta/acoes.js` | Banco de ações do Esquenta |
+| `escadinha/index.html` | A Escadinha (telas do jogo; fala com o servidor das salas) |
+| `escadinha/temas.js` | Banco de temas da Escadinha |
+| `servidor-escadinha/` | Worker da Cloudflare com as salas da Escadinha (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |

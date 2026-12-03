@@ -762,6 +762,8 @@ const LOGO_ZODIAC = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34
 
 const LOGO_ESQUENTA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c2 7 10 10 10 20a10 10 0 0 1-20 0c0-5 3-8 4-12 1 4 3 6 5 6-1-5 0-10 1-14z" fill="#fff"/><path d="M24 26c1 3 5 4 5 8a5 5 0 0 1-10 0c0-3 3-4 5-8z" fill="#F0544F"/></svg>';
 
+const LOGO_ESCADINHA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40h36V34H30v-7H22v-7h-8v-7H6z" fill="#fff"/><path d="M6 13h8v7H6z" fill="#FFD447"/><circle cx="10" cy="8" r="3.5" fill="#FFD447"/></svg>';
+
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
    "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve. */
@@ -789,6 +791,12 @@ const JOGOS = [
     resumo: "Descubra a ação secreta só pelo barulho da galera: gritaria é quente, vaia é frio.",
     pessoas: "4 ou mais", idade: "6+", tipo: "Festa, movimento", duracao: "15 a 30 min",
     acao: "abrir-esquenta"
+  },
+  {
+    id: "escadinha", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
+    resumo: "Uma pessoa ordena 5 coisas do jeito dela, do 1º ao 5º. A turma tenta adivinhar a ordem.",
+    pessoas: "2 a 20", idade: "8+", tipo: "Festa, palpites", duracao: "20 a 40 min",
+    acao: "abrir-escadinha"
   }
 ];
 
@@ -1045,6 +1053,7 @@ document.getElementById("app").addEventListener("click", e => {
     case "zodiac": location.href = "zodiac/"; return;
     case "abrir-lies": location.href = "lies/"; return;
     case "abrir-esquenta": location.href = "esquenta/"; return;
+    case "abrir-escadinha": location.href = "escadinha/"; return;
     case "tutorial": S.tut = 0; S.tutNext = "menu"; S.screen = "tutorial"; break;
     case "tut-next": S.tut++; break;
     case "tut-prev": S.tut--; break;
