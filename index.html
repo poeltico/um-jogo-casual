@@ -232,6 +232,15 @@ textarea { resize: vertical; min-height: 48px; }
 .bt-main b { line-height: 1.2; }
 .bt-main em { font-style: normal; font-size: 14px; color: var(--muted); }
 .bt-main .tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--bg); flex: none; }
+.bt-main .l-link { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+.bt-main small.l { font-style: italic; font-size: 13px; margin-top: 2px; }
+.bt-main em, .bt-main b { overflow-wrap: anywhere; }
+a.btn { text-decoration: none; color: inherit; }
+.letra-btn { font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 99px; background: var(--bg); border: 1.5px dashed var(--line); }
+.letra { font-style: italic; font-size: 16px; line-height: 1.35; padding: 10px 14px; border-radius: 14px; background: var(--bg); max-width: 100%; }
+.revisao .bt-main .tag { background: var(--surface); border: 1.5px dashed var(--line); }
+.revisao .bt.ok .bt-main .tag { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.center { text-align: center; }
 .bt.ok .bt-main { background: var(--ok-soft); border-color: var(--ok); }
 .bt.ok .bt-main i { color: var(--ok); }
 .bt-swap { flex: none; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; }
@@ -248,6 +257,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 <div id="app"></div>
 <script src="catalogo.js"></script>
+<script src="letras.js"></script>
 
 <script>
 /* ===== Pacote Base de músicas =====
@@ -434,12 +444,13 @@ const PACOTES = [
   { id: "mpbrock", nome: "MPB e rock BR", desc: "Roberto Carlos, Legião, Titãs e os clássicos brasileiros" }
 ];
 const CAT = typeof CATALOGO === "object" ? CATALOGO : {};
+const LET = typeof LETRAS === "object" ? LETRAS : {};
 function musicaPorId(id) {
   const p = String(id).split(":");
   if (p[0] === "base") { const m = PACOTE_BASE[p[1] === "d" ? "desafio" : "normal"][+p[2]]; return m && { t: m[0], a: m[1], l: m[2], fa: p[1] === "d", pk: "base" }; }
   const s = (CAT[p[0]] || [])[+p[1]]; if (!s) return null;
   const [a, t, pop] = s.split("|");
-  return { t, a, l: null, fa: pop === "F", pk: p[0] };
+  return { t, a, l: LET[p[0] + ":" + p[1]] || null, fa: pop === "F", pk: p[0] };
 }
 // Ids dos pacotes escolhidos. tipo "n" = hits (normais da carta), "d" = de fã (Desafio).
 function idsDe(packs, tipo) {
@@ -450,6 +461,7 @@ function idsDe(packs, tipo) {
   });
   return out;
 }
+function linkLetra(m) { return "https://www.google.com/search?q=" + encodeURIComponent("letra " + m.t + " " + m.a); }
 function contarPacote(pk) { return { n: idsDe([pk], "n").length, d: idsDe([pk], "d").length }; }
 function nomePacote(pk) { const p = PACOTES.find(x => x.id === pk); return p ? p.nome : ""; }
 function pacotesValidos(lista) { const ok = (lista || []).filter(pk => pk === "base" || CAT[pk]); return ok.length ? ok : ["base"]; }
@@ -588,7 +600,7 @@ function verCarta() {
   const g = S.game;
   if (g.mode === "blitz") { if (!g.card) sortearBlitz(g); }
   else if (!g.card) g.card = [puxar(g, "n"), puxar(g, "n"), puxar(g, "n"), puxar(g, "d")];
-  g.pick = null; S.screen = "card"; salvar(); render();
+  g.pick = null; S.verLetra = false; S.screen = "card"; salvar(); render();
 }
 function musica(g, i) { return musicaPorId(idAntigo(g.card[i], i === 3 ? "d" : "n")) || { t: "?", a: "", l: null }; }
 
@@ -599,7 +611,7 @@ function comecar() {
   initAudio(); telaAcesa();
   g.marks = { artist: null, title: null, falou: false, singerPts: 0, fim: null };
   g.startedAt = Date.now(); g.endsAt = g.startedAt + TEMPO * 1000; g.warned = false;
-  S.choose = null; S.screen = "sing"; salvar(); render();
+  S.choose = null; S.verLetra = false; S.screen = "sing"; salvar(); render();
   beep(660, 0.12, 2); iniciarRelogio();
 }
 
@@ -682,7 +694,7 @@ function avancar() {
       g.winner = lideres.length === 1 ? lideres[0] : -1; g.empate = lideres;
     }
     g.card = null; g.ok = null; g.marks = null; g.pausado = null;
-    S.hideArt = false; S.screen = g.winner != null ? "win" : "handoff";
+    S.hideArt = false; S.verLetra = false; S.screen = g.winner != null ? "win" : "handoff";
     salvar(); render(); return;
   }
   const pts = pontosDaMusica(g), m = g.marks, song = musica(g, g.pick);
@@ -710,12 +722,12 @@ function avancar() {
 const REGRAS = [
   ["objetivo", "Objetivo", "<p>Uma pessoa cantarola uma música sem nenhuma palavra e os outros tentam adivinhar o artista e o título. Vence quem chegar a " + META + " pontos primeiro; o jogo termina na hora.</p>"],
   ["preparacao", "Preparação", "<ul><li>Escolham o modo: Clássico, Uma vez por time, Corrida ou Blitz.</li><li>Escolham os pacotes de músicas. Dá para misturar vários.</li><li>No Clássico e no Uma vez por time, montem times de pelo menos 2 pessoas. Na Corrida, cada um joga por si (mínimo 3 pessoas).</li><li>Com mais de 15 pessoas, o app sugere Uma vez por time.</li><li>Um celular só passa de mão em mão. A carta só aparece quando o cantor toca para ver.</li></ul>"],
-  ["carta", "A carta", "<ul><li>Só o cantor olha a carta.</li><li>Ela traz 3 músicas normais e 1 música Desafio, que vale o dobro.</li><li>Cada música mostra título e artista. As do pacote Base trazem também um trecho da letra para lembrar a melodia.</li><li>O cantor escolhe uma e toca em Começar.</li></ul>"],
+  ["carta", "A carta", "<ul><li>Só o cantor olha a carta.</li><li>Ela traz 3 músicas normais e 1 música Desafio, que vale o dobro.</li><li>Cada música mostra título, artista e um trecho da letra (refrão ou início) para lembrar a melodia.</li><li>Durante a vez, o botão Ver trecho da letra mostra o trecho de novo, só para o cantor.</li><li>O cantor escolhe uma e toca em Começar.</li></ul>"],
   ["cantar", "Cantando", "<ul><li>São " + TEMPO + " segundos. O celular apita quando faltam " + AVISO + ".</li><li>Vale: hum, nanana, tururu, assobiar e bater o ritmo.</li><li>Não vale: falar qualquer palavra (em qualquer língua) nem apontar para coisas.</li><li>Nos últimos " + AVISO + " segundos, pode dançar a coreografia da música.</li><li>Se o cantor falar ou apontar, a música vale zero e a vez passa.</li></ul>"],
   ["pontos", "Pontos", "<ul><li>Acertou o artista: " + PTS_ARTISTA + " pontos. Acertou o título: " + PTS_TITULO + " pontos. Os dois: " + (PTS_ARTISTA + PTS_TITULO) + ".</li><li>Música Desafio: tudo em dobro (6, 10 ou 16).</li><li>O tempo continua correndo depois de um acerto: só para quando acertarem artista e título, ou quando os ' + TEMPO + ' segundos acabarem.</li><li>Título vale sem artigos (\"Garota de Ipanema\" vale para \"A Garota de Ipanema\") e sem a parte entre parênteses. Meio título não vale.</li></ul>"],
   ["vez", "De quem é a vez", "<ul><li>Clássico: se o time acertou o artista ou o título, continua jogando. A próxima pessoa do mesmo time canta uma carta nova, com " + TEMPO + " segundos novos. Sem limite de músicas seguidas.</li><li>Se o tempo acabar sem acerto, ou o cantor falar, a vez passa para o próximo time.</li><li>Uma vez por time: a vez sempre passa, mesmo com acerto.</li></ul>"],
   ["corrida", "Modo Corrida", "<ul><li>Cada um por si. O cantor canta para todos.</li><li>Quem acerta ganha como no Clássico: " + PTS_ARTISTA + " pelo artista e " + PTS_TITULO + " pelo título. Podem ser pessoas diferentes.</li><li>O cantor começa valendo " + CORRIDA_INICIO + " pontos e perde 1 a cada 5 segundos. Ele ganha o que estiver valendo no momento em que alguém acerta o título.</li><li>Depois, o celular vai para a próxima pessoa da lista.</li></ul>"],
-  ["blitz", "Modo Blitz", "<ul><li>Em times. Na sua vez, o cantor recebe " + BLITZ_QTD + " músicas e tem " + BLITZ_TEMPO + " segundos para cantarolar o máximo que conseguir, na ordem que quiser.</li><li>Antes de tocar em Valendo, dá para trocar qualquer música da lista.</li><li>Cada música em que o time acerta o título vale 1 ponto. Errou ou travou, pule para a próxima.</li><li>As regras de cantar são as mesmas: sem palavras e sem apontar.</li><li>A vez sempre passa. Cada time joga o número de rodadas escolhido na preparação (padrão: " + BLITZ_RODADAS + ") e vence quem somar mais acertos.</li><li>As músicas que já saíram na Blitz não repetem, nem em outra partida neste celular. Quando acabam, voltam para o sorteio.</li><li>Dificuldade: só hits, só de fã ou as duas.</li></ul>"],
+  ["blitz", "Modo Blitz", "<ul><li>Em times. Na sua vez, o cantor recebe " + BLITZ_QTD + " músicas e tem " + BLITZ_TEMPO + " segundos para cantarolar o máximo que conseguir, na ordem que quiser.</li><li>Antes de tocar em Valendo, dá para trocar qualquer música da lista.</li><li>Cada música em que o time acerta o título vale 1 ponto. Errou ou travou, pule para a próxima.</li><li>Quando o tempo acaba, a lista fica na tela para conferir. Esqueceram de marcar um acerto? Toquem na música para marcar ou desmarcar e só depois confirmem os pontos.</li><li>O botão Mostrar letras põe um trecho da letra embaixo de cada música.</li><li>As regras de cantar são as mesmas: sem palavras e sem apontar.</li><li>A vez sempre passa. Cada time joga o número de rodadas escolhido na preparação (padrão: " + BLITZ_RODADAS + ") e vence quem somar mais acertos.</li><li>As músicas que já saíram na Blitz não repetem, nem em outra partida neste celular. Quando acabam, voltam para o sorteio.</li><li>Dificuldade: só hits, só de fã ou as duas.</li></ul>"],
   ["fim", "Fim de jogo", "<p>Quem chegar a " + META + " pontos primeiro vence, na hora.</p>"]
 ];
 function secaoAtual() {
@@ -905,7 +917,7 @@ function listaBlitz(g, jogando) {
       (jogando
         ? '<button class="bt-main" data-act="blitz-ok" data-i="' + i + '" aria-pressed="' + ok + '"' + (g.pausado != null ? " disabled" : "") + '>'
         : '<div class="bt-main">') +
-      '<i>' + (ok ? "✓" : i + 1) + '</i><span><b>' + esc(m.t) + '</b><em>' + esc(m.a) + '</em></span><span class="tag">' + (m.fa ? "Fã" : "Hit") + '</span>' +
+      '<i>' + (ok ? "✓" : i + 1) + '</i><span><b>' + esc(m.t) + '</b><em>' + esc(m.a) + '</em>' + (S.verLetra ? (m.l ? '<small class="l">“' + esc(m.l) + '”</small>' : !jogando ? '<a class="l-link" href="' + linkLetra(m) + '" target="_blank" rel="noopener">Buscar a letra ↗</a>' : "") : "") + '</span><span class="tag">' + (m.fa ? "Fã" : "Hit") + '</span>' +
       (jogando ? '</button>' : '</div>') +
       (!jogando && !g.marks ? '<button class="bt-swap" data-act="blitz-trocar" data-i="' + i + '" aria-label="Trocar ' + esc(m.t) + '">Trocar</button>' : "") +
     '</div>';
@@ -917,7 +929,7 @@ function telaCartaBlitz() {
     dica("<b>" + esc(c.nome) + ", essas são as suas " + g.card.length + " músicas.</b> Dá para trocar alguma antes de começar. Depois é cantarolar uma atrás da outra, na ordem que quiser.") +
     (g.zerou ? '<div class="notice"><span class="small">As músicas inéditas desses pacotes acabaram, então as que já tocaram voltaram para o sorteio.</span></div>' : "") +
     listaBlitz(g, false) +
-    '<button class="btn btn-ghost" data-act="blitz-artistas">' + (S.hideArt ? "Mostrar artistas" : "Esconder artistas") + '</button>' +
+    '<div class="row">' + '<button class="btn btn-ghost" data-act="blitz-artistas">' + (S.hideArt ? "Mostrar artistas" : "Esconder artistas") + '</button>' + '<button class="btn btn-ghost" data-act="ver-letra">' + (S.verLetra ? "Esconder letras" : "Mostrar letras") + '</button></div>' +
     '<button class="btn btn-primary" data-act="comecar">Valendo! · ' + BLITZ_TEMPO + ' s</button>';
 }
 function telaCantarBlitz() {
@@ -930,18 +942,18 @@ function telaCantarBlitz() {
     '</div>' +
     listaBlitz(g, true) +
     '<div class="row"><button class="btn btn-ghost" data-act="blitz-pausar">' + (pausado ? "Continuar" : "Pausar") + '</button><button class="btn btn-ghost" data-act="desistir">Encerrar rodada</button></div>' +
-    '<button class="btn btn-ghost" data-act="blitz-artistas">' + (S.hideArt ? "Mostrar artistas" : "Esconder artistas") + '</button>';
+    '<div class="row">' + '<button class="btn btn-ghost" data-act="blitz-artistas">' + (S.hideArt ? "Mostrar artistas" : "Esconder artistas") + '</button>' + '<button class="btn btn-ghost" data-act="ver-letra">' + (S.verLetra ? "Esconder letras" : "Mostrar letras") + '</button></div>';
 }
 function telaResultadoBlitz() {
   const g = S.game, n = acertosBlitz(g), t = g.teams[g.turn];
   const prox = g.teams[(g.turn + 1) % g.teams.length];
   const ultima = g.teams.every((x, i) => (x.rounds || 0) + (i === g.turn ? 1 : 0) >= rodadasBlitz(g));
-  return topbar("Pabla · Blitz") + dica("<b>Fim da rodada.</b> Confiram as músicas. Dá para corrigir um acerto tocando nele.") +
-    '<div class="result"><div class="label">' + (g.marks.fim === "tempo" ? "Acabou o tempo" : "Rodada encerrada") + ' · ' + esc(t.name) + '</div><div class="big">+' + n + '</div>' +
-    '<p class="small muted">' + (ultima ? "Era a última rodada. Vamos ver quem venceu." : "Agora é a vez de " + esc(prox.name) + ".") + '</p></div>' +
-    '<div class="blitz">' + g.card.map((id, i) => { const m = musicaPorId(id) || { t: "?", a: "" };
-      return '<div class="bt' + (g.ok[i] ? " ok" : "") + '"><button class="bt-main" data-act="blitz-ok" data-i="' + i + '" aria-pressed="' + g.ok[i] + '"><i>' + (g.ok[i] ? "✓" : i + 1) + '</i><span><b>' + esc(m.t) + '</b><em>' + esc(m.a) + '</em></span></button></div>'; }).join("") + '</div>' +
-    '<button class="btn btn-primary" data-act="avancar">Continuar</button>';
+  return topbar("Pabla · Blitz") + dica("<b>" + (g.marks.fim === "tempo" ? "Acabou o tempo!" : "Rodada encerrada.") + " Confiram os acertos.</b> Esqueceram de marcar alguma? Toquem na música para marcar ou desmarcar. Os pontos mudam na hora.") +
+    '<div class="result"><div class="label">' + esc(t.name) + ' fez</div><div class="big">' + n + '</div><div class="small muted">' + (n === 1 ? "ponto" : "pontos") + ' · ' + n + ' de ' + g.card.length + ' músicas</div></div>' +
+    '<div class="blitz revisao">' + g.card.map((id, i) => { const m = musicaPorId(id) || { t: "?", a: "" };
+      return '<div class="bt' + (g.ok[i] ? " ok" : "") + '"><button class="bt-main" data-act="blitz-ok" data-i="' + i + '" aria-pressed="' + g.ok[i] + '"><i>' + (g.ok[i] ? "✓" : i + 1) + '</i><span><b>' + esc(m.t) + '</b><em>' + esc(m.a) + '</em></span><span class="tag">' + (g.ok[i] ? "Acertou" : "Marcar") + '</span></button></div>'; }).join("") + '</div>' +
+    '<p class="small muted center">' + (ultima ? "Era a última rodada. Depois de confirmar, vamos ver quem venceu." : "Depois de confirmar, é a vez de " + esc(prox.name) + ".") + '</p>' +
+    '<button class="btn btn-primary" data-act="avancar">Confirmar ' + n + (n === 1 ? " ponto" : " pontos") + '</button>';
 }
 
 function telaCarta() {
@@ -955,6 +967,7 @@ function telaCarta() {
         '<span class="tag">' + (i === 3 ? "Desafio ×2" : (PTS_ARTISTA + PTS_TITULO) + " pts") + '</span>' +
         '<span class="t">' + esc(m.t) + '</span><span class="a">' + esc(m.a) + '</span>' + (m.l ? '<span class="l">“' + esc(m.l) + '”</span>' : '<span class="pk">' + esc(nomePacote(m.pk)) + '</span>') + '</button>';
     }).join("") + '</div>' +
+    (g.pick != null && !musica(g, g.pick).l ? '<a class="btn btn-ghost" href="' + linkLetra(musica(g, g.pick)) + '" target="_blank" rel="noopener">Essa não tem trecho aqui. Buscar a letra ↗</a>' : "") +
     '<button class="btn btn-primary" data-act="comecar"' + (g.pick == null ? " disabled" : "") + '>Começar · ' + TEMPO + ' s</button>';
 }
 
@@ -973,6 +986,7 @@ function telaCantar() {
   return topbar("Pabla") +
     dica(emTimes(g) ? "<b>Cantarole!</b> O time grita palpites. Toque em cada acerto; o tempo só para quando acertarem artista e título." : "<b>Cantarole para todos!</b> Quando alguém acertar, toque no botão e escolha quem foi.") +
     '<div class="stage" id="stage"><div class="now-song">Cantando <b>' + esc(song.t) + '</b> · ' + esc(song.a) + (x > 1 ? " · Desafio ×2" : "") + '</div>' +
+      (song.l ? (S.verLetra ? '<button class="letra" data-act="ver-letra" aria-label="Esconder trecho da letra">“' + esc(song.l) + '”</button>' : '<button class="letra-btn" data-act="ver-letra">Esqueceu? Ver trecho da letra</button>') : "") +
       '<div class="ring"><svg viewBox="0 0 190 190"><circle class="track" cx="95" cy="95" r="84" fill="none" stroke-width="14"/><circle class="prog" id="timer-prog" cx="95" cy="95" r="84" fill="none" stroke-width="14" stroke-linecap="round" style="stroke-dasharray:' + c + ';stroke-dashoffset:0"/></svg><div class="num" id="timer-num">' + TEMPO + '</div></div>' +
       '<div class="dance-msg" id="dance-msg" hidden>Últimos ' + AVISO + ' s: coreografia liberada!</div>' +
       (!emTimes(g) ? '<div class="singer-val">Cantor vale agora: <span id="singer-val">' + valorCantor(g) + '</span></div>' : "") +
@@ -1088,6 +1102,7 @@ document.getElementById("app").addEventListener("click", e => {
     case "blitz-ok": { const i = +el.dataset.i; g.ok[i] = !g.ok[i]; if (g.ok[i] && S.screen === "sing") { beep(1200, 0.08); vibrar(40); } salvar(); break; }
     case "blitz-pausar": pausarBlitz(); return;
     case "blitz-artistas": S.hideArt = !S.hideArt; break;
+    case "ver-letra": S.verLetra = !S.verLetra; break;
     case "add-team": { const usadas = S.setup.teams.map(t => t.color); const i = CORES.findIndex(c => !usadas.includes(c)); S.setup.teams.push({ name: "Time " + NOMES_COR[i], color: CORES[i], players: "" }); salvar(); break; }
     case "rm-team": S.setup.teams.splice(+el.dataset.i, 1); salvar(); break;
     case "iniciar": iniciarPartida(); return;
