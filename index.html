@@ -441,7 +441,9 @@ const PACOTES = [
   { id: "sertanejo90", nome: "Sertanejo anos 90", desc: "Leandro & Leonardo, Zezé Di Camargo & Luciano, Chitãozinho & Xororó…" },
   { id: "pagode90", nome: "Pagode anos 90", desc: "Art Popular, Raça Negra, Só Pra Contrariar…" },
   { id: "emo2000", nome: "Emo e rock 2000", desc: "NX Zero, Fresno, CPM 22 e o rock dos anos 2000" },
-  { id: "mpbrock", nome: "MPB e rock BR", desc: "Roberto Carlos, Legião, Titãs e os clássicos brasileiros" }
+  { id: "mpbrock", nome: "MPB e rock BR", desc: "Roberto Carlos, Legião, Titãs e os clássicos brasileiros" },
+  { id: "anos80", nome: "Anos 80", desc: "Michael Jackson, Madonna, Queen, Cyndi Lauper e os hits internacionais da década" },
+  { id: "poprock2000", nome: "Pop e rock internacional 2000", desc: "Britney, Beyoncé, Black Eyed Peas, Amy Winehouse…" }
 ];
 const CAT = typeof CATALOGO === "object" ? CATALOGO : {};
 const LET = typeof LETRAS === "object" ? LETRAS : {};
@@ -875,7 +877,6 @@ function telaSetup() {
         const on = packs.includes(p.id), c = contarPacote(p.id);
         return '<button class="pack pack-btn' + (on ? "" : " off") + '" data-act="pacote" data-v="' + p.id + '" aria-pressed="' + on + '"><div><b>' + esc(p.nome) + '</b><div class="small muted">' + esc(p.desc) + ' · ' + (c.n + c.d) + ' músicas (' + c.n + ' hits, ' + c.d + ' de fã)</div></div><span class="pill' + (on ? " on" : "") + '">' + (on ? "Ativo" : "Usar") + '</span></button>';
       }).join("") +
-      ["Anos 80", "Pop e rock internacional 2000"].map(p => '<div class="pack off"><b>' + p + '</b><span class="pill">Em breve</span></div>').join("") +
       '<span class="small muted">' + (st.mode === "blitz" ? "Na Blitz, a dificuldade escolhe entre hits e músicas de fã." : "Hits aparecem como músicas normais da carta; as de fã, como Desafio.") + '</span>' +
     '</div>' + blitzOpts +
     (S.err ? '<div class="error" role="alert">' + esc(S.err) + '</div>' : "") +
