@@ -10,6 +10,8 @@
   Cache-Control: no-cache
 /escadinha/*
   Cache-Control: no-cache
+/conchavo/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
@@ -21,4 +23,6 @@
 /servidor-lies/*
   X-Robots-Tag: noindex
 /servidor-escadinha/*
+  X-Robots-Tag: noindex
+/servidor-conchavo/*
   X-Robots-Tag: noindex

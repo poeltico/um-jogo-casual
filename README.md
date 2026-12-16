@@ -57,6 +57,15 @@ Jogo de palpites de 2 a 20 pessoas: uma pessoa ordena 5 itens de um tema do jeit
 - Um celular só (sem internet): quem sobe ordena escondido e entrega o celular; a turma monta um palpite só, conversando, e soma pontos em equipe.
 - Página: `escadinha/index.html`. Temas: `escadinha/temas.js` (220 temas com 7 ou 8 itens; o app sorteia 5 a cada vez). Servidor das salas: pasta `servidor-escadinha/` (Worker `escadinha-salas`).
 
+### Conchavo
+Jogo de blefe de 2 a 8 pessoas, cada uma no seu celular: intriga na cidade, vence o último com aliado.
+
+- Cada um começa com 2 aliados escondidos e 2 moedas. Personagens: Prefeito (imposto +3, bloqueia vaquinha), Fofoqueira (boato: paga 3 e alguém perde um aliado), Advogada (bloqueia boato), Agiota (cobra 2 moedas de alguém, bloqueia cobrança) e Cartomante (troca aliados com o baralho, bloqueia cobrança). Baralho com 3 de cada (4 de cada com 7 ou 8 pessoas).
+- Qualquer um pode Trabalhar (+1), pedir Vaquinha (+2) ou armar um Escândalo (paga 7, alguém perde um aliado; obrigatório com 10 moedas ou mais).
+- Ações de personagem podem ser blefe; qualquer um toca em "Duvido!". Quem estava certo faz o outro perder um aliado; quem mostrou a carta pega outra do baralho. O boato pego no blefe devolve as 3 moedas.
+- A ação só segue quando todos respondem (Duvido, Bloquear ou Deixar passar). Com 2 pessoas, quem começa tem 1 moeda.
+- Página: `conchavo/index.html`. Servidor das salas: pasta `servidor-conchavo/` (Worker `conchavo-salas`, 14 testes das regras).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -72,6 +81,8 @@ Jogo de palpites de 2 a 20 pessoas: uma pessoa ordena 5 itens de um tema do jeit
 | `escadinha/index.html` | A Escadinha (telas do jogo; fala com o servidor das salas) |
 | `escadinha/temas.js` | Banco de temas da Escadinha |
 | `servidor-escadinha/` | Worker da Cloudflare com as salas da Escadinha (Durable Objects) e os testes das regras |
+| `conchavo/index.html` | O Conchavo (telas do jogo; fala com o servidor das salas) |
+| `servidor-conchavo/` | Worker da Cloudflare com as salas do Conchavo (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -123,3 +134,13 @@ npx wrangler deploy       # publica o Worker lies-salas
 ```
 
 A página aceita `?servidor=URL` para testar outro endereço. O Worker só aceita pedidos do site e de `localhost`.
+
+## Servidor das salas (Conchavo)
+
+```bash
+cd servidor-conchavo
+npm install
+npm test                  # regras do jogo
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker conchavo-salas
+```
