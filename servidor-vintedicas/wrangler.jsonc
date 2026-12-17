@@ -1,0 +1,11 @@
+{
+  // Worker das salas do Vinte Dicas (publicado em https://vinte-dicas-salas.poeltico.workers.dev)
+  "name": "vinte-dicas-salas",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "SALAS", "class_name": "Sala" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  "observability": { "enabled": true }
+}
