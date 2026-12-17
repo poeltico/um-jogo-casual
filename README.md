@@ -76,7 +76,7 @@ Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o luga
 - A narração roda pela lista até cada um narrar 2 cartas (1, 2 ou 3, a sala escolhe). Vence quem tiver mais pontos.
 - Dois baralhos: o Clássico (pessoas, personagens, lugares e coisas) e o Musical (músicas e artistas; as dicas lembram a letra sem citá-la, e na música basta acertar o título). Dá para jogar com um, com o outro ou com os dois juntos.
 - Um celular só (sem internet): o celular fica com o narrador, que lê as dicas em voz alta; dá para jogar em times.
-- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Baralho Musical: `vintedicas/cartas-musica.js` (118 cartas: 78 músicas `"M|Título · Artista|20 dicas"` e 40 artistas e bandas `"A|nome|20 dicas"`; o número da carta é 10000 + a posição; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 15 testes das regras).
+- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Baralho Musical: `vintedicas/cartas-musica.js` (232 cartas: 78 músicas `"M|Título · Artista|20 dicas"` e 154 artistas e bandas `"A|nome|20 dicas"`; o número da carta é 10000 + a posição; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 15 testes das regras).
 
 ## Arquivos
 
