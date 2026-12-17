@@ -10,7 +10,7 @@ export const MAX_JOGADORES = 16;
 export const N_DICAS = 20;
 export const VOLTAS = [1, 2, 3]; // quantas cartas cada pessoa narra
 export const VOLTAS_PADRAO = 2;
-export const CATEGORIAS = ["P", "H", "L", "C"]; // pessoa, personagem, lugar, coisa
+export const CATEGORIAS = ["P", "H", "L", "C", "M", "A"]; // pessoa, personagem, lugar, coisa, música, artista
 const MAX_TEXTO = 140;
 
 export class ErroJogo extends Error {}
