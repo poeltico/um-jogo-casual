@@ -275,7 +275,8 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .valendo { background: rgba(255,255,255,.18); border-radius: 99px; padding: 4px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .resposta { background: var(--surface); border: 2px dashed var(--accent); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
 .resposta .r { font-family: var(--display); font-size: 30px; line-height: 1.05; color: var(--accent); word-break: break-word; }
-.resposta.tapada .r { filter: blur(9px); user-select: none; }
+.resposta .r-de { font-weight: 700; color: var(--ink); }
+.resposta.tapada .r, .resposta.tapada .r-de { filter: blur(9px); user-select: none; }
 .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .num { aspect-ratio: 1; min-height: 48px; border-radius: 14px; background: var(--surface); border: 2px solid var(--accent); font-family: var(--display); font-size: 22px; display: grid; place-items: center; color: var(--accent); position: relative; }
 .num:disabled { cursor: default; }
@@ -335,10 +336,11 @@ textarea.nomes { min-height: 150px; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="cartas.js"></script>
+<script src="cartas-musica.js"></script>
 <script>
 "use strict";
 /* ===== Vinte Dicas =====
-   Cada carta é uma pessoa, um personagem, um lugar ou uma coisa, com 20 dicas escondidas atrás dos números 1 a 20.
+   Cada carta é uma pessoa, um personagem, um lugar ou uma coisa (baralho Clássico) ou uma música ou artista (baralho Musical), com 20 dicas escondidas atrás dos números 1 a 20.
    Umas 8 são difíceis, umas 9 médias e só 3 entregam a resposta, mas ninguém sabe qual número esconde qual.
    A cada carta, uma pessoa é o narrador (vê a resposta). Na sua vez, cada um escolhe um número, a dica abre, e a pessoa chuta em voz alta.
    O narrador marca se acertou. Acertar vale 21 menos as dicas abertas (com 1 dica, 20 pontos).
@@ -351,7 +353,16 @@ const SERVIDOR = PARAMS.get("servidor") || (LOCAL ? "http://localhost:8787" : "h
 const WS_BASE = SERVIDOR.replace(/^http/, "ws");
 const MIN = 2, MIN_PAPEL = 2, N = 20;
 const VOLTAS = [1, 2, 3], VOLTAS_PADRAO = 2;
-const TODAS_CATS = Object.keys(CATEGORIAS);
+// Baralhos: o Clássico (cartas.js) e o Musical (cartas-musica.js, números a partir de 10000).
+const MUSICA0 = 10000;
+const NOME_CAT = Object.assign({}, CATEGORIAS, CATEGORIAS_MUSICA);
+const BARALHOS = {
+  classico: { nome: "Clássico", cats: Object.keys(CATEGORIAS) },
+  musical: { nome: "Musical", cats: Object.keys(CATEGORIAS_MUSICA) },
+  tudo: { nome: "Tudo junto", cats: Object.keys(NOME_CAT) }
+};
+const TODAS_IDS = CARTAS.map((_, i) => i).concat(CARTAS_MUSICA.map((_, i) => MUSICA0 + i));
+const linhaDe = id => (id >= MUSICA0 ? CARTAS_MUSICA[id - MUSICA0] : CARTAS[id]);
 const NIVEL_NOME = { D: "difícil", M: "média", F: "fácil" };
 const pontosPara = abertas => Math.max(1, N + 1 - abertas);
 
@@ -363,7 +374,8 @@ const S = {
   sessao: ler("vd-sessao", null), // { codigo, token }
   codigoDigitado: (PARAMS.get("sala") || "").toUpperCase(),
   voltasNova: ler("vd-voltas", VOLTAS_PADRAO),
-  cats: ler("vd-cats", TODAS_CATS).filter(c => CATEGORIAS[c]),
+  baralho: BARALHOS[ler("vd-baralho", "classico")] ? ler("vd-baralho", "classico") : "classico",
+  cats: ler("vd-cats", []).filter(c => NOME_CAT[c]),
   estado: null, voce: null, conexao: "off", erro: "", ocupado: false,
   regras: null, confirmar: null, corrigir: false, tapar: false, verTodas: false,
   // Um celular só
@@ -371,7 +383,12 @@ const S = {
   papel: ler("vd-papel", null),
   prepNomes: ler("vd-papel-nomes", ""), prepVoltas: ler("vd-voltas", VOLTAS_PADRAO)
 };
-if (!S.cats.length) S.cats = TODAS_CATS.slice();
+// As categorias escolhidas valem dentro do baralho; nenhuma escolhida = todas do baralho.
+const catsBaralho = () => BARALHOS[S.baralho].cats;
+function catsAtivas() {
+  const cs = catsBaralho().filter(c => S.cats.includes(c));
+  return cs.length ? cs : catsBaralho();
+}
 
 /* ===== Cartas ===== */
 const vistas = () => ler("vd-vistas", []);
@@ -388,12 +405,17 @@ function embaralhar(a) {
 }
 // No arquivo, as dicas vêm em ordem: 8 difíceis, 9 médias e 3 fáceis. Quem embaralha é o jogo.
 function cartaDe(id) {
-  const [cat, resposta, ...dicas] = CARTAS[id].split("|");
+  const [cat, resposta, ...dicas] = linhaDe(id).split("|");
   return { id, cat, resposta, dicas, niveis: dicas.map((_, i) => (i < 8 ? "D" : i < 17 ? "M" : "F")) };
 }
+// Na sala, vale o baralho que quem criou escolheu (assim o próximo narrador sorteia do mesmo baralho).
+function catsDoSorteio() {
+  const daSala = S.estado && S.estado.cats;
+  return daSala && daSala.length ? daSala : catsAtivas();
+}
 function daCategoria() {
-  const cs = S.cats.length ? S.cats : TODAS_CATS;
-  return CARTAS.map((_, i) => i).filter(i => cs.includes(CARTAS[i][0]));
+  const cs = catsDoSorteio();
+  return TODAS_IDS.filter(i => cs.includes(linhaDe(i)[0]));
 }
 // Sorteia sem repetir na partida e evitando as que este celular já mostrou antes.
 function sortear(usados = [], atual = null) {
@@ -401,12 +423,12 @@ function sortear(usados = [], atual = null) {
   const vs = new Set(vistas()), us = new Set(usados);
   let pool = base.filter(i => !us.has(i) && !vs.has(i));
   if (!pool.length) pool = base.filter(i => !us.has(i));
-  if (!pool.length) pool = base.length ? base : CARTAS.map((_, i) => i);
+  if (!pool.length) pool = base.length ? base : TODAS_IDS;
   const id = pool[Math.floor(Math.random() * pool.length)];
   marcarVista(id);
   return cartaDe(id);
 }
-const sou = cat => ({ P: "Sou uma pessoa", H: "Sou um personagem", L: "Sou um lugar", C: "Sou uma coisa" }[cat] || "Sou uma coisa");
+const sou = cat => ({ P: "Sou uma pessoa", H: "Sou um personagem", L: "Sou um lugar", C: "Sou uma coisa", M: "Sou uma música", A: "Sou um artista ou uma banda" }[cat] || "Sou uma coisa");
 
 /* ===== Conexão ===== */
 let ws = null, tentativas = 0, timerReconexao = null, timerPing = null, saindo = false;
@@ -451,6 +473,7 @@ function receber(m) {
   if (m.t === "estado") {
     const antes = S.estado;
     S.estado = m.sala; S.voce = m.voce; S.conexao = "on"; S.erro = "";
+    if (!antes && !(m.sala.cats || []).length) avisarCats();
     avisar(antes, m.sala);
     manterTelaAcesa();
   } else if (m.t === "erro") {
@@ -530,6 +553,8 @@ function nomeDe(pid) {
 function Nome(pid) { return pid === S.voce ? "Você" : nomeDe(pid); }
 const lista = arr => arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
 const souCriador = () => S.estado && S.estado.criador === S.voce;
+// Quem criou a sala manda o baralho escolhido para todos.
+function avisarCats() { if (S.estado && souCriador() && S.estado.fase === "espera") enviar({ t: "opcoes", cats: catsAtivas() }); }
 const textoVoltas = v => v === 1 ? "1 carta cada" : v + " cartas cada";
 function topo() { try { window.scrollTo(0, 0); } catch {} }
 const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
@@ -570,9 +595,10 @@ function chipsVoltas(atual, act) {
   return '<div class="chips left">' + VOLTAS.map(v => '<button class="chip' + (v === atual ? " on" : "") + '" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (v === atual) + '">' + textoVoltas(v) + (v === VOLTAS_PADRAO ? " (padrão)" : "") + '</button>').join("") + '</div>';
 }
 function chipsCats() {
-  const todas = S.cats.length === TODAS_CATS.length;
-  return '<div class="chips left"><button class="chip' + (todas ? " on" : "") + '" data-act="cat" data-v="*" aria-pressed="' + todas + '">Todas</button>' +
-    TODAS_CATS.map(c => { const on = !todas && S.cats.includes(c); return '<button class="chip' + (on ? " on" : "") + '" data-act="cat" data-v="' + c + '" aria-pressed="' + on + '">' + esc(CATEGORIAS[c]) + '</button>'; }).join("") +
+  const ativas = catsAtivas(), todas = ativas.length === catsBaralho().length;
+  return '<div class="chips left">' + Object.keys(BARALHOS).map(b => { const on = b === S.baralho; return '<button class="chip' + (on ? " on" : "") + '" data-act="baralho" data-v="' + b + '" aria-pressed="' + on + '">' + esc(BARALHOS[b].nome) + '</button>'; }).join("") + '</div>' +
+    '<div class="chips left"><button class="chip' + (todas ? " on" : "") + '" data-act="cat" data-v="*" aria-pressed="' + todas + '">Todas</button>' +
+    catsBaralho().map(c => { const on = !todas && ativas.includes(c); return '<button class="chip' + (on ? " on" : "") + '" data-act="cat" data-v="' + c + '" aria-pressed="' + on + '">' + esc(NOME_CAT[c]) + '</button>'; }).join("") +
     '</div><span class="small muted">' + daCategoria().length + ' cartas nas categorias escolhidas.</span>';
 }
 const legenda = '<div class="legenda"><span><i style="background:var(--dif)"></i>difícil</span><span><i style="background:var(--med)"></i>média</span><span><i style="background:var(--fac)"></i>fácil</span></div>';
@@ -581,8 +607,11 @@ function cartaoTopo(cat, rodada, narradorTxt, valendo) {
   return '<div class="carta-box"><div class="label">Carta ' + rodada + (narradorTxt ? " · " + narradorTxt : "") + '</div><h2>' + esc(sou(cat)) + '</h2>' +
     (valendo != null ? '<div class="linha2"><span>Quem acertar agora ganha</span><span class="valendo">' + plural(valendo, "ponto", "pontos") + '</span></div>' : "") + '</div>';
 }
+// Nas músicas a resposta é "Título · Artista": basta acertar o título.
 function caixaResposta(resposta) {
-  return '<div class="resposta' + (S.tapar ? " tapada" : "") + '"><div class="label">A resposta (só você vê)</div><div class="r">' + esc(resposta) + '</div>' +
+  const [titulo, artista] = resposta.split(" · ");
+  return '<div class="resposta' + (S.tapar ? " tapada" : "") + '"><div class="label">A resposta (só você vê)</div><div class="r">' + esc(titulo) + '</div>' +
+    (artista ? '<div class="r-de">' + esc(artista) + '</div><div class="small muted">Vale acertar só o nome da música.</div>' : "") +
     '<button class="text-btn" style="align-self:center" data-act="tapar">' + (S.tapar ? "Mostrar a resposta" : "Esconder a resposta") + '</button></div>';
 }
 // A grade de números. abertas: números já abertos; niveis: [20] (só o narrador); act: o que um toque faz (ou null para só ver).
@@ -665,9 +694,9 @@ function telaEspera() {
     (souCriador() && p.id !== st.criador ? '<button class="icon-btn" data-act="remover" data-v="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + ' da sala">×</button>' : "") + '</div>').join("");
   const acoes = souCriador()
     ? '<div class="card-box"><div class="label">Cada pessoa narra</div>' + chipsVoltas(st.voltas, "voltas-sala") + '<span class="small muted">' + plural(n * st.voltas, "carta", "cartas") + ' no total com ' + plural(n, "pessoa", "pessoas") + '.</span></div>' +
-      '<div class="card-box"><div class="label">Categorias das cartas</div>' + chipsCats() + '</div>' +
+      '<div class="card-box"><div class="label">Baralho e categorias</div>' + chipsCats() + '</div>' +
       '<button class="btn btn-primary" data-act="comecar"' + (n < MIN ? " disabled" : "") + '>' + (n < MIN ? "Esperando mais gente (mínimo " + MIN + ")" : "Todos chegaram: começar") + '</button><span class="small muted center">O primeiro narrador é sorteado. Depois a vez segue a ordem da lista.</span>'
-    : '<div class="card-box center"><span class="muted">Cada um narra <b>' + textoVoltas(st.voltas).replace(" cada", "") + '</b>. Esperando ' + esc(criador ? criador.nome : "quem criou a sala") + ' começar.</span></div>';
+    : '<div class="card-box center"><span class="muted">Cada um narra <b>' + textoVoltas(st.voltas).replace(" cada", "") + '</b>' + (st.cats && st.cats.length ? ', com cartas de <b>' + esc(st.cats.map(c => NOME_CAT[c] || c).join(", ")) + '</b>' : "") + '. Esperando ' + esc(criador ? criador.nome : "quem criou a sala") + ' começar.</span></div>';
   return topbar() + blocoErro() +
     '<div class="card-box center"><div class="label">Código da sala</div><div class="codigo-grande">' + esc(st.codigo) + '</div><div class="qr" id="qr" aria-label="QR code para entrar na sala"></div>' +
     '<button class="btn btn-ghost small" data-act="compartilhar">Mandar o link</button></div>' +
@@ -805,7 +834,7 @@ function telaPapelPrep() {
     '<div class="hero"><h1 style="font-size:34px">Um celular só</h1><p class="muted">O celular fica com o narrador. Na vez de cada um, a pessoa diz um número, o narrador lê a dica em voz alta e ela chuta. Na carta seguinte, o celular passa para o próximo narrador.</p></div>' +
     '<div class="card-box"><label class="label" for="nomes">Quem vai jogar (um nome por linha, na ordem da roda)</label><textarea id="nomes" class="nomes" data-campo="nomes" placeholder="Ana\nBeto\nCarla">' + esc(S.prepNomes) + '</textarea><span class="small muted">' + plural(nomes.length, "pessoa", "pessoas") + (nomes.length < MIN_PAPEL ? " (mínimo " + MIN_PAPEL + ")" : "") + '. Dá para jogar em times: escreva o nome dos times.</span></div>' +
     '<div class="card-box"><div class="label">Cada pessoa narra</div>' + chipsVoltas(S.prepVoltas, "p-voltas") + '</div>' +
-    '<div class="card-box"><div class="label">Categorias das cartas</div>' + chipsCats() + '</div>' +
+    '<div class="card-box"><div class="label">Baralho e categorias</div>' + chipsCats() + '</div>' +
     '<button class="btn btn-primary" data-act="p-comecar"' + (nomes.length < MIN_PAPEL ? " disabled" : "") + '>Começar</button>';
 }
 function novaPartidaPapel(nomes, voltas) {
@@ -894,7 +923,7 @@ function copiaPapel(p) { const { antes, ...resto } = p; return JSON.parse(JSON.s
 
 /* ===== Regras ===== */
 const PASSOS = [
-  ["O objetivo", "Adivinhar quem ou o que está na carta: uma pessoa, um personagem, um lugar ou uma coisa. Cada carta tem 20 dicas, escondidas atrás dos números 1 a 20."],
+  ["O objetivo", "Adivinhar quem ou o que está na carta: uma pessoa, um personagem, um lugar ou uma coisa. No baralho Musical, uma música ou um artista; na música, basta acertar o título. Cada carta tem 20 dicas, escondidas atrás dos números 1 a 20."],
   ["As dicas", "Umas 8 são difíceis, de deixar todo mundo coçando a cabeça. Umas 9 são médias. Só 3 entregam a resposta. Ninguém sabe qual número esconde qual: é aí que mora a sorte."],
   ["O narrador", "A cada carta, uma pessoa é o narrador. Só ela vê a resposta e as dicas fechadas. Ela não chuta: ouve os chutes e marca no celular se acertaram."],
   ["A sua vez", "Na sua vez, escolha um número. A dica abre para todo mundo e você dá um chute em voz alta (ou passa). Errou? A vez vai para a próxima pessoa, que escolhe outro número."],
@@ -975,13 +1004,21 @@ document.addEventListener("click", e => {
     case "voltas-nova": S.voltasNova = +v; gravar("vd-voltas", S.voltasNova); break;
     case "voltas-sala": enviar({ t: "opcoes", voltas: +v }); return;
     case "cat": {
-      if (v === "*") S.cats = TODAS_CATS.slice();
-      else if (S.cats.length === TODAS_CATS.length) S.cats = [v];
-      else if (S.cats.includes(v)) S.cats = S.cats.length > 1 ? S.cats.filter(c => c !== v) : TODAS_CATS.slice();
-      else S.cats = [...S.cats, v];
+      // Só mexe nas categorias do baralho escolhido; as dos outros baralhos ficam como estavam.
+      const doB = catsBaralho(), fora = S.cats.filter(c => !doB.includes(c));
+      const ativas = catsAtivas(), todas = ativas.length === doB.length;
+      let novas;
+      if (v === "*") novas = [];
+      else if (todas) novas = [v];
+      else if (ativas.includes(v)) novas = ativas.filter(c => c !== v);
+      else novas = [...ativas, v];
+      if (novas.length === doB.length) novas = [];
+      S.cats = [...fora, ...novas];
       gravar("vd-cats", S.cats);
+      avisarCats();
       break;
     }
+    case "baralho": if (BARALHOS[v]) { S.baralho = v; gravar("vd-baralho", v); } avisarCats(); break;
     case "criar": criarSala(); return;
     case "entrar": entrarSala(); return;
     case "reconectar": S.erro = ""; tentativas = 0; conectar(); return;
@@ -1000,7 +1037,7 @@ document.addEventListener("click", e => {
     }
     case "remover": enviar({ t: "remover", pid: v }); return;
     case "assumir": enviar({ t: "assumir" }); return;
-    case "comecar": enviar({ t: "comecar", carta: sortear([]) }); topo(); return;
+    case "comecar": enviar({ t: "comecar", cats: catsAtivas(), carta: sortear([]) }); topo(); return;
     case "voltar-espera": enviar({ t: "voltarEspera" }); return;
     // Partida em salas
     case "abrir": vibrar(20); jogar({ tipo: "abrir", numero: +v }); return;

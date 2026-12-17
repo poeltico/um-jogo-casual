@@ -3,8 +3,11 @@
 // (só o narrador vê a resposta e as dicas fechadas).
 import { DurableObject } from "cloudflare:workers";
 import {
-  novoJogo, agir, visaoDe, entrarNaPartida, sairDaPartida, ErroJogo, MAX_JOGADORES, MIN_JOGADORES, VOLTAS, VOLTAS_PADRAO
+  novoJogo, agir, visaoDe, entrarNaPartida, sairDaPartida, ErroJogo, MAX_JOGADORES, MIN_JOGADORES, VOLTAS, VOLTAS_PADRAO, CATEGORIAS
 } from "./regras.js";
+
+// Categorias das cartas que a sala sorteia (escolha de quem criou; vazio = cada celular usa a sua).
+const limparCats = c => (Array.isArray(c) ? [...new Set(c.filter(x => CATEGORIAS.includes(x)))] : null);
 
 const UM_DIA = 24 * 60 * 60 * 1000;
 
@@ -96,6 +99,7 @@ export class Sala extends DurableObject {
         fase: s.fase,
         criador: s.criador,
         voltas: s.voltas,
+        cats: s.cats || [],
         jogadores: s.jogadores.map(p => ({ id: p.id, nome: p.nome, conectado: on.has(p.id) })),
         jogo: s.jogo ? visaoDe(s.jogo, pid) : null
       }
@@ -150,6 +154,7 @@ export class Sala extends DurableObject {
         case "opcoes":
           soCriador();
           if (VOLTAS.includes(m.voltas)) s.voltas = m.voltas;
+          if (limparCats(m.cats)) s.cats = limparCats(m.cats);
           break;
         case "remover":
           soCriador();
@@ -174,6 +179,7 @@ export class Sala extends DurableObject {
         case "comecar":
           soCriador();
           if (s.jogadores.length < MIN_JOGADORES) throw new ErroJogo("Precisa de pelo menos " + MIN_JOGADORES + " pessoas.");
+          if (limparCats(m.cats)) s.cats = limparCats(m.cats);
           s.jogo = novoJogo(s.jogadores.map(p => p.id), { voltas: s.voltas, carta: m.carta, primeiro: m.primeiro, sortear: !m.primeiro });
           s.fase = "jogo";
           break;
