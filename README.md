@@ -66,6 +66,17 @@ Jogo de blefe de 2 a 8 pessoas, cada uma no seu celular: intriga na cidade, venc
 - A ação só segue quando todos respondem (Duvido, Bloquear ou Deixar passar). Com 2 pessoas, quem começa tem 1 moeda.
 - Página: `conchavo/index.html`. Servidor das salas: pasta `servidor-conchavo/` (Worker `conchavo-salas`, 14 testes das regras).
 
+### Vinte Dicas
+Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o lugar ou a coisa da carta.
+
+- Cada carta tem 20 dicas escondidas atrás dos números 1 a 20, embaralhadas: umas 8 difíceis, umas 9 médias e só 3 que entregam a resposta.
+- A cada carta, uma pessoa é o narrador: só ela vê a resposta e as dicas fechadas, e marca no celular se o chute acertou.
+- Na sua vez, a pessoa escolhe um número, a dica abre para todos e ela chuta em voz alta (ou passa). Errou, a vez anda.
+- Pontos: 21 menos as dicas abertas (com 1 dica, 20 pontos; com 20, 1). Ninguém acertou depois das 20, ninguém pontua.
+- A narração roda pela lista até cada um narrar 2 cartas (1, 2 ou 3, a sala escolhe). Vence quem tiver mais pontos.
+- Um celular só (sem internet): o celular fica com o narrador, que lê as dicas em voz alta; dá para jogar em times.
+- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 14 testes das regras).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -83,6 +94,9 @@ Jogo de blefe de 2 a 8 pessoas, cada uma no seu celular: intriga na cidade, venc
 | `servidor-escadinha/` | Worker da Cloudflare com as salas da Escadinha (Durable Objects) e os testes das regras |
 | `conchavo/index.html` | O Conchavo (telas do jogo; fala com o servidor das salas) |
 | `servidor-conchavo/` | Worker da Cloudflare com as salas do Conchavo (Durable Objects) e os testes das regras |
+| `vintedicas/index.html` | O Vinte Dicas (telas do jogo; fala com o servidor das salas) |
+| `vintedicas/cartas.js` | Cartas do Vinte Dicas |
+| `servidor-vintedicas/` | Worker da Cloudflare com as salas do Vinte Dicas (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -143,4 +157,14 @@ npm install
 npm test                  # regras do jogo
 npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
 npx wrangler deploy       # publica o Worker conchavo-salas
+```
+
+## Servidor das salas (Vinte Dicas)
+
+```bash
+cd servidor-vintedicas
+npm install
+npm test                  # regras do jogo
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker vinte-dicas-salas
 ```

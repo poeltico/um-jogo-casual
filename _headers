@@ -12,6 +12,8 @@
   Cache-Control: no-cache
 /conchavo/*
   Cache-Control: no-cache
+/vintedicas/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
@@ -25,4 +27,6 @@
 /servidor-escadinha/*
   X-Robots-Tag: noindex
 /servidor-conchavo/*
+  X-Robots-Tag: noindex
+/servidor-vintedicas/*
   X-Robots-Tag: noindex
