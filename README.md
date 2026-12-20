@@ -74,8 +74,9 @@ Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o luga
 - Na sua vez, a pessoa escolhe um número, a dica abre para todos e ela chuta em voz alta (ou passa). Errou, a vez anda.
 - Pontos: 21 menos as dicas abertas (com 1 dica, 20 pontos; com 20, 1). Ninguém acertou depois das 20, ninguém pontua.
 - A narração roda pela lista até cada um narrar 2 cartas (1, 2 ou 3, a sala escolhe). Vence quem tiver mais pontos.
+- Dois baralhos: o Clássico (pessoas, personagens, lugares e coisas) e o Musical (músicas e artistas; as dicas lembram a letra sem citá-la, e na música basta acertar o título). Dá para jogar com um, com o outro ou com os dois juntos.
 - Um celular só (sem internet): o celular fica com o narrador, que lê as dicas em voz alta; dá para jogar em times.
-- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 14 testes das regras).
+- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Baralho Musical: `vintedicas/cartas-musica.js` (232 cartas: 78 músicas `"M|Título · Artista|20 dicas"` e 154 artistas e bandas `"A|nome|20 dicas"`; o número da carta é 10000 + a posição; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 15 testes das regras).
 
 ### Vitrola
 Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem o nome e cada um encaixa na sua linha, da mais antiga para a mais nova.
@@ -106,7 +107,8 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 | `conchavo/index.html` | O Conchavo (telas do jogo; fala com o servidor das salas) |
 | `servidor-conchavo/` | Worker da Cloudflare com as salas do Conchavo (Durable Objects) e os testes das regras |
 | `vintedicas/index.html` | O Vinte Dicas (telas do jogo; fala com o servidor das salas) |
-| `vintedicas/cartas.js` | Cartas do Vinte Dicas |
+| `vintedicas/cartas.js` | Cartas do Vinte Dicas (baralho Clássico) |
+| `vintedicas/cartas-musica.js` | Cartas do baralho Musical do Vinte Dicas |
 | `servidor-vintedicas/` | Worker da Cloudflare com as salas do Vinte Dicas (Durable Objects) e os testes das regras |
 | `vitrola/index.html` | A Vitrola (telas do jogo e toca-discos; fala com o servidor das salas) |
 | `vitrola/regras.js` | Regras da Vitrola, as mesmas na página e no servidor |

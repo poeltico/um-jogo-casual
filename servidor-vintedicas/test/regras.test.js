@@ -25,6 +25,14 @@ test("limparCarta exige 20 dicas", () => {
   assert.equal(c.niveis.length, 20);
 });
 
+test("limparCarta aceita as categorias do baralho Musical e id a partir de 10000", () => {
+  const m = limparCarta({ id: 10003, resposta: "Bete Balanço · Barão Vermelho", cat: "M", dicas: Array(20).fill("a") });
+  assert.equal(m.cat, "M");
+  assert.equal(m.id, 10003);
+  assert.equal(m.resposta, "Bete Balanço · Barão Vermelho");
+  assert.equal(limparCarta({ resposta: "Titãs", cat: "A", dicas: Array(20).fill("a") }).cat, "A");
+});
+
 test("a vez começa depois do narrador e pula o narrador", () => {
   const j = novo();
   assert.equal(j.narrador, "A");
