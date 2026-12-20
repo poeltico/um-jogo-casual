@@ -14,6 +14,8 @@
   Cache-Control: no-cache
 /vintedicas/*
   Cache-Control: no-cache
+/vitrola/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
@@ -29,4 +31,6 @@
 /servidor-conchavo/*
   X-Robots-Tag: noindex
 /servidor-vintedicas/*
+  X-Robots-Tag: noindex
+/servidor-vitrola/*
   X-Robots-Tag: noindex

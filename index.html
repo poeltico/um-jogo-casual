@@ -786,6 +786,8 @@ const LOGO_CONCHAVO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 1
 
 const LOGO_VINTE = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="5" fill="#fff"/><g fill="#0E7C86"><circle cx="16" cy="14" r="2.4"/><circle cx="24" cy="14" r="2.4"/><circle cx="32" cy="14" r="2.4"/><circle cx="16" cy="22" r="2.4"/><circle cx="32" cy="22" r="2.4"/><circle cx="16" cy="30" r="2.4"/><circle cx="24" cy="30" r="2.4"/><circle cx="32" cy="30" r="2.4"/></g><circle cx="24" cy="22" r="4.2" fill="#FFD447"/><path d="M33 40l7-7" stroke="#FFD447" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="35" r="6" fill="none" stroke="#FFD447" stroke-width="3"/></svg>';
 
+const LOGO_VITROLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="26" r="17" fill="#1B1420"/><circle cx="21" cy="26" r="13" fill="none" stroke="#3A3040" stroke-width="1"/><circle cx="21" cy="26" r="9.5" fill="none" stroke="#3A3040" stroke-width="1"/><circle cx="21" cy="26" r="6" fill="#fff"/><circle cx="21" cy="26" r="1.6" fill="#1B1420"/><circle cx="40" cy="7" r="3.2" fill="#FFD447"/><path d="M40 7l-2 22-7 6" fill="none" stroke="#FFD447" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
    "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve. */
@@ -831,6 +833,12 @@ const JOGOS = [
     resumo: "Adivinhe a pessoa, o lugar ou a coisa com 20 dicas escondidas atrás de números: quanto menos dicas, mais pontos.",
     pessoas: "2 a 16", idade: "10+", tipo: "Festa, adivinhação", duracao: "20 a 40 min",
     acao: "abrir-vintedicas"
+  },
+  {
+    id: "vitrola", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
+    resumo: "Ouça um trecho sem saber o nome e encaixe a música na sua linha do tempo, da mais antiga para a mais nova.",
+    pessoas: "2 a 10", idade: "10+", tipo: "Música, linha do tempo", duracao: "20 a 40 min",
+    acao: "abrir-vitrola"
   }
 ];
 
@@ -1091,6 +1099,7 @@ document.getElementById("app").addEventListener("click", e => {
     case "abrir-escadinha": location.href = "escadinha/"; return;
     case "abrir-conchavo": location.href = "conchavo/"; return;
     case "abrir-vintedicas": location.href = "vintedicas/"; return;
+    case "abrir-vitrola": location.href = "vitrola/"; return;
     case "tutorial": S.tut = 0; S.tutNext = "menu"; S.screen = "tutorial"; break;
     case "tut-next": S.tut++; break;
     case "tut-prev": S.tut--; break;

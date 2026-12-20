@@ -77,6 +77,17 @@ Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o luga
 - Um celular só (sem internet): o celular fica com o narrador, que lê as dicas em voz alta; dá para jogar em times.
 - Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 14 testes das regras).
 
+### Vitrola
+Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem o nome e cada um encaixa na sua linha, da mais antiga para a mais nova.
+
+- Cada um começa com uma música aberta (com o ano) e 2 discos. Vence quem juntar 10 músicas primeiro (8, 10 ou 12, a sala escolhe).
+- Na vez, toca um trecho de 30 s da prévia do iTunes, sem nome, artista nem ano. A pessoa escolhe o lugar na linha dela. Acertou, a música fica com ela; errou, sai do jogo. Ano igual vale dos dois lados.
+- Contestar: quem acha que a pessoa errou paga 1 disco e escolhe outro lugar na linha dela. Se ela errou e quem contestou acertou, a música vai para a linha de quem contestou (vale quem contestou primeiro).
+- Falar o nome e o artista antes de revelar vale 1 disco (a mesa confere; máximo 5). Discos servem para trocar a música da vez (1) ou levar a música sem arriscar (3).
+- Músicas: os hits do Pabla (pacote Base e os hits do catálogo), filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
+- Um celular só: o celular fica no meio da roda e toca para todos; quem contesta escolhe o lugar no mesmo celular.
+- Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: `vitrola/musicas.js` (`"Artista|Título|ano|origem|id no iTunes|prévia"`; acrescentar no fim). Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -97,6 +108,10 @@ Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o luga
 | `vintedicas/index.html` | O Vinte Dicas (telas do jogo; fala com o servidor das salas) |
 | `vintedicas/cartas.js` | Cartas do Vinte Dicas |
 | `servidor-vintedicas/` | Worker da Cloudflare com as salas do Vinte Dicas (Durable Objects) e os testes das regras |
+| `vitrola/index.html` | A Vitrola (telas do jogo e toca-discos; fala com o servidor das salas) |
+| `vitrola/regras.js` | Regras da Vitrola, as mesmas na página e no servidor |
+| `vitrola/musicas.js` | Músicas da Vitrola com ano de lançamento e prévia do iTunes |
+| `servidor-vitrola/` | Worker da Cloudflare com as salas da Vitrola (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -167,4 +182,14 @@ npm install
 npm test                  # regras do jogo
 npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
 npx wrangler deploy       # publica o Worker vinte-dicas-salas
+```
+
+## Servidor das salas (Vitrola)
+
+```bash
+cd servidor-vitrola
+npm install
+npm test                  # regras do jogo (vitrola/regras.js)
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker vitrola-salas
 ```
