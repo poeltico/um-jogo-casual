@@ -24,24 +24,53 @@ function cabe(j, n) { const [min, max] = faixaPessoas(j); return n < 2 || (n >= 
 function cadaUmNoSeu(j) { return /seu celular/.test(j.sub); }
 function umCelularSo(j) { return !cadaUmNoSeu(j) || /um só/.test(j.sub); }
 
+// Peõezinhos: a cor mostra quem joga junto.
+const CORES_DISPUTA = { "Colaborativo": [2, 2, 2], "Em grupos": [0, 0, 2, 2], "Cada um por si": [0, 1, 2] };
+function peoesDisputa(d) {
+  const cores = CORES_DISPUTA[d] || [];
+  return '<svg viewBox="0 0 ' + (cores.length * 25) + ' 24" aria-hidden="true">' + cores.map((c, i) => '<path transform="translate(' + i * 25 + ' 0)" d="' + CORPO_PEAO + '" fill="' + CORES_PEAO[c] + '"/>').join("") + '</svg>';
+}
+const NIVEIS_JOGO = ["Fácil", "Dificuldade média", "Difícil"];
 function cartaoJogo(j) {
-  return '<article class="jogo' + (cabe(j, S.quantos || 1) ? "" : " fora") + '" data-jogo="' + j.id + '" style="--tom:' + (j.tom || j.fundo || j.cor || "var(--accent)") + '">' +
-    '<div class="arte">' + j.logo + '</div><div class="corpo"><h3>' + esc(j.nome) + '</h3><p>' + esc(j.resumo) + '</p>' +
+  return '<article class="jogo" data-jogo="' + j.id + '"' + (passaNoFiltro(j) ? "" : " hidden") + ' style="--tom:' + (j.tom || j.fundo || j.cor || "var(--accent)") + '">' +
+    '<div class="cabeca"><div class="arte">' + j.logo + '</div><h3>' + esc(j.nome) + '</h3></div><p>' + esc(j.resumo) + '</p>' +
+    (j.disputa ? '<div class="disputa">' + peoesDisputa(j.disputa) + esc(j.disputa) + '</div>' : "") +
     '<div class="ficha">' + esc(j.pessoas) + ' pessoas<br>' + esc(j.duracao) + ' · ' + esc(j.idade) + ' anos</div>' +
+    (j.nivel ? '<div class="nivel"><span class="pontos" aria-hidden="true">' + [1, 2, 3].map(n => '<i' + (n <= j.nivel ? ' class="on"' : "") + '></i>').join("") + '</span>' + NIVEIS_JOGO[j.nivel - 1] + '</div>' : "") +
     '<div class="acoes">' + (j.pronto
       ? '<button class="abrir" data-act="' + j.acao + '">Jogar<span class="so-leitor"> ' + esc(j.nome) + '</span></button>' + (j.tutorial ? '<button class="tutorial" data-act="' + j.tutorial + '">Como jogar</button>' : "")
-      : '<span>Em breve</span>') + '</div></div></article>';
+      : '<span>Em breve</span>') + '</div></article>';
 }
-function textoQuantos(n) {
-  if (n < 2) return "Todos os jogos";
-  const q = JOGOS.filter(j => cabe(j, n)).length;
-  return (n === 10 ? "10 ou mais" : n) + " pessoas · " + q + (q === 1 ? " jogo" : " jogos");
+
+/* ===== Filtros =====
+   S.filtro guarda pessoas (1 = tanto faz), disputa e nivel (null = tanto faz). */
+function filtroAtual() { return S.filtro || (S.filtro = { pessoas: 1, disputa: null, nivel: null }); }
+function passaNoFiltro(j) {
+  const f = filtroAtual();
+  return cabe(j, f.pessoas) && (!f.disputa || j.disputa === f.disputa) && (!f.nivel || j.nivel === f.nivel);
 }
-function filtrarPessoas(n) {
-  S.quantos = n;
-  document.getElementById("quantos-txt").textContent = textoQuantos(n);
-  document.getElementById("quantos").setAttribute("aria-valuetext", textoQuantos(n));
-  JOGOS.forEach(j => document.querySelector('[data-jogo="' + j.id + '"]').classList.toggle("fora", !cabe(j, n)));
+function textoPessoas(n) { return n < 2 ? "Tanto faz" : (n === 10 ? "10 ou mais" : n) + " pessoas"; }
+function botoesFiltro(campo, titulo, opcoes) {
+  return '<div class="filtro" role="group" aria-label="' + titulo + '"><span>' + titulo + '</span><div class="opcoes">' + opcoes.map(([v, nome, icone]) =>
+    '<button data-act="filtro" data-campo="' + campo + '" data-v="' + v + '" aria-pressed="false">' + (icone || "") + nome + '</button>').join("") + '</div></div>';
+}
+function mudarFiltro(campo, valor) {
+  const f = filtroAtual();
+  if (campo === "limpar") S.filtro = null;
+  else if (campo === "pessoas") f.pessoas = +valor;
+  else { const v = campo === "nivel" ? +valor : valor; f[campo] = f[campo] === v ? null : v; } // tocar de novo desliga
+  aplicarFiltros();
+}
+// Atualiza só o que mudou, sem redesenhar a página (o labirinto continua rodando).
+function aplicarFiltros() {
+  const f = filtroAtual(), q = JOGOS.filter(passaNoFiltro).length, barra = document.getElementById("pessoas");
+  const ativo = f.pessoas > 1 || f.disputa || f.nivel;
+  barra.value = f.pessoas; barra.setAttribute("aria-valuetext", textoPessoas(f.pessoas));
+  document.getElementById("pessoas-txt").textContent = textoPessoas(f.pessoas);
+  document.querySelectorAll('[data-act="filtro"][data-v]').forEach(b => b.setAttribute("aria-pressed", String(f[b.dataset.campo]) === b.dataset.v));
+  JOGOS.forEach(j => { document.querySelector('[data-jogo="' + j.id + '"]').hidden = !passaNoFiltro(j); });
+  document.getElementById("achados").textContent = !ativo ? "" : q === 0 ? "Nenhum jogo combina com essa escolha." : q === 1 ? "1 jogo combina." : q + " jogos combinam.";
+  document.getElementById("limpar").hidden = !ativo;
 }
 
 /* ===== Página ===== */
@@ -58,15 +87,18 @@ function turma(comCelular) {
 }
 
 function telaMenu() {
-  const g = S.game, prontos = JOGOS.filter(j => j.pronto), n = S.quantos || 1;
+  const g = S.game, prontos = JOGOS.filter(j => j.pronto);
   return '<header class="topo"><a class="marca" href="./">' + DADO + 'Um Jogo Casual</a><nav aria-label="Página"><a href="#jogos">Jogos</a><a href="#jeitos">Como funciona</a><a href="#instalar">Instalar</a></nav></header>' +
     (g && g.winner == null ? '<div class="retomar"><b>Tem uma partida de Pabla em andamento.</b><button data-act="continuar">Continuar</button><button data-act="descartar">Começar nova</button></div>' : "") +
     '<main><section class="hero" id="hero"><svg aria-hidden="true"></svg><div class="sala"><h1>Bora<br>jogar?</h1>' +
-      '<p>' + prontos.length + ' jogos para a turma reunida na mesma sala. O tabuleiro é o celular.</p><a class="jogar" href="#jogos">Escolher um jogo</a></div></section>' +
+      '<p>Jogos casuais para jogar com a turma presencialmente. Não precisa de tabuleiro.</p><a class="jogar" href="#jogos">Escolher um jogo</a></div></section>' +
     '<p class="legenda">Toque no labirinto para guiar o dadinho.</p>' +
-    '<section class="faixa" id="jogos"><div class="miolo"><div class="jogos-topo"><h2>Escolha o jogo</h2>' +
-      '<div class="quantos"><label for="quantos"><span>Quantas pessoas?</span><output id="quantos-txt" for="quantos">' + textoQuantos(n) + '</output></label>' +
-      '<input type="range" id="quantos" min="1" max="10" step="1" value="' + n + '" aria-valuetext="' + textoQuantos(n) + '"></div></div>' +
+    '<section class="faixa" id="jogos"><div class="miolo"><h2>Escolha o jogo</h2><div class="filtros">' +
+      '<div class="filtro quantos"><label for="pessoas"><span>Quantas pessoas?</span><output id="pessoas-txt" for="pessoas"></output></label>' +
+      '<input type="range" id="pessoas" min="1" max="10" step="1" value="1"></div>' +
+      botoesFiltro("disputa", "Tipo de jogo", Object.keys(CORES_DISPUTA).map(d => [d, d, peoesDisputa(d)])) +
+      botoesFiltro("nivel", "Dificuldade", [[1, "Fácil"], [2, "Média"], [3, "Difícil"]]) + '</div>' +
+      '<div class="achados"><span id="achados" role="status"></span><button data-act="filtro" data-campo="limpar" id="limpar" hidden>Limpar filtros</button></div>' +
       '<div class="grade">' + JOGOS.map(cartaoJogo).join("") + '</div></div></section>' +
     '<section class="faixa jeitos" id="jeitos"><div class="miolo"><h2>Dois jeitos de jogar</h2><div class="par">' +
       '<div>' + turma(true) + '<h3>Cada um no seu celular</h3><p>Uma pessoa cria a sala e passa o código. Cada um entra pelo próprio celular e vê só o que é seu. Precisa de internet.</p><p class="quais">' + nomes(prontos.filter(cadaUmNoSeu)) + '</p></div>' +
@@ -249,4 +281,4 @@ function montarLabirinto() {
 let larguraLab = 0;
 window.addEventListener("resize", () => { if (innerWidth !== larguraLab) { larguraLab = innerWidth; montarLabirinto(); } });
 if (document.fonts) document.fonts.ready.then(() => montarLabirinto());
-function iniciarHome() { larguraLab = innerWidth; montarLabirinto(); }
+function iniciarHome() { aplicarFiltros(); larguraLab = innerWidth; montarLabirinto(); }

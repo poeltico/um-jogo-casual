@@ -21,7 +21,7 @@ img { max-width: 100%; }
 <meta name="theme-color" content="#06070F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
 <style>
 /* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
 :root {
@@ -46,7 +46,8 @@ img { max-width: 100%; }
   --t-uva: #6C5AD0;
   --t-lima: #4E9A22;
   --t-ceu: #2A86E0;
-  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --arcade: "Press Start 2P", "Courier New", monospace; /* só o nome do jogo */
+  --display: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* títulos, nomes e números, em negrito */
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -99,7 +100,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Barra superior */
 .topbar { display: flex; align-items: center; gap: 8px; }
-.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.topbar .brand { font-family: var(--arcade); font-size: 14px; line-height: 1.35; text-transform: uppercase; word-spacing: -.35em; flex: 1; min-width: 0; color: var(--accent); }
 .text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
 .tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
@@ -137,7 +138,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Passar o celular */
 .handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
-.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+.handoff .who { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.05; word-break: break-word; }
 
 /* Carta */
 .card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
@@ -161,7 +162,7 @@ textarea { resize: vertical; min-height: 48px; }
 .ring .track { stroke: var(--line); }
 .ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
 .stage.dance .ring .prog { stroke: var(--warn); }
-.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 64px; font-variant-numeric: tabular-nums; }
 .now-song { font-size: 14px; color: var(--muted); }
 .now-song b { color: var(--ink); }
 .dance-msg { font-weight: 700; }
@@ -175,10 +176,10 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Resultado e vitória */
 .result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
-.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .answer { background: var(--bg); border-radius: 14px; padding: 12px; }
 .win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
-.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.win h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
 .log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
@@ -186,7 +187,7 @@ textarea { resize: vertical; min-height: 48px; }
 /* Tutorial */
 .tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
 .tut .step { font-weight: 700; color: var(--accent); }
-.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.tut h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; }
 .dots { display: flex; gap: 6px; justify-content: center; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
@@ -195,7 +196,7 @@ textarea { resize: vertical; min-height: 48px; }
 .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
-.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; flex: 1; }
 .sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
 .rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
 .rule h3 { font-size: 17px; margin-bottom: 4px; }
@@ -211,7 +212,7 @@ textarea { resize: vertical; min-height: 48px; }
 .blitz { display: flex; flex-direction: column; gap: 8px; }
 .bt { display: flex; gap: 8px; align-items: stretch; }
 .bt-main { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; min-height: 60px; box-sizing: border-box; }
-.bt-main i { font-family: var(--display); font-style: normal; font-size: 22px; width: 28px; text-align: center; color: var(--muted); flex: none; }
+.bt-main i { font-family: var(--display); font-weight: 700; font-style: normal; font-size: 22px; width: 28px; text-align: center; color: var(--muted); flex: none; }
 .bt-main > span:not(.tag) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bt-main b { line-height: 1.2; }
 .bt-main em { font-style: normal; font-size: 14px; color: var(--muted); }
@@ -618,59 +619,59 @@ const LOGO_CEMNOCAO = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
    "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve.
-   "tom" é a cor do cartão; "pessoas" ("2 a 5", "4 ou mais") alimenta o filtro e "sub" diz se é cada um no seu celular ou um só.
+   "disputa" é "Em grupos", "Colaborativo" ou "Cada um por si"; "nivel" é a dificuldade (1 fácil, 2 médio, 3 difícil); "tom" é a cor do cartão; "pessoas" ("2 a 5", "4 ou mais") alimenta o filtro e "sub" diz se é cada um no seu celular ou um só.
    O desenho da página inicial fica em home.js e home.css. */
 const JOGOS = [
   {
-    id: "pabla", tom: "#E8336D", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
+    id: "pabla", disputa: "Em grupos", nivel: 1, tom: "#E8336D", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
     resumo: "Cantarole uma música sem palavras e faça seu time adivinhar.",
     pessoas: "4 ou mais", idade: "10+", tipo: "Festa, música", duracao: "20 a 40 min",
     acao: "preparar", tutorial: "tutorial"
   },
   {
-    id: "zodiac", tom: "#2A35B8", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
+    id: "zodiac", disputa: "Colaborativo", nivel: 3, tom: "#2A35B8", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
     resumo: "Acendam juntos cinco constelações sem ver as próprias cartas, só com dicas dos outros.",
     pessoas: "2 a 5", idade: "8+", tipo: "Cooperativo, cartas", duracao: "25 a 40 min",
     acao: "zodiac"
   },
   {
-    id: "lies", tom: "#6C5AD0", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "lies", disputa: "Em grupos", nivel: 2, tom: "#6C5AD0", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Missões secretas com espiões infiltrados. Descubra quem está sabotando, ou sabote sem ser pego.",
     pessoas: "5 a 10", idade: "10+", tipo: "Dedução, blefe", duracao: "20 a 30 min",
     acao: "abrir-lies"
   },
   {
-    id: "esquenta", tom: "#E9483F", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
+    id: "esquenta", disputa: "Em grupos", nivel: 1, tom: "#E9483F", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
     resumo: "Descubra a ação secreta só pelo barulho da galera: gritaria é quente, vaia é frio.",
     pessoas: "4 ou mais", idade: "6+", tipo: "Festa, movimento", duracao: "15 a 30 min",
     acao: "abrir-esquenta"
   },
   {
-    id: "escadinha", tom: "#E27420", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
+    id: "escadinha", disputa: "Cada um por si", nivel: 1, tom: "#E27420", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
     resumo: "Uma pessoa ordena 5 coisas do jeito dela, do 1º ao 5º. A turma tenta adivinhar a ordem.",
     pessoas: "2 a 20", idade: "8+", tipo: "Festa, palpites", duracao: "20 a 40 min",
     acao: "abrir-escadinha"
   },
   {
-    id: "conchavo", tom: "#9C3A18", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "conchavo", disputa: "Cada um por si", nivel: 3, tom: "#9C3A18", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Use seus aliados secretos para tomar a cidade, finja os que não tem e duvide dos outros.",
     pessoas: "2 a 8", idade: "12+", tipo: "Blefe, cartas", duracao: "15 a 25 min",
     acao: "abrir-conchavo"
   },
   {
-    id: "vintedicas", tom: "#0E8088", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
+    id: "vintedicas", disputa: "Cada um por si", nivel: 2, tom: "#0E8088", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
     resumo: "Adivinhe a pessoa, o lugar, a coisa ou a música com 20 dicas escondidas atrás de números: quanto menos dicas, mais pontos.",
     pessoas: "2 a 16", idade: "10+", tipo: "Festa, adivinhação", duracao: "20 a 40 min",
     acao: "abrir-vintedicas"
   },
   {
-    id: "vitrola", tom: "#B3134A", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
+    id: "vitrola", disputa: "Cada um por si", nivel: 2, tom: "#B3134A", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
     resumo: "Ouça um trecho sem saber o nome e encaixe a música na sua linha do tempo, da mais antiga para a mais nova.",
     pessoas: "2 a 10", idade: "10+", tipo: "Música, linha do tempo", duracao: "20 a 40 min",
     acao: "abrir-vitrola"
   },
   {
-    id: "cemnocao", tom: "#2563C9", nome: "Cem Noção", logo: LOGO_CEMNOCAO, fundo: "linear-gradient(135deg, #143A7A, #E8336D)", sub: "Cooperativo · cada um no seu celular ou um só", pronto: true,
+    id: "cemnocao", disputa: "Colaborativo", nivel: 1, tom: "#2563C9", nome: "Cem Noção", logo: LOGO_CEMNOCAO, fundo: "linear-gradient(135deg, #143A7A, #E8336D)", sub: "Cooperativo · cada um no seu celular ou um só", pronto: true,
     resumo: "Cada um tem um número secreto e dá um exemplo que valha aquilo. Juntos, montem a fila do menor para o maior.",
     pessoas: "2 a 10", idade: "10+", tipo: "Cooperativo, conversa", duracao: "15 a 30 min",
     acao: "abrir-cemnocao"
@@ -908,6 +909,7 @@ document.getElementById("app").addEventListener("click", e => {
   const a = el.dataset.act, g = S.game;
   switch (a) {
     case "instalar": instalarApp(); return;
+    case "filtro": mudarFiltro(el.dataset.campo, el.dataset.v); return;
     case "preparar": S.err = ""; S.screen = "setup"; break;
     case "zodiac": location.href = "zodiac/"; return;
     case "abrir-lies": location.href = "lies/"; return;
@@ -974,7 +976,7 @@ document.getElementById("app").addEventListener("click", e => {
 });
 document.getElementById("app").addEventListener("input", e => {
   const el = e.target, f = el.dataset.field;
-  if (el.id === "quantos") { filtrarPessoas(+el.value); return; }
+  if (el.id === "pessoas") { mudarFiltro("pessoas", el.value); return; }
   if (!f) return;
   if (el.dataset.team != null) S.setup.teams[+el.dataset.team][f] = el.value; else S.setup[f] = el.value;
   salvar();

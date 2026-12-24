@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#B8441E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
 <style>
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
@@ -45,7 +45,8 @@ body { margin: 0; }
   --t-uva: #6C5AD0;
   --t-lima: #4E9A22;
   --t-ceu: #2A86E0;
-  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --arcade: "Press Start 2P", "Courier New", monospace; /* só o nome do jogo */
+  --display: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* títulos, nomes e números, em negrito */
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -98,7 +99,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Barra superior */
 .topbar { display: flex; align-items: center; gap: 8px; }
-.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.topbar .brand { font-family: var(--arcade); font-size: 14px; line-height: 1.35; text-transform: uppercase; word-spacing: -.35em; flex: 1; min-width: 0; color: var(--accent); }
 .text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
 .tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
@@ -106,12 +107,12 @@ textarea { resize: vertical; min-height: 48px; }
 .tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
 
 /* Menu */
-.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.hello h1 { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; }
 .game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
 .game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
 .logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
 .logo svg { width: 44px; height: 44px; }
-.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
 .game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
 .game-card.open .chev { transform: rotate(180deg); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
@@ -153,7 +154,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Passar o celular */
 .handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
-.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+.handoff .who { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.05; word-break: break-word; }
 
 /* Carta */
 .card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
@@ -177,7 +178,7 @@ textarea { resize: vertical; min-height: 48px; }
 .ring .track { stroke: var(--line); }
 .ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
 .stage.dance .ring .prog { stroke: var(--warn); }
-.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 64px; font-variant-numeric: tabular-nums; }
 .now-song { font-size: 14px; color: var(--muted); }
 .now-song b { color: var(--ink); }
 .dance-msg { font-weight: 700; }
@@ -191,10 +192,10 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Resultado e vitória */
 .result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
-.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .answer { background: var(--bg); border-radius: 14px; padding: 12px; }
 .win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
-.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.win h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
 .log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
@@ -202,7 +203,7 @@ textarea { resize: vertical; min-height: 48px; }
 /* Tutorial */
 .tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
 .tut .step { font-weight: 700; color: var(--accent); }
-.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.tut h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; }
 .dots { display: flex; gap: 6px; justify-content: center; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
@@ -211,7 +212,7 @@ textarea { resize: vertical; min-height: 48px; }
 .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
-.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; flex: 1; }
 .sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
 .rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
 .rule h3 { font-size: 17px; margin-bottom: 4px; }
@@ -226,16 +227,17 @@ textarea { resize: vertical; min-height: 48px; }
 
 .card-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .center { text-align: center; }
-.hero h1 { font-family: var(--display); font-weight: 400; font-size: 52px; line-height: 1; color: var(--accent); }
+.hero h1 { font-family: var(--arcade); font-size: clamp(24px, 8vw, 34px); line-height: 1.25; margin-bottom: 8px; text-transform: uppercase; word-spacing: -.35em; color: var(--accent); }
+.hero h1.tela { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; text-transform: none; word-spacing: normal; }
 .hero p { margin-top: 6px; }
-input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+input.codigo { font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
 .divisor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .erro { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 10px 14px; font-weight: 500; }
 .aviso { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .btn.small { min-height: 42px; font-size: 15px; padding: 8px 12px; }
 .btn-danger { background: var(--accent); color: var(--accent-ink); }
-.codigo-grande { font-family: var(--display); font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
+.codigo-grande { font-family: var(--display); font-weight: 700; font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
 .qr { background: #fff; padding: 10px; border-radius: 14px; width: 168px; height: 168px; margin: 0 auto; box-sizing: content-box; }
 .qr img, .qr canvas { width: 100% !important; height: 100% !important; }
 .pessoas { display: flex; flex-direction: column; gap: 8px; }
@@ -269,7 +271,7 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .meus { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .aliado { border-radius: 18px; padding: 12px; color: #fff; background: var(--pc); min-height: 128px; display: flex; flex-direction: column; gap: 4px; text-align: left; position: relative; box-sizing: border-box; width: 100%; border: 3px solid transparent; }
 .aliado .ic { font-size: 28px; line-height: 1; }
-.aliado .nm { font-family: var(--display); font-size: 22px; line-height: 1.05; }
+.aliado .nm { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.05; }
 .aliado .pw { font-size: 13px; line-height: 1.3; opacity: .95; }
 .aliado .marca { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.25); color: #fff; }
 .aliado.morto { background: var(--surface); color: var(--muted); border: 2px dashed var(--line); }
@@ -304,7 +306,7 @@ button.aliado:not([disabled]) { cursor: pointer; }
 .ac[disabled] { opacity: .4; cursor: not-allowed; }
 
 .anuncio { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
-.anuncio .quem { font-family: var(--display); font-size: 26px; line-height: 1.05; word-break: break-word; }
+.anuncio .quem { font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.05; word-break: break-word; }
 .anuncio .diz { font-size: 17px; }
 .anuncio .diz b { color: var(--pc, var(--accent)); }
 .anuncio.bloq { border-color: var(--pc); border-width: 2.5px; }
@@ -329,7 +331,7 @@ details.box summary { font-weight: 700; cursor: pointer; }
 .cola .p .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--pc); display: grid; place-items: center; font-size: 18px; flex: none; }
 .cola .p b { display: block; font-size: 15px; }
 .win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
-.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--accent); word-break: break-word; }
+.win h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--accent); word-break: break-word; }
 .final { display: flex; flex-direction: column; gap: 6px; }
 .final > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; }
 .final .cs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -632,7 +634,7 @@ function telaOrdem() {
       '<button class="chip' + (S.primeiro === "sortear" ? " on" : "") + '" data-act="primeiro" data-v="sortear">Sortear</button></div>' +
       '<button class="btn btn-primary" data-act="comecar"' + (S.primeiro ? "" : " disabled") + '>Distribuir os aliados e começar</button></div>';
   } else if (rs.ok) comecar = '<div class="card-box center muted">Esperando quem criou a sala escolher quem começa.</div>';
-  return topbar() + blocoErro() + '<div class="hero"><h1 style="font-size:32px">Organizar a mesa</h1></div>' + pergunta + status + comecar +
+  return topbar() + blocoErro() + '<div class="hero"><h1 class="tela">Organizar a mesa</h1></div>' + pergunta + status + comecar +
     (souCriador() ? '<button class="btn btn-ghost small" data-act="voltar-espera">Voltar para a sala de espera</button>' : "");
 }
 
