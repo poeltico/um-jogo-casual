@@ -222,3 +222,18 @@ npm test                  # regras do jogo (cemnocao/regras.js)
 npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
 npx wrangler deploy       # publica o Worker cemnocao-salas
 ```
+
+## Aplicativo Android
+
+A pasta `android/` gera um aplicativo que abre o site em tela cheia (Trusted Web Activity). Os jogos continuam vindo do site: publicar na `main` atualiza o aplicativo sozinho. Só é preciso gerar outro arquivo ao mudar nome, ícone ou configuração do próprio aplicativo (aumente o `versionCode`).
+
+```bash
+cd android
+# precisa de JDK 17+, Gradle 8.13+ e Android SDK 36 (ANDROID_HOME)
+gradle -PchaveProps=/caminho/chave.properties assembleRelease   # APK, para instalar direto
+gradle -PchaveProps=/caminho/chave.properties bundleRelease     # AAB, para a Google Play
+```
+
+- A chave de assinatura fica fora do repositório, que é público. Sem ela não dá para atualizar um aplicativo já instalado.
+- `.well-known/assetlinks.json` liga o site ao aplicativo. Sem ele no ar, a barra de endereço aparece no topo.
+- Na Google Play, acrescente em `sha256_cert_fingerprints` também a impressão digital da chave de assinatura do app que o Play Console mostra.
