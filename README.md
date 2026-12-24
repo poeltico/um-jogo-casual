@@ -85,7 +85,7 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 - Na vez, toca um trecho de 30 s da prévia do iTunes, sem nome, artista nem ano. A pessoa escolhe o lugar na linha dela. Acertou, a música fica com ela; errou, sai do jogo. Ano igual vale dos dois lados.
 - Contestar: quem acha que a pessoa errou paga 1 disco e escolhe outro lugar na linha dela. Se ela errou e quem contestou acertou, a música vai para a linha de quem contestou (vale quem contestou primeiro).
 - Falar o nome e o artista antes de revelar vale 1 disco (a mesa confere; máximo 5). Discos servem para trocar a música da vez (1) ou levar a música sem arriscar (3).
-- Músicas: só os grandes hits da base única (nível `G`, coisas de conhecimento geral), filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
+- Músicas: só os grandes hits da base única (nível `G`, coisas de conhecimento geral), filtráveis em brasileiras ou internacionais e por época. No sorteio as épocas se revezam, com os anos 2000 saindo o dobro. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
 - Um celular só: o celular fica no meio da roda e toca para todos; quem contesta escolhe o lugar no mesmo celular.
 - Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: pasta `musicas/`. Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
 
