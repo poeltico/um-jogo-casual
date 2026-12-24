@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#D9581A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
 <style>
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
@@ -45,7 +45,8 @@ body { margin: 0; }
   --t-uva: #6C5AD0;
   --t-lima: #4E9A22;
   --t-ceu: #2A86E0;
-  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --arcade: "Press Start 2P", "Courier New", monospace; /* só o nome do jogo */
+  --display: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* títulos, nomes e números, em negrito */
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -98,7 +99,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Barra superior */
 .topbar { display: flex; align-items: center; gap: 8px; }
-.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.topbar .brand { font-family: var(--arcade); font-size: 14px; line-height: 1.35; text-transform: uppercase; word-spacing: -.35em; flex: 1; min-width: 0; color: var(--accent); }
 .text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
 .tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
@@ -106,12 +107,12 @@ textarea { resize: vertical; min-height: 48px; }
 .tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
 
 /* Menu */
-.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.hello h1 { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1.05; }
 .game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
 .game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
 .logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
 .logo svg { width: 44px; height: 44px; }
-.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.game-head h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; }
 .game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
 .game-card.open .chev { transform: rotate(180deg); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
@@ -153,7 +154,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Passar o celular */
 .handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
-.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+.handoff .who { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.05; word-break: break-word; }
 
 /* Carta */
 .card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
@@ -177,7 +178,7 @@ textarea { resize: vertical; min-height: 48px; }
 .ring .track { stroke: var(--line); }
 .ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
 .stage.dance .ring .prog { stroke: var(--warn); }
-.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 64px; font-variant-numeric: tabular-nums; }
 .now-song { font-size: 14px; color: var(--muted); }
 .now-song b { color: var(--ink); }
 .dance-msg { font-weight: 700; }
@@ -191,10 +192,10 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Resultado e vitória */
 .result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
-.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .answer { background: var(--bg); border-radius: 14px; padding: 12px; }
 .win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
-.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.win h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
 .log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
@@ -202,7 +203,7 @@ textarea { resize: vertical; min-height: 48px; }
 /* Tutorial */
 .tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
 .tut .step { font-weight: 700; color: var(--accent); }
-.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.tut h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; }
 .dots { display: flex; gap: 6px; justify-content: center; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
@@ -211,7 +212,7 @@ textarea { resize: vertical; min-height: 48px; }
 .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
-.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; flex: 1; }
 .sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
 .rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
 .rule h3 { font-size: 17px; margin-bottom: 4px; }
@@ -225,16 +226,17 @@ textarea { resize: vertical; min-height: 48px; }
 :root { --res: var(--t-ceu); --esp: var(--accent); }
 .card-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .center { text-align: center; }
-.hero h1 { font-family: var(--display); font-weight: 400; font-size: 52px; line-height: 1; color: var(--accent); }
+.hero h1 { font-family: var(--arcade); font-size: clamp(24px, 8vw, 34px); line-height: 1.25; margin-bottom: 8px; text-transform: uppercase; word-spacing: -.35em; color: var(--accent); }
+.hero h1.tela { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; text-transform: none; word-spacing: normal; }
 .hero p { margin-top: 6px; }
-input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+input.codigo { font-family: var(--display); font-weight: 700; font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
 .divisor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .erro { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 10px 14px; font-weight: 500; }
 .aviso { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .btn.small { min-height: 42px; font-size: 15px; padding: 8px 12px; }
 .btn-danger { background: var(--accent); color: var(--accent-ink); }
-.codigo-grande { font-family: var(--display); font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
+.codigo-grande { font-family: var(--display); font-weight: 700; font-size: 56px; letter-spacing: .14em; color: var(--accent); line-height: 1; }
 .qr { background: #fff; padding: 10px; border-radius: 14px; width: 168px; height: 168px; margin: 0 auto; box-sizing: content-box; }
 .qr img, .qr canvas { width: 100% !important; height: 100% !important; }
 .pessoas { display: flex; flex-direction: column; gap: 8px; }
@@ -272,12 +274,12 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .hero h1 { color: var(--accent); }
 .tema-box { border-radius: 24px; padding: 18px 18px 20px; background: var(--accent); color: var(--accent-ink); display: flex; flex-direction: column; gap: 6px; }
 .tema-box .label { color: inherit; opacity: .85; }
-.tema-box h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.08; word-break: break-word; }
+.tema-box h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.08; word-break: break-word; }
 .tema-box .quem { font-weight: 700; font-size: 15px; }
 .escada { display: flex; flex-direction: column; gap: 6px; }
 .ponta { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .degrau { display: flex; align-items: center; gap: 10px; min-height: 50px; border-radius: 14px; padding: 6px 12px 6px 6px; background: var(--surface); border: 1.5px dashed var(--line); text-align: left; width: 100%; box-sizing: border-box; }
-.degrau .n { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-family: var(--display); font-size: 20px; flex: none; background: var(--bg); color: var(--muted); }
+.degrau .n { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 20px; flex: none; background: var(--bg); color: var(--muted); }
 .degrau .it { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; word-break: break-word; }
 .degrau .x { color: var(--muted); font-size: 14px; flex: none; }
 .degrau.cheio { border-style: solid; border-color: transparent; }
@@ -307,7 +309,7 @@ input.codigo { font-family: var(--display); font-size: 28px; letter-spacing: .2e
 .palpite .pts { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
 .banner { border-radius: 24px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1.5px solid var(--line); }
 .banner.ok { background: var(--ok-soft); border-color: var(--ok); }
-.banner .big2 { font-family: var(--display); font-size: 36px; line-height: 1.05; word-break: break-word; }
+.banner .big2 { font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1.05; word-break: break-word; }
 .banner.ok .big2 { color: var(--ok); }
 .mais { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); flex: none; }
 .falta { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -328,7 +330,7 @@ textarea.nomes { min-height: 150px; }
 .itens-form .linha { display: flex; gap: 8px; align-items: center; }
 .itens-form .linha b { width: 22px; text-align: center; color: var(--muted); flex: none; }
 .capa { background: var(--surface); border-radius: 24px; padding: 28px 20px; text-align: center; display: flex; flex-direction: column; gap: 14px; border-top: 10px solid var(--accent); }
-.capa .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; color: var(--accent); }
+.capa .who { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.05; word-break: break-word; color: var(--accent); }
 .roda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
 .roda .seta { color: var(--muted); }
 .roda .agora { color: var(--accent); }
@@ -813,7 +815,7 @@ function nomesPrep() {
 function telaPapelPrep() {
   const nomes = nomesPrep();
   return topbar() + blocoErro() +
-    '<div class="hero"><h1 style="font-size:34px">Um celular só</h1><p class="muted">Na sua vez, você pega o celular e ordena escondido. Depois entrega para a turma, que monta um palpite só, conversando. Todo mundo é da mesma equipe.</p></div>' +
+    '<div class="hero"><h1 class="tela">Um celular só</h1><p class="muted">Na sua vez, você pega o celular e ordena escondido. Depois entrega para a turma, que monta um palpite só, conversando. Todo mundo é da mesma equipe.</p></div>' +
     '<div class="card-box"><label class="label" for="nomes">Quem vai jogar (um nome por linha, na ordem da roda)</label><textarea id="nomes" class="nomes" data-campo="nomes" placeholder="Ana\nBeto\nCarla">' + esc(S.prepNomes) + '</textarea><span class="small muted">' + plural(nomes.length, "pessoa", "pessoas") + (nomes.length < MIN_PAPEL ? " (mínimo " + MIN_PAPEL + ")" : "") + '</span></div>' +
     '<div class="card-box"><div class="label">Cada pessoa sobe a escada</div>' + chipsVoltas(S.prepVoltas, "p-voltas") + '</div>' +
     '<div class="card-box"><div class="label">Categorias dos temas</div>' + chipsCats() + '</div>' +

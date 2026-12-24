@@ -1,7 +1,6 @@
 /* Página inicial (body.home). As telas do Pabla continuam com o estilo do index.html. */
 body.home {
   --fundo: #06070F; --bloco: #0C102B; --parede: #3450FF; --amarelo: #FFD91A; --pastilha: #FFE7B3; --texto: #F6F5FF; --suave: #B4B8DC;
-  --arcade: "Press Start 2P", "Courier New", monospace;
   --margem: max(20px, 5vw);
   background: var(--fundo); color: var(--texto); padding: 0; color-scheme: dark; overflow-x: clip;
 }

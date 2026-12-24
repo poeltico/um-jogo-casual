@@ -21,7 +21,7 @@ img { max-width: 100%; }
 <meta name="theme-color" content="#06070F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
 <style>
 /* Layout: uma coluna estreita de celular; cada tela é um "palco" com barra de dica no topo e ação principal embaixo. */
 :root {
@@ -46,7 +46,8 @@ img { max-width: 100%; }
   --t-uva: #6C5AD0;
   --t-lima: #4E9A22;
   --t-ceu: #2A86E0;
-  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --arcade: "Press Start 2P", "Courier New", monospace; /* só o nome do jogo */
+  --display: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* títulos, nomes e números, em negrito */
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -99,7 +100,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Barra superior */
 .topbar { display: flex; align-items: center; gap: 8px; }
-.topbar .brand { font-family: var(--display); font-size: 22px; flex: 1; min-width: 0; color: var(--accent); }
+.topbar .brand { font-family: var(--arcade); font-size: 14px; line-height: 1.35; text-transform: uppercase; word-spacing: -.35em; flex: 1; min-width: 0; color: var(--accent); }
 .text-btn { height: 44px; padding: 0 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; flex: none; white-space: nowrap; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
 .tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
@@ -137,7 +138,7 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Passar o celular */
 .handoff { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; border-top: 10px solid var(--tc, var(--accent)); }
-.handoff .who { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.05; word-break: break-word; }
+.handoff .who { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.05; word-break: break-word; }
 
 /* Carta */
 .card { background: var(--surface); border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--line); }
@@ -161,7 +162,7 @@ textarea { resize: vertical; min-height: 48px; }
 .ring .track { stroke: var(--line); }
 .ring .prog { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
 .stage.dance .ring .prog { stroke: var(--warn); }
-.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 64px; font-variant-numeric: tabular-nums; }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 64px; font-variant-numeric: tabular-nums; }
 .now-song { font-size: 14px; color: var(--muted); }
 .now-song b { color: var(--ink); }
 .dance-msg { font-weight: 700; }
@@ -175,10 +176,10 @@ textarea { resize: vertical; min-height: 48px; }
 
 /* Resultado e vitória */
 .result { background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; border: 1.5px solid var(--line); }
-.big { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.big { font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .answer { background: var(--bg); border-radius: 14px; padding: 12px; }
 .win { text-align: center; display: flex; flex-direction: column; gap: 12px; padding-block: 12px; }
-.win h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
+.win h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--tc, var(--accent)); word-break: break-word; }
 .log { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .log div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .log div span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
@@ -186,7 +187,7 @@ textarea { resize: vertical; min-height: 48px; }
 /* Tutorial */
 .tut { background: var(--surface); border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; border: 1.5px solid var(--line); }
 .tut .step { font-weight: 700; color: var(--accent); }
-.tut h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.05; }
+.tut h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; }
 .dots { display: flex; gap: 6px; justify-content: center; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
@@ -195,7 +196,7 @@ textarea { resize: vertical; min-height: 48px; }
 .sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); }
-.sheet-head h2 { font-family: var(--display); font-weight: 400; font-size: 24px; flex: 1; }
+.sheet-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; flex: 1; }
 .sheet-body { overflow-y: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; }
 .rule { padding: 12px 14px; border-radius: 14px; scroll-margin-top: 8px; }
 .rule h3 { font-size: 17px; margin-bottom: 4px; }
@@ -211,7 +212,7 @@ textarea { resize: vertical; min-height: 48px; }
 .blitz { display: flex; flex-direction: column; gap: 8px; }
 .bt { display: flex; gap: 8px; align-items: stretch; }
 .bt-main { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; min-height: 60px; box-sizing: border-box; }
-.bt-main i { font-family: var(--display); font-style: normal; font-size: 22px; width: 28px; text-align: center; color: var(--muted); flex: none; }
+.bt-main i { font-family: var(--display); font-weight: 700; font-style: normal; font-size: 22px; width: 28px; text-align: center; color: var(--muted); flex: none; }
 .bt-main > span:not(.tag) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bt-main b { line-height: 1.2; }
 .bt-main em { font-style: normal; font-size: 14px; color: var(--muted); }
