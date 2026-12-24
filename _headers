@@ -2,6 +2,10 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/home.css
+  Cache-Control: no-cache
+/home.js
+  Cache-Control: no-cache
 /zodiac/*
   Cache-Control: no-cache
 /lies/*
