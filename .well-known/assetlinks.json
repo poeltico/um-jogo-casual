@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.poeltico.umjogocasual",
+      "sha256_cert_fingerprints": ["7A:30:85:7C:42:C4:66:F0:ED:8F:89:9B:4F:DB:91:22:CB:74:F7:76:C7:64:AB:EE:39:1B:4C:0B:C8:7F:D6:D4"]
+    }
+  }
+]

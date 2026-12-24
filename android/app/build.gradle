@@ -1,0 +1,51 @@
+plugins { id "com.android.application" }
+
+// Endereço do site que o aplicativo abre.
+def site = "um-jogo-casual.pages.dev"
+
+// Chave de assinatura: fica fora do repositório. Passe o caminho com -PchaveProps=/caminho/chave.properties
+def chave = new Properties()
+if (project.hasProperty("chaveProps")) file(project.property("chaveProps")).withInputStream { chave.load(it) }
+
+android {
+    namespace "com.poeltico.umjogocasual"
+    compileSdk 36
+
+    defaultConfig {
+        // Nunca mude o applicationId depois de publicar: a loja trataria como outro aplicativo.
+        applicationId "com.poeltico.umjogocasual"
+        minSdk 23
+        targetSdk 36
+        // Aumente o versionCode a cada arquivo novo gerado.
+        versionCode 1
+        versionName "1.0"
+        resValue "string", "site_url", "https://${site}/"
+        resValue "string", "asset_statements",
+            "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${site}\\\"}}]"
+        manifestPlaceholders = [site: site]
+    }
+
+    signingConfigs {
+        release {
+            if (chave.storeFile) {
+                storeFile file(chave.storeFile)
+                storePassword chave.storePassword
+                keyAlias chave.keyAlias
+                keyPassword chave.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release { if (chave.storeFile) signingConfig signingConfigs.release }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.2"
+}
