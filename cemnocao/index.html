@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo Casual">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Cem Noção · Um Jogo Casual</title>
+<meta name="theme-color" content="#2563C9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Press+Start+2P&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Mesmo visual base dos outros jogos (cores, botões, cartões); cor própria: azul. */
+:root {
+  --bg: #F3F2FA; --surface: #FFFFFF; --ink: #1D1B3A; --muted: #64628A; --line: #DEDCEE;
+  --accent: #2563C9; --accent-ink: #FFFFFF; --accent-soft: #E1EBFB;
+  --warn: #F5B700; --warn-soft: #FFF3C9; --ok: #0F7F58; --ok-soft: #DDF4EA; --ruim: #C81E4F; --ruim-soft: #FDE2EB;
+  --frio: #0E9C9C; --quente: #E8336D; --capa: #1D1B3A;
+  --arcade: "Press Start 2P", "Courier New", monospace; /* só o nome do jogo */
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141329; --surface: #1F1D3B; --ink: #F1F0FF; --muted: #A6A4CA; --line: #34315B;
+    --accent: #7FB0FF; --accent-ink: #07142B; --accent-soft: #1D2F55;
+    --warn: #FFCC3D; --warn-soft: #4A3A08; --ok: #3CCB95; --ok-soft: #123A2C; --ruim: #FF7DA3; --ruim-soft: #4A1D31;
+    --frio: #2FC4C4; --quente: #FF5C8E; --capa: #0B0A1C;
+    color-scheme: dark;
+  }
+}
+:root[data-modo="extremo"] { --accent: #C81E4F; --accent-soft: #FDE2EB; }
+@media (prefers-color-scheme: dark) { :root[data-modo="extremo"] { --accent: #FF7DA3; --accent-ink: #2A0713; --accent-soft: #4A1D31; } }
+html, body { height: 100%; overscroll-behavior-y: none; }
+html { scroll-padding-bottom: 100px; } /* o botão fixo embaixo não cobre o que recebe foco */
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-tap-highlight-color: transparent; }
+#app { max-width: 540px; margin: 0 auto; padding-block: 12px 32px; display: flex; flex-direction: column; gap: 14px; min-height: 100%; box-sizing: border-box; }
+h1, h2, h3 { margin: 0; text-wrap: balance; } p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 150px; }
+.muted { color: var(--muted); } .small { font-size: 14px; } .center { text-align: center; }
+.label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 16px; font-weight: 700; font-size: 17px; width: 100%; box-sizing: border-box; transition: transform .08s ease; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.btn-ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid var(--ok); }
+.btn.small { min-height: 44px; font-size: 15px; padding: 8px 12px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar .brand { font-family: var(--arcade); font-size: 14px; line-height: 1.35; text-transform: uppercase; word-spacing: -.35em; flex: 1; min-width: 0; color: var(--accent); }
+.topbar .brand span { font-family: var(--body); font-weight: 700; font-size: 14px; word-spacing: 0; color: var(--muted); }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.hero h1 { font-family: var(--arcade); font-weight: 400; font-size: 30px; line-height: 1.2; text-transform: uppercase; word-spacing: -.35em; color: var(--accent); }
+.hero p { margin-top: 10px; }
+.card-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.aviso { background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.erro { background: var(--ruim-soft); border: 1.5px solid var(--ruim); border-radius: 14px; padding: 10px 14px; font-weight: 500; }
+.dica { background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; font-size: 15px; }
+.divisor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+input.codigo { font-weight: 700; font-size: 28px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+.codigo-grande { font-weight: 700; font-size: 56px; letter-spacing: .14em; margin-right: -.14em; color: var(--accent); line-height: 1; }
+.qr { background: #fff; padding: 10px; border-radius: 14px; width: 168px; height: 168px; margin: 0 auto; box-sizing: content-box; }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; }
+.pessoas { display: flex; flex-direction: column; gap: 8px; }
+.pessoa { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 8px 12px; min-height: 44px; }
+.pessoa .nome { flex: 1; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; } .dot.on { background: var(--ok); }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 9px 14px; min-height: 44px; border-radius: 99px; background: var(--surface); border: 1.5px solid var(--line); font-weight: 700; font-size: 15px; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mode { text-align: left; border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; width: 100%; }
+.mode .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); flex: none; margin-top: 2px; display: grid; place-items: center; box-sizing: border-box; }
+.mode.on { border-color: var(--accent); background: var(--accent-soft); }
+.mode.on .radio { border-color: var(--accent); }
+.mode.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.mode b { display: block; }
+.conexao { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); background: var(--warn-soft); border: 1.5px solid var(--warn); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 14px; z-index: 30; }
+.sheet-bg { position: fixed; inset: 0; background: rgba(10, 8, 30, .5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 88%; overflow-y: auto; border-radius: 24px 24px 0 0; box-sizing: border-box; padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet .cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet h2 { font-size: 26px; line-height: 1.15; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); } .dots i.on { background: var(--accent); width: 22px; border-radius: 99px; }
+
+/* ===== Cem Noção ===== */
+.estado { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--muted); }
+.vidas { color: var(--quente); letter-spacing: 2px; white-space: nowrap; }
+.tema h2 { font-size: 25px; line-height: 1.12; overflow-wrap: anywhere; }
+.escala { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--frio), var(--warn), var(--quente)); margin: 10px 0 6px; }
+.pontas { display: flex; justify-content: space-between; gap: 18px; font-size: 14px; line-height: 1.25; }
+.pontas span:last-child { text-align: right; }
+.pontas b { font-size: 16px; }
+.segredo { background: var(--capa); color: #fff; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 16px; }
+.segredo .num { font-weight: 700; font-size: 64px; line-height: 1; min-width: 96px; text-align: center; color: #FFCC3D; font-variant-numeric: tabular-nums; }
+.segredo .lado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.segredo .lado span { font-size: 14px; line-height: 1.3; }
+.fila { display: flex; flex-direction: column; gap: 7px; }
+.carta { background: var(--surface); border: 1.5px solid var(--line); border-radius: 15px; user-select: none; -webkit-user-select: none; }
+.carta .linha { display: flex; align-items: center; min-height: 56px; }
+.carta .corpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: left; min-height: 56px; box-sizing: border-box; }
+.carta .n { width: 42px; flex: none; text-align: center; font-weight: 700; font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.carta .t { flex: 1; min-width: 0; line-height: 1.25; }
+.carta .t b { display: block; font-size: 15px; overflow-wrap: anywhere; } .carta .t span { display: block; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.carta .fim { flex: none; font-size: 13px; font-weight: 700; color: var(--ok); }
+.carta.minha { border: 2px solid var(--warn); background: var(--warn-soft); }
+.carta.minha .n { color: var(--ink); } .carta.minha .t span { color: var(--ink); }
+.carta .pega { flex: none; width: 52px; min-height: 56px; display: grid; place-items: center; font-size: 24px; touch-action: none; cursor: grab; }
+.carta.arrasto { box-shadow: 0 8px 22px rgba(10, 8, 30, .28); transform: scale(1.02); cursor: grabbing; }
+.carta .votos { display: flex; gap: 6px; flex: none; }
+.voto { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.carta .acoes { display: flex; gap: 8px; padding: 0 10px 10px; }
+.carta .acoes .btn { min-height: 44px; font-size: 14px; padding: 6px 8px; line-height: 1.2; }
+.carta .acoes .btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.carta.fora { border: 2px solid var(--ruim); background: var(--ruim-soft); } .carta.fora .n, .carta.fora .fim { color: var(--ruim); }
+.carta.virada { animation: virar .35s ease; }
+@keyframes virar { from { transform: scaleY(.1); } to { transform: none; } }
+.ponta { font-size: 13px; font-weight: 700; color: var(--muted); }
+.falta { display: flex; flex-wrap: wrap; gap: 6px; }
+.falta span { padding: 4px 10px; border-radius: 99px; background: var(--bg); font-weight: 700; font-size: 14px; color: var(--muted); }
+.falta span.ok { background: var(--ok-soft); color: var(--ok); }
+.rodape { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); margin-bottom: -20px; z-index: 5; }
+.contagem { position: fixed; inset: 0; z-index: 25; background: rgba(10, 8, 30, .78); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 160px; }
+.banner { border-radius: 20px; padding: 16px; text-align: center; background: var(--ruim-soft); border: 1.5px solid var(--ruim); }
+.banner b { display: block; font-size: 24px; line-height: 1.15; color: var(--ruim); }
+.banner.ok { background: var(--ok-soft); border-color: var(--ok); } .banner.ok b { color: var(--ok); }
+.win { text-align: center; padding-block: 12px; display: flex; flex-direction: column; gap: 10px; }
+.win h1 { font-size: 38px; line-height: 1.08; color: var(--accent); }
+.capa { background: var(--surface); border-radius: 24px; padding: 28px 20px; text-align: center; display: flex; flex-direction: column; gap: 14px; border-top: 10px solid var(--accent); }
+.capa .who { font-weight: 700; font-size: 38px; line-height: 1.08; overflow-wrap: anywhere; color: var(--accent); }
+details.hist-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+details.hist-box summary { font-weight: 700; cursor: pointer; min-height: 28px; }
+.hi { background: var(--bg); border-radius: 14px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+.hi div { display: flex; gap: 10px; } .hi div b { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; } .hi .x { color: var(--ruim); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="falar" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="temas.js"></script>
+<script type="module">
+/* ===== Cem Noção =====
+   Cada carta tem um número secreto de 1 a 100. O dono dá um exemplo do tema que valha aquele número (no Extremo, faz a cena),
+   e a turma monta uma fila só, do menor para o maior. Dois jeitos de jogar, com as mesmas regras (regras.js):
+   - Cada um no seu celular: o servidor das salas (pasta servidor-cemnocao) guarda a partida.
+   - Um celular só: o celular passa de mão em mão e depois a turma arrasta as cartas (guardado neste aparelho). */
+import { novoJogo, agir, visaoDe, cartasPorPessoa, vidasPara, limparTema, ErroJogo, MIN_JOGADORES, MAX_JOGADORES, RODADAS, MAX_TEMA, MAX_PONTA, MAX_TEXTO } from "./regras.js";
+
+const PARAMS = new URLSearchParams(location.search);
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const SERVIDOR = (LOCAL && PARAMS.get("servidor")) || (LOCAL ? "http://localhost:8787" : "https://cemnocao-salas.poeltico.workers.dev");
+const WS_BASE = SERVIDOR.replace(/^http/, "ws");
+const TODAS_CATS = Object.keys(CATEGORIAS);
+const MODOS = {
+  normal: ["Normal", "Você dá um exemplo do tema que valha o seu número."],
+  extremo: ["Extremo", "Sem explicar: você faz a cena, e a turma decide quanto ela vale."]
+};
+const NIVEIS = {
+  facil: ["Folgados", "Sempre a 5 ou mais de distância um do outro."],
+  normal: ["Apertados", "Pode sair 56 e 57 na mesma fila. Bem mais difícil."]
+};
+
+/* ===== Estado local ===== */
+function ler(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch { return padrao; } }
+function gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+const S = {
+  nome: ler("cemnocao-nome", ler("escadinha-nome", ler("lies-nome", ler("zodiac-nome", "")))),
+  sessao: ler("cemnocao-sessao", null), // { codigo, token }
+  codigoDigitado: (PARAMS.get("sala") || "").toUpperCase().slice(0, 4),
+  op: { modo: "normal", nivel: "facil", cats: [], ...ler("cemnocao-opcoes", {}) }, // cats vazio = todas
+  estado: null, voce: null, conexao: "off", erro: "", ocupado: false,
+  regras: null, confirmar: null,
+  textos: {}, // exemplos ainda não enviados, por carta
+  aberta: null, // carta dos outros com os botões de sugestão abertos
+  revela: null, // { n, conta, total }: animação da revelação
+  escrever: false, proprio: { texto: "", um: "", cem: "" },
+  tela: null, // null | "papel-prep" | "papel"
+  papel: ler("cemnocao-papel", null), // { nomes, jogo, vez, mostra, olhar }
+  prepNomes: ler("cemnocao-papel-nomes", "")
+};
+
+/* ===== Temas ===== */
+function marcarVisto(id) {
+  const v = ler("cemnocao-vistos", []).filter(x => x !== id);
+  v.push(id);
+  gravar("cemnocao-vistos", v.slice(-180));
+}
+const catDe = i => LISTA[i].split("|")[0];
+function possiveis(op) {
+  const cs = op.modo === "extremo" ? ["extremo"] : op.cats.some(c => CATEGORIAS[c]) ? op.cats : TODAS_CATS;
+  return LISTA.map((_, i) => i).filter(i => cs.includes(catDe(i)));
+}
+// Sorteia sem repetir na partida e evitando os que este celular já mostrou antes.
+function sortear(op, usados = []) {
+  const base = possiveis(op), vs = new Set(ler("cemnocao-vistos", [])), us = new Set(usados);
+  let pool = base.filter(i => !us.has(i) && !vs.has(i));
+  if (!pool.length) pool = base.filter(i => !us.has(i));
+  if (!pool.length) pool = base;
+  const id = pool[Math.floor(Math.random() * pool.length)];
+  const [cat, texto, um, cem] = LISTA[id].split("|");
+  return { id, cat, texto, pontas: [um, cem] };
+}
+
+/* ===== Conexão ===== */
+let ws = null, tentativas = 0, timerReconexao = null, timerPing = null, saindo = false;
+function conectar() {
+  if (!S.sessao) return;
+  clearTimeout(timerReconexao);
+  if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+  saindo = false; S.conexao = "conectando"; render();
+  const sock = new WebSocket(WS_BASE + "/sala/" + S.sessao.codigo + "/ws");
+  ws = sock;
+  sock.onopen = () => {
+    tentativas = 0;
+    sock.send(JSON.stringify({ t: "entrar", token: S.sessao.token, nome: S.nome }));
+    clearInterval(timerPing);
+    timerPing = setInterval(() => { if (sock.readyState === 1) sock.send("ping"); }, 25000);
+  };
+  sock.onmessage = e => { if (e.data !== "pong") receber(JSON.parse(e.data)); };
+  sock.onclose = ev => {
+    if (ws !== sock) return;
+    clearInterval(timerPing); S.conexao = "off";
+    if (ev.code === 4004) { esquecerSala("Essa sala não existe mais. Ela some depois de um dia sem uso."); return; }
+    if (!saindo && S.sessao) timerReconexao = setTimeout(conectar, Math.min(10000, 1000 * 2 ** tentativas++));
+    render();
+  };
+}
+function enviar(m) {
+  if (ws && ws.readyState === 1) { S.erro = ""; ws.send(JSON.stringify(m)); return true; }
+  S.erro = "Sem conexão com a sala. Tentando de novo…";
+  render(); conectar();
+  return false;
+}
+function receber(m) {
+  if (m.t === "estado") {
+    const antes = S.estado && S.estado.jogo;
+    S.estado = m.sala; S.voce = m.voce; S.conexao = "on";
+    mudou(antes, m.sala.jogo); manterTelaAcesa();
+  } else if (m.t === "erro") S.erro = m.msg;
+  else if (m.t === "naoExiste") { esquecerSala("Não achei essa sala. Confira o código."); return; }
+  else if (m.t === "removido") { esquecerSala(m.msg || "Você saiu da sala."); return; }
+  render();
+}
+function esquecerSala(msg) {
+  saindo = true;
+  if (ws) try { ws.close(); } catch {}
+  ws = null; S.sessao = null; gravar("cemnocao-sessao", null);
+  S.estado = null; S.voce = null; S.confirmar = null; S.conexao = "off"; S.erro = msg || "";
+  pararRevelacao(); liberarTela(); render();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (S.sessao) { tentativas = 0; conectar(); }
+  manterTelaAcesa();
+});
+window.addEventListener("online", () => { if (S.sessao) { tentativas = 0; conectar(); } });
+
+function novoToken() { return crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); }
+async function criarSala() {
+  const nome = S.nome.trim();
+  if (!nome) { S.erro = "Escreva seu nome."; render(); topo(); return; }
+  S.ocupado = true; S.erro = ""; render();
+  const token = novoToken();
+  try {
+    const r = await fetch(SERVIDOR + "/sala/nova", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, nome, ...S.op }) });
+    if (!r.ok) throw new Error("status " + r.status);
+    const { codigo } = await r.json();
+    S.sessao = { codigo, token }; gravar("cemnocao-sessao", S.sessao);
+    conectar(); topo();
+  } catch {
+    S.erro = "Não consegui criar a sala. Confira a internet e tente de novo. Sem internet, dá para jogar com um celular só."; topo();
+  }
+  S.ocupado = false; render();
+}
+function entrarSala() {
+  const codigo = S.codigoDigitado.trim().toUpperCase();
+  S.erro = !S.nome.trim() ? "Escreva seu nome." : !/^[A-Z]{4}$/.test(codigo) ? "O código tem 4 letras." : "";
+  if (S.erro) { render(); topo(); return; }
+  S.sessao = { codigo, token: S.sessao && S.sessao.codigo === codigo ? S.sessao.token : novoToken() };
+  gravar("cemnocao-sessao", S.sessao); conectar();
+}
+
+/* ===== Tela acesa e vibração ===== */
+let wakeLock = null;
+async function manterTelaAcesa() {
+  if (!("wakeLock" in navigator) || wakeLock || document.visibilityState !== "visible" || (!S.estado && S.tela !== "papel")) return;
+  try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch {}
+}
+function liberarTela() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+
+/* ===== Mudanças na partida e revelação ===== */
+const semAnimacao = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let timerRevela = null;
+function pararRevelacao() { clearTimeout(timerRevela); timerRevela = null; S.revela = null; }
+function mudou(antes, agora) {
+  if (!agora) { pararRevelacao(); return; }
+  const mesma = antes && antes.id === agora.id;
+  if (!mesma || antes.cartas.map(c => c.id).join() !== agora.cartas.map(c => c.id).join() && agora.fase === "fila") { S.aberta = null; S.escrever = false; }
+  if (!mesma || antes.rodada !== agora.rodada || antes.tema.texto !== agora.tema.texto) {
+    pararRevelacao(); S.textos = {}; S.confirmar = null; vibrar([120, 60, 120]); topo();
+    if (agora.tema.id != null) marcarVisto(agora.tema.id);
+  }
+  if (mesma && !antes.fim && agora.fim) { pararRevelacao(); S.confirmar = null; vibrar(200); topo(); }
+  if (mesma && antes.fase === "fila" && agora.fase === "revelado" && !agora.fim) comecarRevelacao(agora);
+}
+function comecarRevelacao(j) {
+  pararRevelacao(); S.aberta = null; S.confirmar = null; vibrar(80); topo();
+  if (semAnimacao()) return;
+  S.revela = { conta: 3, n: 0, total: j.hist[j.hist.length - 1].cartas.length };
+  const passo = () => {
+    const r = S.revela;
+    if (!r) return;
+    if (r.conta > 0) r.conta--; else r.n++;
+    if (r.n >= r.total) { timerRevela = setTimeout(() => { S.revela = null; timerRevela = null; vibrar(120); render(); }, 900); render(); return; }
+    if (r.n) vibrar(20);
+    render();
+    timerRevela = setTimeout(passo, r.conta > 0 ? 800 : 700);
+  };
+  timerRevela = setTimeout(passo, 800);
+}
+
+/* ===== Uma interface só para sala e celular só ===== */
+const noPapel = () => S.tela === "papel";
+function jogoAtual() {
+  if (!noPapel()) return S.estado && S.estado.jogo;
+  return S.papel && S.papel.jogo;
+}
+const opcoes = () => noPapel() || !S.estado ? S.op : S.estado;
+function mudarOpcoes(o) {
+  if (S.estado) { enviar({ t: "opcoes", ...o }); return; }
+  Object.assign(S.op, o); gravar("cemnocao-opcoes", S.op); render();
+}
+// guarda: ações que avançam a rodada levam o passo; se dois tocarem juntos, só o primeiro vale.
+function jogar(acao, guarda) {
+  const j = jogoAtual();
+  if (!j) return;
+  if (guarda) acao = { ...acao, passo: j.passo };
+  if (!noPapel()) { enviar({ t: "jogada", acao }); return; }
+  const antes = structuredClone(j);
+  try { agir(j, null, acao, { local: true }); S.erro = ""; }
+  catch (e) { if (!(e instanceof ErroJogo)) throw e; S.erro = e.message; render(); return; }
+  if (j.fase === "fila" && antes.cartas[0].id !== j.cartas[0].id) { S.papel.vez = 0; S.papel.mostra = false; S.papel.olhar = null; }
+  salvarPapel(); mudou(antes, j); render();
+}
+function salvarPapel() { gravar("cemnocao-papel", S.papel); }
+
+/* ===== Ajudantes ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function nomeDe(pid) {
+  if (noPapel()) return S.papel.nomes[+pid.slice(1)];
+  const p = S.estado && S.estado.jogadores.find(x => x.id === pid);
+  return p ? p.nome : "alguém que saiu";
+}
+const Nome = pid => !noPapel() && pid === S.voce ? "Você" : nomeDe(pid);
+const conectado = pid => noPapel() || !!S.estado.jogadores.find(x => x.id === pid && x.conectado);
+const lista = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1];
+const souCriador = () => !!S.estado && S.estado.criador === S.voce;
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+function topo() { try { window.scrollTo(0, 0); } catch {} }
+// Com mais de uma carta por pessoa, cada uma ganha uma letra: "Ana A", "Ana B".
+function letra(cartas, c) {
+  const dela = cartas.filter(x => x.dono === c.dono).map(x => x.id).sort((a, b) => a.slice(1) - b.slice(1));
+  return dela.length > 1 ? " " + "ABC"[dela.indexOf(c.id)] : "";
+}
+const possoMover = c => noPapel() || c.dono === S.voce || (souCriador() && !conectado(c.dono));
+
+/* ===== Peças ===== */
+function btn(act, texto, cls = "btn-primary", extra = "") { return '<button class="btn ' + cls + '" data-act="' + act + '" ' + extra + '>' + texto + '</button>'; }
+function topbar() {
+  const volta = S.sessao ? "pedir-sair" : S.tela ? "papel-sair" : "home";
+  return '<div class="topbar"><button class="icon-btn" data-act="' + volta + '" aria-label="' + (S.sessao ? "Sair da sala" : "Voltar") + '">←</button>' +
+    '<div class="brand">Cem Noção' + (S.estado ? ' <span>' + esc(S.estado.codigo) + '</span>' : "") + '</div>' +
+    '<button class="icon-btn" data-act="regras" aria-label="Regras">?</button></div>' + confirmacoes() + (S.erro ? '<div class="erro" role="alert">' + esc(S.erro) + '</div>' : "");
+}
+function confirmacoes() {
+  const caixa = (t, x, act, sim, nao = "Cancelar") => '<div class="aviso" role="alertdialog"><b>' + t + '</b><span class="small">' + x + '</span><div class="row">' + btn("cancelar", nao, "btn-ghost small") + btn(act, sim, "btn-primary small") + '</div></div>';
+  switch (S.confirmar) {
+    case "sair": return caixa("Sair da sala?", S.estado && S.estado.fase === "jogo" ? "Suas cartas ficam guardadas. Para voltar, abra o Cem Noção de novo neste celular." : "Você pode entrar de novo pelo código.", "sair", "Sair", "Ficar");
+    case "tema": return caixa("Trocar o tema?", "A fila recomeça e todo mundo recebe números novos.", "tema", "Trocar");
+    case "encerrar": return caixa("Encerrar a partida?", "A turma para na rodada " + jogoAtual().rodada + ".", "encerrar", "Encerrar");
+    case "apagar": return caixa("Apagar a partida deste celular?", "A partida guardada será perdida.", "p-apagar", "Apagar");
+  }
+  return "";
+}
+function blocoOpcoes(op) {
+  const radio = (campo, k, [t, d]) => '<button class="mode' + (op[campo] === k ? " on" : "") + '" data-act="op-' + campo + '" data-v="' + k + '" aria-pressed="' + (op[campo] === k) + '"><span class="radio"></span><span><b>' + t + '</b><span class="small">' + d + '</span></span></button>';
+  const cats = op.cats.filter(c => CATEGORIAS[c]);
+  return '<div class="card-box"><div class="label">Modo</div>' + Object.entries(MODOS).map(([k, x]) => radio("modo", k, x)).join("") +
+    (op.modo === "normal" ? '<div class="label">Temas</div><div class="chips"><button class="chip' + (cats.length ? "" : " on") + '" data-act="cat" data-v="*" aria-pressed="' + !cats.length + '">Todos</button>' +
+      TODAS_CATS.map(c => '<button class="chip' + (cats.includes(c) ? " on" : "") + '" data-act="cat" data-v="' + c + '" aria-pressed="' + cats.includes(c) + '">' + CATEGORIAS[c] + '</button>').join("") + '</div>' : "") +
+    '<span class="small muted">' + possiveis(op).length + ' temas para sortear.</span>' +
+    '<div class="label">Números</div>' + Object.entries(NIVEIS).map(([k, x]) => radio("nivel", k, x)).join("") + '</div>';
+}
+function vidasHtml(v, max) {
+  return '<span class="vidas" aria-label="' + plural(v, "vida", "vidas") + ' de ' + max + '">' + (max <= 6 ? "♥".repeat(v) + "♡".repeat(max - v) : "♥ " + v + " de " + max) + '</span>';
+}
+function cabeca(j, vidas) {
+  return '<div class="estado"><span>Rodada ' + j.rodada + ' de ' + RODADAS + (j.modo === "extremo" ? " · Extremo" : "") + '</span>' + vidasHtml(vidas, j.maxVidas) + '</div>' + temaHtml(j.tema);
+}
+function temaHtml(t) {
+  return '<div class="tema"><h2>' + esc(t.texto) + '</h2><div class="escala"></div><div class="pontas"><span><b>1</b> ' + esc(t.pontas[0]) + '</span><span><b>100</b> ' + esc(t.pontas[1]) + '</span></div></div>';
+}
+function blocoEscrever() {
+  const campo = (k, r, m, ex) => '<label class="label" for="pr-' + k + '">' + r + '</label><input id="pr-' + k + '" data-campo="pr-' + k + '" maxlength="' + m + '" value="' + esc(S.proprio[k]) + '" placeholder="' + ex + '">';
+  return '<div class="card-box">' + campo("texto", "Seu tema", MAX_TEMA, "Ex.: Desculpa para chegar atrasado") + campo("um", "O que vale 1", MAX_PONTA, "Ex.: Ninguém acredita") + campo("cem", "O que vale 100", MAX_PONTA, "Ex.: Ainda ganho folga") +
+    '<div class="row">' + btn("escrever-fechar", "Cancelar", "btn-ghost small") + btn("usar-proprio", "Usar este", "btn-primary small") + '</div></div>';
+}
+function trocaTema(j) {
+  if (S.escrever) return blocoEscrever();
+  return '<div class="row">' + btn("pedir-tema", "Trocar tema", "btn-ghost small") + btn("escrever", "Escrever um tema", "btn-ghost small") + '</div>';
+}
+
+/* ===== Cartas e fila ===== */
+// A carta com o número à vista, para dar o exemplo e entrar na fila (ou guardar, no celular só).
+function cartaSegredo(c, j) {
+  const extremo = j.modo === "extremo";
+  const texto = S.textos[c.id] ?? c.texto;
+  return '<div class="segredo"><div class="num">' + c.num + '</div><div class="lado"><span>' + (letra(j.cartas, c) ? "<b>Carta" + letra(j.cartas, c) + ".</b> " : "") + (extremo ? "Faça a cena valendo <b>" + c.num + "</b>." : "Diga em voz alta algo que valha <b>" + c.num + "</b>.") + '</span>' +
+    (extremo ? "" : '<input data-campo="texto" data-i="' + c.id + '" maxlength="' + MAX_TEXTO + '" value="' + esc(texto) + '" placeholder="Seu exemplo (opcional)" aria-label="Exemplo da carta ' + c.num + '">') +
+    (noPapel() ? "" : btn("por", "Entrar na fila", "btn-primary small", 'data-v="' + c.id + '"')) + '</div></div>';
+}
+function votosHtml(s) {
+  const v = Object.values(s || {}), cima = v.filter(x => x < 0).length, baixo = v.length - cima;
+  return v.length ? '<span class="votos">' + (cima ? '<span class="voto" aria-label="' + cima + ' acham que é menor">▲ ' + cima + '</span>' : "") + (baixo ? '<span class="voto" aria-label="' + baixo + ' acham que é maior">▼ ' + baixo + '</span>' : "") + '</span>' : "";
+}
+function filaHtml(j) {
+  const n = j.fila.length;
+  return '<div class="ponta">▲ Mais perto do 1</div><div class="fila" id="fila">' + j.fila.map((id, i) => {
+    const c = j.cartas.find(x => x.id === id), movo = possoMover(c), minha = !noPapel() && c.dono === S.voce;
+    const aberta = S.aberta === id, s = j.sugestoes[id] || {}, meu = s[S.voce];
+    const acoes = !aberta ? "" : movo
+      ? '<div class="acoes">' + btn("subir", "▲ Subir", "btn-ghost", 'data-v="' + id + '"' + (i ? "" : " disabled")) + btn("descer", "▼ Descer", "btn-ghost", 'data-v="' + id + '"' + (i < n - 1 ? "" : " disabled")) +
+        '</div>' + (minha && j.modo === "normal" ? '<div class="acoes"><input data-campo="texto" data-i="' + id + '" maxlength="' + MAX_TEXTO + '" value="' + esc(S.textos[id] ?? c.texto) + '" placeholder="Seu exemplo (opcional)" aria-label="Seu exemplo">' + btn("salvar-texto", "Salvar", "btn-ghost", 'data-v="' + id + '" style="width:auto"') + '</div>' : "")
+      : '<div class="acoes">' + btn("sugerir", "▲ Mais para cima", "btn-ghost" + (meu === -1 ? " on" : ""), 'data-v="' + id + '" data-d="-1" aria-pressed="' + (meu === -1) + '"') + btn("sugerir", "▼ Mais para baixo", "btn-ghost" + (meu === 1 ? " on" : ""), 'data-v="' + id + '" data-d="1" aria-pressed="' + (meu === 1) + '"') + '</div>';
+    return '<div class="carta' + (minha ? " minha" : "") + '" data-id="' + id + '"><div class="linha"><button class="corpo" data-act="abrir-carta" data-v="' + id + '" aria-expanded="' + aberta + '">' +
+      '<span class="n">' + (minha ? c.num : "?") + '</span><span class="t"><b>' + esc(Nome(c.dono)) + letra(j.cartas, c) + '</b>' + (c.texto ? '<span>' + esc(c.texto) + '</span>' : "") + '</span>' + votosHtml(s) +
+      (j.fechados.includes(c.dono) ? '<span class="fim">Fechou</span>' : !conectado(c.dono) ? '<span class="fim" style="color:var(--muted)">Caiu</span>' : "") + '</button>' +
+      (movo ? '<span class="pega" data-pega="' + id + '" aria-hidden="true">☰</span>' : "") + '</div>' + acoes + '</div>';
+  }).join("") + '</div><div class="ponta">▼ Mais perto do 100</div>';
+}
+function moverPara(id, fila) { // fila: ordem nova, já com a carta no lugar
+  const i = fila.indexOf(id);
+  vibrar(15);
+  jogar({ tipo: "mover", carta: id, depoisDe: i > 0 ? fila[i - 1] : null });
+}
+
+/* ===== Telas de entrada ===== */
+function telaInicio() {
+  const p = S.papel;
+  return topbar() +
+    '<div class="hero"><h1>Cem Noção</h1><p>Cada um recebe um número secreto de 1 a 100 e dá um exemplo do tema que valha aquilo. Juntos, vocês montam a fila do menor para o maior, sem dizer os números.</p></div>' +
+    (S.sessao ? '<div class="aviso"><b>Você estava na sala ' + esc(S.sessao.codigo) + '.</b><div class="row">' + btn("reconectar", "Voltar para a sala", "btn-primary small") + btn("esquecer", "Esquecer", "btn-ghost small") + '</div></div>' : "") +
+    (p && !p.jogo.fim ? '<div class="aviso"><b>Tem uma partida num celular só, na rodada ' + p.jogo.rodada + ' de ' + RODADAS + '.</b><div class="row">' + btn("p-continuar", "Continuar", "btn-primary small") + btn("pedir-apagar", "Apagar", "btn-ghost small") + '</div></div>' : "") +
+    '<div class="card-box"><label class="label" for="nome">Seu nome</label><input id="nome" data-campo="nome" maxlength="16" autocomplete="nickname" value="' + esc(S.nome) + '" placeholder="Como te chamam na roda"></div>' +
+    '<div class="card-box"><label class="label" for="codigo">Entrar numa sala</label><input id="codigo" class="codigo" data-campo="codigo" maxlength="4" autocapitalize="characters" autocomplete="off" value="' + esc(S.codigoDigitado) + '" placeholder="ABCD">' + btn("entrar", "Entrar") + '<span class="small muted center">Ou leia o QR code no celular de quem criou a sala.</span></div>' +
+    '<div class="divisor">ou</div>' + btn("criar", S.ocupado ? "Criando…" : "Criar uma sala", "btn-ghost", S.ocupado ? "disabled" : "") +
+    btn("papel-novo", "Jogar com um celular só", "btn-ghost") + btn("regras", "Como jogar", "btn-ghost");
+}
+function telaConectando() {
+  return topbar() + '<div class="card-box center"><b>Entrando na sala ' + esc(S.sessao.codigo) + '…</b><span class="small muted">Se demorar, confira a internet.</span></div>' + btn("esquecer", "Desistir", "btn-ghost small");
+}
+function linkSala() { return location.origin + location.pathname + "?sala=" + S.estado.codigo; }
+function resumoMesa(n) {
+  const cada = cartasPorPessoa(n), total = cada * n;
+  return plural(cada, "carta", "cartas") + " por pessoa, " + total + " na fila, " + vidasPara(total) + " vidas e " + RODADAS + " rodadas.";
+}
+function telaEspera() {
+  const st = S.estado, n = st.jogadores.length, manda = souCriador();
+  const pessoas = st.jogadores.map(p => '<div class="pessoa"><span class="dot' + (p.conectado ? " on" : "") + '"></span><span class="nome">' + esc(p.nome) + (p.id === S.voce ? " (você)" : "") + '</span>' +
+    (p.id === st.criador ? '<span class="tag">criou a sala</span>' : manda ? '<button class="icon-btn" data-act="remover" data-v="' + p.id + '" aria-label="Tirar ' + esc(p.nome) + ' da sala">×</button>' : "") + '</div>').join("");
+  return topbar() + avisoCriador() +
+    '<div class="card-box center"><div class="label">Código da sala</div><div class="codigo-grande">' + esc(st.codigo) + '</div><div class="qr" id="qr" role="img" aria-label="QR code para entrar na sala"></div>' + btn("compartilhar", "Mandar o link", "btn-ghost small") + '</div>' +
+    '<div class="card-box"><div class="label">Na sala: ' + n + ' de ' + MAX_JOGADORES + '</div><div class="pessoas">' + pessoas + '</div>' + (n >= MIN_JOGADORES ? '<span class="small muted">' + resumoMesa(n) + '</span>' : "") + '</div>' +
+    (manda ? blocoOpcoes(st) + btn("comecar", n < MIN_JOGADORES ? "Esperando mais gente" : "Todos chegaram: começar", "btn-primary", n < MIN_JOGADORES ? "disabled" : "")
+      : '<div class="card-box center"><span class="muted">Modo <b>' + MODOS[st.modo][0] + '</b>, números <b>' + NIVEIS[st.nivel][0].toLowerCase() + '</b>. Esperando ' + esc(nomeDe(st.criador)) + ' começar.</span></div>');
+}
+function avisoCriador() {
+  const st = S.estado;
+  if (souCriador() || conectado(st.criador)) return "";
+  return '<div class="aviso"><b>' + esc(nomeDe(st.criador)) + ', que comanda a sala, caiu.</b>' + btn("assumir", "Assumir o comando", "btn-ghost small") + '</div>';
+}
+
+/* ===== Partida ===== */
+function blocoFila(j) {
+  const donos = [...new Set(j.cartas.map(c => c.dono))], minhas = j.cartas.filter(c => c.dono === S.voce);
+  const fora = minhas.filter(c => !j.fila.includes(c.id)).sort((a, b) => a.num - b.num);
+  const jogo = minhas.length > 0, fechei = j.fechados.includes(S.voce);
+  const pensando = donos.filter(p => j.cartas.some(c => c.dono === p && !j.fila.includes(c.id)));
+  const caidos = souCriador() ? donos.filter(p => !conectado(p)) : [];
+  let html = cabeca(j, j.vidas);
+  if (!jogo) html += '<div class="dica">Você chegou no meio da rodada. Ajude na conversa: suas cartas vêm na próxima.</div>';
+  html += fora.map(c => cartaSegredo(c, j)).join("");
+  if (fora.length && !j.fila.length) html += '<div class="dica">Não diga o número nem dê pistas como "passei da metade".' + (j.modo === "extremo" ? " Façam as cenas uma pessoa por vez." : "") + '</div>';
+  // Explica como mexer na fila só enquanto ela está começando.
+  if (j.fila.length) {
+    if (jogo && !fora.length && !fechei) {
+      const v = minhas.flatMap(c => Object.values(j.sugestoes[c.id] || {}));
+      html += '<div class="dica">' + (v.length ? "A turma sugeriu mudar " + (minhas.length > 1 ? "uma carta sua" : "a sua carta") + ": veja as setas ▲▼ nela. Quem decide é você." : "Arraste " + (minhas.length > 1 ? "suas cartas" : "sua carta") + " pelo ☰ até o lugar certo. Toque na carta de alguém para sugerir uma mudança.") + '</div>';
+    }
+    html += filaHtml(j);
+  }
+  if (pensando.length) html += '<div class="card-box"><div class="label">Ainda fora da fila</div><div class="falta">' + pensando.map(p => '<span>' + esc(Nome(p)) + '</span>').join("") + '</div></div>';
+  html += caidos.map(p => {
+    const naFila = !pensando.includes(p), ok = j.fechados.includes(p);
+    return ok ? "" : '<div class="aviso"><b>' + esc(nomeDe(p)) + ' caiu.</b><span class="small">' + (naFila ? "Você pode mover a carta e fechar no lugar dessa pessoa." : "Espere voltar, ou sigam sem as cartas dela nesta rodada.") + '</span><div class="row">' +
+      (naFila ? btn("fechar-por", "Fechar no lugar", "btn-ghost small", 'data-v="' + p + '"') : "") + btn("dispensar", "Jogar sem essa pessoa", "btn-ghost small", 'data-v="' + p + '"') + '</div></div>';
+  }).join("");
+  if (!j.fila.length || souCriador()) html += trocaTema(j);
+  if (souCriador()) html += btn("pedir-encerrar", "Encerrar a partida", "btn-ghost small");
+  if (jogo && !fora.length) {
+    const faltam = donos.filter(p => !j.fechados.includes(p));
+    html += '<div class="rodape">' + (fechei ? btn("reabrir", "Fechado. Faltam: " + esc(lista(faltam.map(Nome))) , "btn-ok") : btn("fechar", minhas.length > 1 ? "Fechar meus lugares" : "Fechar meu lugar")) + '</div>';
+  }
+  return html;
+}
+function blocoRevelado(j) {
+  const h = j.hist[j.hist.length - 1], r = S.revela;
+  const vista = i => !r || i < r.n;
+  let html = cabeca(j, r ? h.vidasAntes : h.vidasDepois);
+  if (!r) {
+    const n = h.fora.length, ganhou = h.vidasDepois > h.vidasAntes;
+    html += '<div class="banner' + (n ? "" : " ok") + '"><b>' + (n ? plural(n, "carta fora do lugar", "cartas fora do lugar") : "Fila perfeita!") + '</b>' +
+      (n ? (h.vidasDepois ? "A turma perdeu " + plural(h.vidasAntes - h.vidasDepois, "vida", "vidas") + "." : "Acabaram as vidas.") : ganhou ? "A turma ganhou 1 vida de volta." : "Todas as vidas intactas.") + '</div>';
+  }
+  html += '<div class="ponta">▲ Mais perto do 1</div><div class="fila">' + h.cartas.map((c, i) => {
+    const fora = !r && h.fora.includes(c.id);
+    return '<div class="carta' + (fora ? " fora" : "") + (r && i === r.n - 1 ? " virada" : "") + '"><div class="corpo"><span class="n">' + (vista(i) ? c.num : "?") + '</span><span class="t"><b>' + esc(Nome(c.dono)) + letra(h.cartas, c) + '</b>' + (c.texto ? '<span>' + esc(c.texto) + '</span>' : "") + '</span>' + (fora ? '<span class="fim">fora do lugar</span>' : "") + '</div></div>';
+  }).join("") + '</div><div class="ponta">▼ Mais perto do 100</div>';
+  html += r ? btn("pular-revelacao", "Mostrar tudo", "btn-ghost") : '<div class="rodape">' + btn("proxima", j.vidas <= 0 || j.rodada >= RODADAS ? "Ver o resultado" : "Próxima rodada") + '</div>';
+  if (r && r.conta > 0) html += '<div class="contagem" aria-hidden="true">' + r.conta + '</div>';
+  return html;
+}
+function telaFim(j) {
+  const f = j.fim, perfeitas = j.hist.filter(h => !h.fora.length).length;
+  const titulo = f.venceu ? "Vocês venceram!" : f.motivo === "vidas" ? "Acabaram as vidas" : "Partida encerrada";
+  const frase = f.venceu ? (perfeitas === RODADAS ? "Cinco filas perfeitas. Vocês dividem o mesmo cérebro." : "Vocês têm noção, sim.") : f.motivo === "vidas" ? "Vocês chegaram à rodada " + j.rodada + " de " + RODADAS + ". Cem noção nenhuma." : "";
+  return topbar() + '<div class="win"><h1>' + titulo + '</h1><p>' + frase + '</p><p class="muted">' + plural(perfeitas, "fila perfeita", "filas perfeitas") + ' em ' + plural(j.hist.length, "rodada", "rodadas") + '.</p></div>' + historico(j, true) +
+    (noPapel() ? btn("p-de-novo", "Jogar de novo") + btn("p-pessoas", "Mudar pessoas ou modo", "btn-ghost")
+      : souCriador() ? btn("comecar", "Jogar de novo") + btn("voltar-espera", "Voltar para a sala de espera", "btn-ghost") : avisoCriador() + '<div class="card-box center muted">Esperando ' + esc(nomeDe(S.estado.criador)) + ' começar outra partida.</div>');
+}
+function historico(j, tudo) {
+  const hs = tudo ? j.hist : j.hist.filter(h => h.rodada < j.rodada);
+  if (!hs.length) return "";
+  return '<details class="hist-box"' + (tudo ? " open" : "") + '><summary>' + (tudo ? "As filas da partida" : "Rodadas anteriores") + '</summary>' + hs.map(h => '<div class="hi"><b>' + h.rodada + '. ' + esc(h.tema.texto) + '</b>' +
+    h.cartas.map(c => '<div' + (h.fora.includes(c.id) ? ' class="x"' : "") + '><b>' + c.num + '</b><span>' + esc(Nome(c.dono)) + (c.texto ? ": " + esc(c.texto) : "") + '</span></div>').join("") + '</div>').join("") + '</details>';
+}
+function telaJogo() {
+  const j = S.estado.jogo;
+  if (j.fim) return telaFim(j);
+  return topbar() + avisoCriador() + (j.fase === "fila" ? blocoFila(j) : blocoRevelado(j)) + (S.revela ? "" : historico(j));
+}
+
+/* ===== Um celular só ===== */
+function nomesPrep() {
+  return [...new Map(S.prepNomes.split(/\n|,/).map(n => n.replace(/\s+/g, " ").trim().slice(0, 16)).filter(Boolean).map(n => [n.toLowerCase(), n])).values()];
+}
+function infoNomes(n) { return n < MIN_JOGADORES ? "Coloque pelo menos " + MIN_JOGADORES + " pessoas." : n > MAX_JOGADORES ? "O máximo é " + MAX_JOGADORES + " pessoas." : plural(n, "pessoa", "pessoas") + ": " + resumoMesa(n); }
+const nomesOk = n => n >= MIN_JOGADORES && n <= MAX_JOGADORES;
+function telaPapelPrep() {
+  const n = nomesPrep().length;
+  return topbar() + '<div class="tema"><h2>Um celular só</h2></div><p class="muted">Cada pessoa olha seu número escondido e passa o celular. Depois ele fica no meio da mesa, e a turma arrasta as cartas. Funciona sem internet.</p>' +
+    '<div class="card-box"><label class="label" for="nomes">Quem vai jogar (um nome por linha)</label><textarea id="nomes" data-campo="nomes" placeholder="Ana&#10;Beto&#10;Carla">' + esc(S.prepNomes) + '</textarea><span class="small muted" id="info-nomes">' + infoNomes(n) + '</span></div>' +
+    blocoOpcoes(S.op) + btn("p-comecar", "Começar", "btn-primary", nomesOk(n) ? "" : "disabled");
+}
+function novaPapel(nomes) {
+  const jogo = novoJogo(nomes.map((_, i) => "p" + i), { ...S.op, tema: sortear(S.op) });
+  S.papel = { nomes, jogo, vez: 0, mostra: false, olhar: null };
+  S.tela = "papel"; salvarPapel(); mudou(null, jogo); manterTelaAcesa();
+}
+function telaPapel() {
+  const p = S.papel, j = p.jogo;
+  if (j.fim) return telaFim(j);
+  if (j.fase === "revelado") return topbar() + blocoRevelado(j) + (S.revela ? "" : historico(j));
+  const passando = p.vez < j.pids.length, pid = p.olhar || (passando ? j.pids[p.vez] : null);
+  if (pid) {
+    const nome = esc(nomeDe(pid)), prox = j.pids[p.vez + 1];
+    if (!p.mostra) return topbar() + cabeca(j, j.vidas) + '<div class="capa"><div>Passe o celular para</div><div class="who">' + nome + '</div><div class="muted">Só ' + nome + ' olha a tela agora.</div>' + btn("p-mostrar", "Sou eu: ver meu número") + (p.olhar ? btn("p-esconder", "Voltar para a fila", "btn-ghost small") : "") + '</div>' + (!p.olhar && !p.vez ? trocaTema(j) : "");
+    return topbar() + cabeca(j, j.vidas) + j.cartas.filter(c => c.dono === pid).sort((a, b) => a.num - b.num).map(c => cartaSegredo(c, j)).join("") +
+      '<div class="dica">Decore o número. ' + (j.modo === "extremo" ? "A cena fica para depois, quando todos já tiverem visto o seu." : "Escreva o exemplo aqui, ou guarde para dizer em voz alta depois.") + '</div>' +
+      btn("p-esconder", p.olhar ? "Esconder e voltar para a fila" : prox ? "Esconder e passar para " + esc(nomeDe(prox)) : "Esconder e montar a fila");
+  }
+  return topbar() + cabeca(j, j.vidas) + '<div class="dica">Celular no meio da mesa. ' + (j.modo === "extremo" ? "Cada um faz a sua cena" : "Cada um diz o seu exemplo") + ', e a turma arrasta as cartas pelo ☰, da menor para a maior.</div>' + filaHtml(j) +
+    '<details class="hist-box"><summary>Esqueci meu número</summary><div class="chips" style="margin-top:10px">' + j.pids.map(x => '<button class="chip" data-act="p-olhar" data-v="' + x + '">' + esc(nomeDe(x)) + '</button>').join("") + '</div></details>' +
+    trocaTema(j) + btn("pedir-encerrar", "Encerrar a partida", "btn-ghost small") + historico(j) +
+    '<div class="rodape">' + btn("p-revelar", "Todos concordam: revelar") + '</div>';
+}
+
+/* ===== Regras ===== */
+const PASSOS = [
+  ["Número secreto", "Todo mundo recebe um número de 1 a 100 e vê o mesmo tema, com o que vale 1 e o que vale 100. Ninguém pode dizer o número, nem dar pistas como \"passei da metade\"."],
+  ["Dê um exemplo", "Diga em voz alta algo do tema que valha o seu número. Em \"Mensagem para mandar no grupo errado\", 6 pode ser \"bom dia com girassol\" e 94, \"print falando mal do próprio grupo\"."],
+  ["Montem a fila", "Cada um arrasta a própria carta para o lugar que acha certo, do menor para o maior. Discorda de alguém? Converse, ou toque na carta da pessoa e sugira mais para cima ou mais para baixo."],
+  ["Fechem e revelem", "Toque em Fechar meu lugar quando concordar com a fila. Se alguém mover uma carta, todos fecham de novo. Quando todos fecham, os números aparecem um a um."],
+  ["Vidas", "Cada carta fora do lugar custa 1 vida. Fila perfeita devolve 1. A turma vence se chegar ao fim da rodada 5 com pelo menos 1 vida. Quanto mais cartas na fila, mais vidas no começo."],
+  ["Modo Extremo", "Sem explicar: o tema pede uma cena, como dizer \"oi\" ou dar uma risada, e você atua no nível do seu número. A turma decide quanto valeu cada atuação."],
+  ["Um celular só", "Cada pessoa olha seu número escondido e passa o celular. No fim ele fica no meio da mesa, a turma arrasta as cartas e revela junto. Funciona sem internet."]
+];
+function folhaRegras() {
+  if (S.regras == null) return "";
+  const k = S.regras, [t, txt] = PASSOS[k], ult = k === PASSOS.length - 1;
+  return '<div class="sheet-bg" data-act="regras-fechar"><div class="sheet" role="dialog" aria-modal="true" aria-label="Como jogar" data-stop="1"><div class="cab"><h2>' + t + '</h2><button class="icon-btn" data-act="regras-fechar" aria-label="Fechar">×</button></div><p>' + esc(txt) + '</p>' +
+    '<div class="dots" aria-label="Passo ' + (k + 1) + ' de ' + PASSOS.length + '">' + PASSOS.map((_, i) => '<i class="' + (i === k ? "on" : "") + '"></i>').join("") + '</div>' +
+    '<div class="row">' + (k ? btn("regras-prev", "Voltar", "btn-ghost") : "") + (ult ? btn("regras-fechar", "Entendi") : btn("regras-next", "Próximo")) + '</div></div></div>';
+}
+
+/* ===== Render ===== */
+const app = document.getElementById("app");
+let arrasto = null; // { id, el, adiado }
+function render() {
+  if (arrasto) { arrasto.adiado = true; return; } // não redesenha embaixo do dedo
+  const ae = document.activeElement, foco = ae && ae.dataset && ae.dataset.campo ? { c: ae.dataset.campo, i: ae.dataset.i, pos: ae.selectionStart } : null;
+  const abertos = [...app.querySelectorAll("details.hist-box")].map(d => [d.querySelector("summary").textContent, d.open]);
+  const antes = new Map([...app.querySelectorAll("#fila [data-id]")].map(e => [e.dataset.id, e.getBoundingClientRect().top]));
+  const j = jogoAtual();
+  document.documentElement.dataset.modo = j ? j.modo : S.estado || S.tela ? opcoes().modo : "normal";
+  app.innerHTML = (S.tela === "papel-prep" ? telaPapelPrep() : S.tela === "papel" ? telaPapel() : !S.sessao || (!S.estado && S.conexao === "off" && !tentativas) ? telaInicio() : !S.estado ? telaConectando() : S.estado.fase === "espera" ? telaEspera() : telaJogo()) +
+    folhaRegras() + (S.sessao && S.estado && S.conexao !== "on" ? '<div class="conexao" role="status">Reconectando…</div>' : "");
+  app.querySelectorAll("details.hist-box").forEach(d => { const a = abertos.find(x => x[0] === d.querySelector("summary").textContent); if (a) d.open = a[1]; });
+  if (foco) {
+    const el = app.querySelector('[data-campo="' + foco.c + '"]' + (foco.i != null ? '[data-i="' + foco.i + '"]' : ""));
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(foco.pos, foco.pos); } catch {} }
+  }
+  // As cartas deslizam até o lugar novo, para dar para acompanhar quem mexeu.
+  if (antes.size && !semAnimacao()) app.querySelectorAll("#fila [data-id]").forEach(e => {
+    const a = antes.get(e.dataset.id), d = a == null ? 0 : a - e.getBoundingClientRect().top;
+    if (Math.abs(d) > 4 && Math.abs(d) < 900) e.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 220, easing: "ease-out" });
+  });
+  const qr = document.getElementById("qr");
+  if (qr && window.QRCode) new QRCode(qr, { text: linkSala(), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  document.title = S.estado ? "Cem Noção · " + S.estado.codigo : "Cem Noção · Um Jogo Casual";
+  falar(j);
+}
+// Leitor de tela: diz só o que mudou de importante, não a tela toda.
+let falado = "";
+function falar(j) {
+  let t = "";
+  if (j && j.fase === "revelado" && !S.revela && !j.fim) { const n = j.hist[j.hist.length - 1].fora.length; t = n ? plural(n, "carta fora do lugar", "cartas fora do lugar") : "Fila perfeita!"; }
+  else if (j && j.fase === "fila") t = "Rodada " + j.rodada + ". " + j.tema.texto;
+  if (t !== falado) { falado = t; document.getElementById("falar").textContent = t; }
+}
+
+/* ===== Arrastar ===== */
+// Só as cartas vizinhas andam no DOM; a carta na mão fica parada nele, senão o celular perde o toque.
+app.addEventListener("pointerdown", e => {
+  const pega = e.target.closest("[data-pega]");
+  if (!pega || arrasto || e.button) return;
+  e.preventDefault();
+  const el = pega.closest("[data-id]");
+  arrasto = { id: el.dataset.id, el, ponteiro: e.pointerId, y: e.clientY, y0: e.clientY, adiado: false, quadro: 0 };
+  el.classList.add("arrasto"); vibrar(15);
+  arrasto.quadro = requestAnimationFrame(rolar);
+});
+function encaixar() {
+  const { el, y } = arrasto, meio = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+  let v;
+  while ((v = el.previousElementSibling) && y < meio(v)) el.after(v);
+  while ((v = el.nextElementSibling) && y > meio(v)) el.before(v);
+}
+// Perto da borda da tela, a página rola sozinha.
+function rolar() {
+  if (!arrasto) return;
+  const { y, y0 } = arrasto, cima = 90, baixo = innerHeight - 130;
+  const d = y < cima && y < y0 - 8 ? y - cima : y > baixo && y > y0 + 8 ? y - baixo : 0;
+  if (d) { scrollBy(0, d / 7); encaixar(); }
+  arrasto.quadro = requestAnimationFrame(rolar);
+}
+document.addEventListener("pointermove", e => { if (arrasto && e.pointerId === arrasto.ponteiro) { arrasto.y = e.clientY; encaixar(); } });
+function soltar(e) {
+  if (!arrasto || e.pointerId !== arrasto.ponteiro) return;
+  const { id, el, quadro } = arrasto;
+  cancelAnimationFrame(quadro); el.classList.remove("arrasto");
+  const ordem = [...document.querySelectorAll("#fila [data-id]")].map(x => x.dataset.id);
+  arrasto = null;
+  const j = jogoAtual();
+  // A vizinha pode ter saído da fila enquanto eu arrastava: aí só redesenha.
+  if (e.type === "pointerup" && j && j.fase === "fila" && j.fila.includes(id)) {
+    const i = ordem.indexOf(id), viz = ordem.slice(0, i).reverse().find(x => j.fila.includes(x));
+    const atual = j.fila[j.fila.indexOf(id) - 1];
+    if (viz !== atual) {
+      const fila = j.fila.filter(x => x !== id);
+      fila.splice(viz ? fila.indexOf(viz) + 1 : 0, 0, id);
+      if (!noPapel()) j.fila = fila; // mostra já no lugar; o servidor confirma em seguida
+      moverPara(id, fila);
+    }
+  }
+  render();
+}
+document.addEventListener("pointerup", soltar);
+document.addEventListener("pointercancel", soltar);
+
+/* ===== Ações ===== */
+document.addEventListener("input", e => {
+  const c = e.target.dataset.campo, v = e.target.value;
+  if (c === "nome") { S.nome = v; gravar("cemnocao-nome", v); }
+  if (c === "codigo") e.target.value = S.codigoDigitado = v.toUpperCase().replace(/[^A-Z]/g, "");
+  if (c === "texto") S.textos[e.target.dataset.i] = v;
+  if (c && c.startsWith("pr-")) S.proprio[c.slice(3)] = v;
+  if (c === "nomes") {
+    S.prepNomes = v; gravar("cemnocao-papel-nomes", v);
+    const n = nomesPrep().length; // só o contador e o botão, para não perder o cursor
+    document.getElementById("info-nomes").textContent = infoNomes(n);
+    document.querySelector('[data-act="p-comecar"]').disabled = !nomesOk(n);
+  }
+});
+document.addEventListener("keydown", e => {
+  const c = e.target.dataset && e.target.dataset.campo;
+  if (e.key === "Enter" && c === "codigo") entrarSala();
+  if (e.key === "Enter" && c === "texto") { const b = document.querySelector('[data-act="salvar-texto"], [data-act="por"][data-v="' + e.target.dataset.i + '"]'); e.target.blur(); if (b && b.dataset.v === e.target.dataset.i) b.click(); }
+  if (e.key === "Escape" && (S.regras != null || S.confirmar)) { S.regras = null; S.confirmar = null; render(); }
+});
+function novoTema(tema) { S.confirmar = null; S.escrever = false; jogar({ tipo: "tema", tema }, true); }
+document.addEventListener("click", e => {
+  const alvo = e.target.closest("[data-act]");
+  if (!alvo || alvo.disabled) return;
+  if (alvo.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
+  const act = alvo.dataset.act, v = alvo.dataset.v, j = jogoAtual(), p = S.papel;
+  switch (act) {
+    case "home": location.href = "../"; return;
+    case "regras": S.regras = 0; break;
+    case "regras-next": S.regras++; break;
+    case "regras-prev": S.regras--; break;
+    case "regras-fechar": S.regras = null; break;
+    case "cancelar": S.confirmar = null; break;
+    case "op-modo": mudarOpcoes({ modo: v }); return;
+    case "op-nivel": mudarOpcoes({ nivel: v }); return;
+    case "cat": {
+      const cs = opcoes().cats, novo = v === "*" ? [] : cs.includes(v) ? cs.filter(c => c !== v) : [...cs, v];
+      mudarOpcoes({ cats: novo.length === TODAS_CATS.length ? [] : novo }); return;
+    }
+    case "criar": criarSala(); return;
+    case "entrar": entrarSala(); return;
+    case "reconectar": S.erro = ""; tentativas = 0; conectar(); return;
+    case "esquecer": esquecerSala(""); return;
+    case "pedir-sair": S.confirmar = "sair"; topo(); break;
+    case "sair":
+      if (S.estado && !souCriador() && S.estado.fase === "espera") { enviar({ t: "sair" }); esquecerSala(""); return; }
+      saindo = true; if (ws) ws.close(); // a sessão fica guardada para voltar depois
+      location.href = "../"; return;
+    case "compartilhar":
+      if (navigator.share) navigator.share({ title: "Cem Noção", text: "Entra na sala " + S.estado.codigo + " do Cem Noção", url: linkSala() }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(linkSala()).then(() => { alvo.textContent = "Link copiado"; }).catch(() => {});
+      return;
+    case "remover": enviar({ t: "remover", pid: v }); return;
+    case "assumir": enviar({ t: "assumir" }); return;
+    case "comecar": enviar({ t: "comecar", tema: sortear(S.estado, j ? j.usados : []) }); return;
+    case "voltar-espera": enviar({ t: "voltarEspera" }); return;
+    // Rodada
+    case "por": jogar({ tipo: "mover", carta: v, depoisDe: "fim", texto: S.textos[v] || "" }); vibrar(40); return;
+    case "abrir-carta": S.aberta = S.aberta === v ? null : v; break;
+    case "sugerir": jogar({ tipo: "sugerir", carta: v, dir: +alvo.dataset.d }); S.aberta = null; break;
+    case "subir": case "descer": {
+      const fila = j.fila.slice(), i = fila.indexOf(v), k = act === "subir" ? i - 1 : i + 1;
+      if (k < 0 || k >= fila.length) return;
+      [fila[i], fila[k]] = [fila[k], fila[i]]; moverPara(v, fila); return;
+    }
+    case "salvar-texto": S.aberta = null; jogar({ tipo: "texto", carta: v, texto: S.textos[v] ?? j.cartas.find(c => c.id === v).texto }); break;
+    case "fechar": vibrar(40); jogar({ tipo: "fechar" }); return;
+    case "reabrir": jogar({ tipo: "abrir" }); return;
+    case "fechar-por": jogar({ tipo: "fechar", por: v }); return;
+    case "dispensar": jogar({ tipo: "dispensar", alvo: v }); return;
+    case "pedir-tema":
+      if (j.fila.length) { S.confirmar = "tema"; topo(); break; }
+      novoTema(sortear(opcoes(), j.usados)); return;
+    case "tema": novoTema(sortear(opcoes(), j.usados)); return;
+    case "escrever": S.escrever = true; render(); document.getElementById("pr-texto").focus(); return;
+    case "escrever-fechar": S.escrever = false; S.erro = ""; break;
+    case "usar-proprio":
+      try { const t = limparTema({ texto: S.proprio.texto, pontas: [S.proprio.um, S.proprio.cem] }); S.proprio = { texto: "", um: "", cem: "" }; novoTema(t); return; }
+      catch (x) { S.erro = x.message; topo(); break; }
+    case "pular-revelacao": pararRevelacao(); break;
+    case "proxima": jogar({ tipo: "proxima", tema: sortear(opcoes(), j.usados) }, true); return;
+    case "pedir-encerrar": S.confirmar = "encerrar"; topo(); break;
+    case "encerrar": S.confirmar = null; jogar({ tipo: "encerrar" }); return;
+    // Um celular só
+    case "papel-novo": S.erro = ""; S.tela = "papel-prep"; topo(); break;
+    case "papel-sair": S.tela = null; S.erro = ""; S.confirmar = null; pararRevelacao(); if (p) { p.mostra = false; salvarPapel(); } liberarTela(); topo(); break;
+    case "p-continuar": S.tela = "papel"; p.mostra = false; manterTelaAcesa(); topo(); break;
+    case "pedir-apagar": S.confirmar = "apagar"; topo(); break;
+    case "p-apagar": S.confirmar = null; S.papel = null; salvarPapel(); break;
+    case "p-comecar": S.erro = ""; novaPapel(nomesPrep()); topo(); break;
+    case "p-de-novo": novaPapel(p.nomes); topo(); break;
+    case "p-pessoas": S.prepNomes = p.nomes.join("\n"); S.tela = "papel-prep"; topo(); break;
+    case "p-mostrar": p.mostra = true; salvarPapel(); topo(); break;
+    case "p-olhar": p.olhar = v; p.mostra = false; salvarPapel(); topo(); break;
+    case "p-esconder": {
+      const pid = p.olhar || j.pids[p.vez];
+      if (p.mostra) for (const c of j.cartas.filter(c => c.dono === pid)) {
+        if (!j.fila.includes(c.id)) agir(j, null, { tipo: "mover", carta: c.id, depoisDe: "fim" }, { local: true });
+        if (j.modo === "normal" && S.textos[c.id] != null) agir(j, null, { tipo: "texto", carta: c.id, texto: S.textos[c.id] }, { local: true });
+      }
+      if (p.olhar) p.olhar = null; else p.vez++;
+      p.mostra = false; salvarPapel(); vibrar(40); topo(); break;
+    }
+    case "p-revelar": jogar({ tipo: "revelar" }, true); return;
+  }
+  render();
+});
+
+render();
+if (S.sessao && (!S.codigoDigitado || S.codigoDigitado === S.sessao.codigo)) conectar();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+}
+</script>
+</body>
+</html>

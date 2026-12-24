@@ -89,6 +89,18 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 - Um celular só: o celular fica no meio da roda e toca para todos; quem contesta escolhe o lugar no mesmo celular.
 - Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: pasta `musicas/`. Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
 
+### Cem Noção
+Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100, o dono dá um exemplo do tema que valha aquilo e a turma monta uma fila só, do menor para o maior.
+
+- Cada um no seu celular: a fila aparece igual para todos e cada pessoa arrasta só as próprias cartas. Nas dos outros, dá para sugerir "mais para cima" ou "mais para baixo". Quando todos fecham o lugar, os números aparecem um a um. Mover uma carta reabre todo mundo.
+- 5 rodadas. Cada carta fora do lugar custa 1 vida (conta o mínimo de cartas que precisariam sair para a fila ficar certa); fila perfeita devolve 1. Chegou ao fim com vida, a turma vence.
+- Cartas por pessoa: 3 com 2 pessoas, 2 com 3 ou 4, 1 com 5 ou mais. As vidas vão de 3 (5 cartas) a 11 (10 cartas), calibradas por simulação.
+- Modo Normal: 200 temas em 5 categorias. Modo Extremo: 32 temas em que a pessoa faz a cena em vez de dar um exemplo. Também dá para escrever um tema na hora.
+- Números folgados (5 ou mais de distância) ou apertados (podem ser vizinhos).
+- Quem criou a sala pode mover, fechar ou jogar sem quem caiu.
+- Um celular só (sem internet): cada um olha seu número e passa o celular; depois a turma arrasta tudo junto.
+- Página: `cemnocao/index.html`. Regras: `cemnocao/regras.js` (usadas pela página e pelo servidor). Temas: `cemnocao/temas.js` (`"categoria|tema|o que vale 1|o que vale 100"`; acrescentar no fim). Servidor das salas: pasta `servidor-cemnocao/` (Worker `cemnocao-salas`, 19 testes das regras).
+
 ## Arquivos
 
 | Arquivo | Para quê |
@@ -114,6 +126,10 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 | `vitrola/index.html` | A Vitrola (telas do jogo e toca-discos; fala com o servidor das salas) |
 | `vitrola/regras.js` | Regras da Vitrola, as mesmas na página e no servidor |
 | `servidor-vitrola/` | Worker da Cloudflare com as salas da Vitrola (Durable Objects) e os testes das regras |
+| `cemnocao/index.html` | O Cem Noção (telas do jogo; fala com o servidor das salas) |
+| `cemnocao/regras.js` | Regras do Cem Noção, as mesmas na página e no servidor |
+| `cemnocao/temas.js` | Banco de temas do Cem Noção |
+| `servidor-cemnocao/` | Worker da Cloudflare com as salas do Cem Noção (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -212,4 +228,14 @@ npm install
 npm test                  # regras do jogo (vitrola/regras.js)
 npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
 npx wrangler deploy       # publica o Worker vitrola-salas
+```
+
+## Servidor das salas (Cem Noção)
+
+```bash
+cd servidor-cemnocao
+npm install
+npm test                  # regras do jogo (cemnocao/regras.js)
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker cemnocao-salas
 ```
