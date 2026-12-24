@@ -1,14 +1,14 @@
 {
   "name": "Um Jogo Casual",
   "short_name": "Jogo Casual",
-  "description": "Jogos para a turma jogar na mesma sala. Começando pelo Pabla: cantarole a música sem palavras.",
+  "description": "Jogos casuais para a turma reunida na mesma sala, cada um no seu celular ou passando um só.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F2FA",
-  "theme_color": "#E8336D",
+  "background_color": "#06070F",
+  "theme_color": "#06070F",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

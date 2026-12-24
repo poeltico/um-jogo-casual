@@ -17,7 +17,8 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <title>Um Jogo Casual</title>
-<meta name="theme-color" content="#E8336D">
+<meta name="description" content="Jogos casuais para a turma reunida na mesma sala, cada um no seu celular ou passando um só.">
+<meta name="theme-color" content="#06070F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
@@ -104,23 +105,6 @@ textarea { resize: vertical; min-height: 48px; }
 .tip { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
 .tip b { color: var(--accent); }
 .tip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
-
-/* Menu */
-.hello h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; }
-.game-card { background: var(--surface); border-radius: 22px; border: 1.5px solid var(--line); overflow: hidden; }
-.game-head { display: flex; gap: 14px; align-items: center; padding: 16px; width: 100%; text-align: left; }
-.logo { width: 64px; height: 64px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; flex: none; }
-.logo svg { width: 44px; height: 44px; }
-.game-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
-.game-head .chev { margin-left: auto; font-size: 20px; transition: transform .2s; }
-.game-card.open .chev { transform: rotate(180deg); }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
-.fact { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
-.fact .v { font-weight: 700; }
-.fact.wide { grid-column: 1 / -1; }
-.game-actions { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
-.soon { border: 1.5px dashed var(--line); border-radius: 22px; padding: 16px; color: var(--muted); }
-.resume { background: var(--accent-soft); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 
 /* Preparação */
 .section { display: flex; flex-direction: column; gap: 10px; }
@@ -251,13 +235,16 @@ a.btn { text-decoration: none; color: inherit; }
 .blitz-score { display: flex; flex-direction: column; align-items: flex-start; }
 .confirm { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 
 <div id="app"></div>
 <script src="catalogo.js"></script>
 <script src="letras.js"></script>
+<script src="home.js"></script>
 
 <script>
 /* ===== Pacote Base de músicas =====
@@ -790,82 +777,59 @@ const LOGO_VITROLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21
 
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
-   "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve. */
+   "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve.
+   "tom" é a cor do cartão; "pessoas" ("2 a 5", "4 ou mais") alimenta o filtro e "sub" diz se é cada um no seu celular ou um só.
+   O desenho da página inicial fica em home.js e home.css. */
 const JOGOS = [
   {
-    id: "pabla", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
+    id: "pabla", tom: "#E8336D", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
     resumo: "Cantarole uma música sem palavras e faça seu time adivinhar.",
     pessoas: "4 ou mais", idade: "10+", tipo: "Festa, música", duracao: "20 a 40 min",
     acao: "preparar", tutorial: "tutorial"
   },
   {
-    id: "zodiac", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
+    id: "zodiac", tom: "#2A35B8", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
     resumo: "Acendam juntos cinco constelações sem ver as próprias cartas, só com dicas dos outros.",
     pessoas: "2 a 5", idade: "8+", tipo: "Cooperativo, cartas", duracao: "25 a 40 min",
     acao: "zodiac"
   },
   {
-    id: "lies", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "lies", tom: "#6C5AD0", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Missões secretas com espiões infiltrados. Descubra quem está sabotando, ou sabote sem ser pego.",
     pessoas: "5 a 10", idade: "10+", tipo: "Dedução, blefe", duracao: "20 a 30 min",
     acao: "abrir-lies"
   },
   {
-    id: "esquenta", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
+    id: "esquenta", tom: "#E9483F", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
     resumo: "Descubra a ação secreta só pelo barulho da galera: gritaria é quente, vaia é frio.",
     pessoas: "4 ou mais", idade: "6+", tipo: "Festa, movimento", duracao: "15 a 30 min",
     acao: "abrir-esquenta"
   },
   {
-    id: "escadinha", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
+    id: "escadinha", tom: "#E27420", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
     resumo: "Uma pessoa ordena 5 coisas do jeito dela, do 1º ao 5º. A turma tenta adivinhar a ordem.",
     pessoas: "2 a 20", idade: "8+", tipo: "Festa, palpites", duracao: "20 a 40 min",
     acao: "abrir-escadinha"
   },
   {
-    id: "conchavo", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "conchavo", tom: "#9C3A18", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Use seus aliados secretos para tomar a cidade, finja os que não tem e duvide dos outros.",
     pessoas: "2 a 8", idade: "12+", tipo: "Blefe, cartas", duracao: "15 a 25 min",
     acao: "abrir-conchavo"
   },
   {
-    id: "vintedicas", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
+    id: "vintedicas", tom: "#0E8088", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
     resumo: "Adivinhe a pessoa, o lugar, a coisa ou a música com 20 dicas escondidas atrás de números: quanto menos dicas, mais pontos.",
     pessoas: "2 a 16", idade: "10+", tipo: "Festa, adivinhação", duracao: "20 a 40 min",
     acao: "abrir-vintedicas"
   },
   {
-    id: "vitrola", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
+    id: "vitrola", tom: "#B3134A", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
     resumo: "Ouça um trecho sem saber o nome e encaixe a música na sua linha do tempo, da mais antiga para a mais nova.",
     pessoas: "2 a 10", idade: "10+", tipo: "Música, linha do tempo", duracao: "20 a 40 min",
     acao: "abrir-vitrola"
   }
 ];
-
-function cartaoJogo(j) {
-  const aberto = S.open === j.id;
-  return '<div class="game-card' + (aberto ? " open" : "") + '">' +
-    '<button class="game-head" data-act="toggle" data-v="' + j.id + '" aria-expanded="' + aberto + '"><div class="logo"' + ((j.fundo || j.cor) ? ' style="background:' + (j.fundo || j.cor) + '"' : "") + '>' + j.logo + '</div><div><h2>' + esc(j.nome) + '</h2><span class="muted small">' + esc(j.sub) + '</span></div><span class="chev">▾</span></button>' +
-    (aberto ? '<div class="facts">' +
-      '<div class="fact wide"><div class="label">Resumo</div><div class="v">' + esc(j.resumo) + '</div></div>' +
-      '<div class="fact"><div class="label">Pessoas</div><div class="v">' + esc(j.pessoas) + '</div></div>' +
-      '<div class="fact"><div class="label">Idade</div><div class="v">' + esc(j.idade) + '</div></div>' +
-      '<div class="fact"><div class="label">Tipo</div><div class="v">' + esc(j.tipo) + '</div></div>' +
-      '<div class="fact"><div class="label">Duração</div><div class="v">' + esc(j.duracao) + '</div></div>' +
-      '</div><div class="game-actions">' + (j.pronto
-        ? '<button class="btn btn-primary" data-act="' + j.acao + '">Jogar ' + esc(j.nome) + '</button>' + (j.tutorial ? '<button class="btn btn-ghost" data-act="' + j.tutorial + '">Como jogar (1 min)</button>' : "")
-        : '<span class="pill">Em breve</span>') + '</div>' : "") +
-  '</div>';
-}
-
-function telaMenu() {
-  const g = S.game;
-  const resume = g && g.winner == null ? '<div class="resume"><b>Tem uma partida de Pabla em andamento.</b><div class="row"><button class="btn btn-primary" data-act="continuar">Continuar</button><button class="btn btn-ghost" data-act="descartar">Começar nova</button></div></div>' : "";
-  return topbar("Um Jogo Casual") +
-    '<div class="hello"><h1>Bora jogar?</h1><p class="muted">Escolha um jogo. Todo mundo na mesma sala.</p></div>' + resume +
-    '<div class="section"><div class="label">Jogos · ' + JOGOS.filter(j => j.pronto).length + '</div><div class="stack">' + JOGOS.map(cartaoJogo).join("") + '</div></div>' +
-    '<div class="soon"><b>Mais jogos em breve.</b><br><span class="small">Cada jogo novo entra nesta lista.</span></div>';
-}
 
 function telaSetup() {
   const st = S.setup;
@@ -1079,8 +1043,14 @@ function folhaRegras() {
 function render() {
   store.set("pabla.screen", S.screen);
   const telas = { menu: telaMenu, setup: telaSetup, tutorial: telaTutorial, handoff: telaHandoff, card: telaCarta, sing: telaCantar, result: telaResultado, win: telaVitoria };
+  const home = !telas[S.screen] || S.screen === "menu", trocou = render.tela !== S.screen;
+  render.tela = S.screen;
+  document.body.classList.toggle("home", home);
+  document.querySelector('meta[name="theme-color"]').content = home ? "#06070F" : "#E8336D";
   document.getElementById("app").innerHTML = (telas[S.screen] || telaMenu)() + folhaRegras();
   if (S.rules) { const el = document.getElementById("r-" + S.rules); if (el) el.scrollIntoView({ block: "start" }); }
+  if (home) iniciarHome();
+  if (trocou && !location.hash) scrollTo(0, 0);
   if (S.screen === "sing") tick();
 }
 
@@ -1091,7 +1061,7 @@ document.getElementById("app").addEventListener("click", e => {
   if (el.classList.contains("sheet-bg") && e.target.closest("[data-stop]")) return;
   const a = el.dataset.act, g = S.game;
   switch (a) {
-    case "toggle": S.open = S.open === el.dataset.v ? null : el.dataset.v; break;
+    case "instalar": instalarApp(); return;
     case "preparar": S.err = ""; S.screen = "setup"; break;
     case "zodiac": location.href = "zodiac/"; return;
     case "abrir-lies": location.href = "lies/"; return;
@@ -1156,7 +1126,9 @@ document.getElementById("app").addEventListener("click", e => {
   render();
 });
 document.getElementById("app").addEventListener("input", e => {
-  const el = e.target, f = el.dataset.field; if (!f) return;
+  const el = e.target, f = el.dataset.field;
+  if (el.id === "quantos") { filtrarPessoas(+el.value); return; }
+  if (!f) return;
   if (el.dataset.team != null) S.setup.teams[+el.dataset.team][f] = el.value; else S.setup[f] = el.value;
   salvar();
   if (S.screen === "setup" && f === "players") {

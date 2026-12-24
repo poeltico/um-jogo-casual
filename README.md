@@ -93,7 +93,8 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 
 | Arquivo | Para quê |
 | --- | --- |
-| `index.html` | Home, Pabla, regras e o pacote Base de músicas |
+| `index.html` | Lista de jogos (`JOGOS`), Pabla, regras e o pacote Base de músicas |
+| `home.js`, `home.css` | Página inicial: hero com o labirinto, lista de jogos, jeitos de jogar e instalação |
 | `catalogo.js` | Pacotes do catálogo (Sertanejo 90, Pagode 90, Emo e rock 2000, MPB e rock BR, Anos 80, Pop e rock internacional 2000, Divas do pop, Boybands e girlbands, Pop rock internacional, Hits globais) |
 | `zodiac/index.html` | O Zodiac (telas do jogo; fala com o servidor das salas) |
 | `servidor/` | Worker da Cloudflare com as salas do Zodiac (Durable Objects) e os testes das regras |
