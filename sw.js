@@ -1,15 +1,17 @@
 // Service worker do Um Jogo Casual.
 // Guarda o app no aparelho para abrir sem internet (o Zodiac, o Lies, a Escadinha e o Vinte Dicas e a Vitrola em salas e o Conchavo precisam de internet; a Vitrola também precisa para tocar os trechos).
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const VERSAO = "v26";
+const VERSAO = "v27";
 const CACHE = "jogo-casual-" + VERSAO;
 const ARQUIVOS = [
   "./",
   "index.html",
   "home.css",
   "home.js",
-  "catalogo.js",
-  "letras.js",
+  "musicas/base.js",
+  "musicas/trechos.js",
+  "musicas/pacotes.js",
+  "musicas/previas.js",
   "zodiac/",
   "lies/",
   "esquenta/",
@@ -21,7 +23,6 @@ const ARQUIVOS = [
   "vintedicas/cartas.js",
   "vintedicas/cartas-musica.js",
   "vitrola/",
-  "vitrola/musicas.js",
   "vitrola/regras.js",
   "manifest.webmanifest",
   "icons/icon-192.png",

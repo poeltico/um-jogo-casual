@@ -242,187 +242,15 @@ a.btn { text-decoration: none; color: inherit; }
 <body>
 
 <div id="app"></div>
-<script src="catalogo.js"></script>
-<script src="letras.js"></script>
+<script src="musicas/base.js"></script>
+<script src="musicas/trechos.js"></script>
+<script src="musicas/pacotes.js"></script>
 <script src="home.js"></script>
 
 <script>
-/* ===== Pacote Base de músicas =====
-   Formato: [título, artista, trecho da letra (1 ou 2 frases)].
-   "normal" = Billions Club do Spotify + clássicos populares do Brasil (lista provisória, a revisar).
-   "desafio" = músicas menos óbvias, valem o dobro. */
-const PACOTE_BASE = {
-  normal: [
-    ["Blinding Lights", "The Weeknd", "I said, ooh, I'm blinded by the lights"],
-    ["Shape of You", "Ed Sheeran", "I'm in love with the shape of you"],
-    ["Someone You Loved", "Lewis Capaldi", "I let my guard down and then you pulled the rug"],
-    ["Dance Monkey", "Tones and I", "Dance for me, dance for me, dance for me, oh-oh-oh"],
-    ["Sunflower", "Post Malone e Swae Lee", "You're the sunflower"],
-    ["One Dance", "Drake", "Grips on your waist, front way, back way"],
-    ["Closer", "The Chainsmokers e Halsey", "We ain't ever getting older"],
-    ["Believer", "Imagine Dragons", "Pain! You made me a, you made me a believer"],
-    ["Perfect", "Ed Sheeran", "Baby, I'm dancing in the dark with you between my arms"],
-    ["Señorita", "Shawn Mendes e Camila Cabello", "I love it when you call me señorita"],
-    ["bad guy", "Billie Eilish", "I'm the bad guy, duh"],
-    ["Watermelon Sugar", "Harry Styles", "Watermelon sugar high"],
-    ["Bohemian Rhapsody", "Queen", "Is this the real life? Is this just fantasy?"],
-    ["Smells Like Teen Spirit", "Nirvana", "Here we are now, entertain us"],
-    ["Mr. Brightside", "The Killers", "Coming out of my cage and I've been doing just fine"],
-    ["Thinking Out Loud", "Ed Sheeran", "Darling, I will be loving you 'til we're seventy"],
-    ["Havana", "Camila Cabello", "Havana, ooh na-na, half of my heart is in Havana"],
-    ["Despacito", "Luis Fonsi e Daddy Yankee", "Despacito, quiero respirar tu cuello despacito"],
-    ["Uptown Funk", "Mark Ronson e Bruno Mars", "Don't believe me, just watch"],
-    ["Counting Stars", "OneRepublic", "Lately I've been, I've been losing sleep"],
-    ["Let Her Go", "Passenger", "Only know you love her when you let her go"],
-    ["Riptide", "Vance Joy", "Lady, running down to the riptide"],
-    ["Take On Me", "a-ha", "Take on me, take me on"],
-    ["Billie Jean", "Michael Jackson", "Billie Jean is not my lover"],
-    ["Every Breath You Take", "The Police", "Every breath you take, every move you make"],
-    ["Sweet Child O' Mine", "Guns N' Roses", "Oh, sweet child o' mine"],
-    ["In the End", "Linkin Park", "I tried so hard and got so far"],
-    ["Numb", "Linkin Park", "I've become so numb, I can't feel you there"],
-    ["Viva La Vida", "Coldplay", "I used to rule the world"],
-    ["Yellow", "Coldplay", "Look at the stars, look how they shine for you"],
-    ["Something Just Like This", "The Chainsmokers e Coldplay", "I want something just like this"],
-    ["Heat Waves", "Glass Animals", "Sometimes, all I think about is you"],
-    ["As It Was", "Harry Styles", "In this world, it's just us"],
-    ["Levitating", "Dua Lipa", "My sugarboo, I'm levitating"],
-    ["Shallow", "Lady Gaga e Bradley Cooper", "I'm off the deep end, watch as I dive in"],
-    ["Someone Like You", "Adele", "Never mind, I'll find someone like you"],
-    ["Rolling in the Deep", "Adele", "We could have had it all"],
-    ["Wake Me Up", "Avicii", "So wake me up when it's all over"],
-    ["Lose Yourself", "Eminem", "You only get one shot, do not miss your chance to blow"],
-    ["Don't Stop Me Now", "Queen", "Don't stop me now, I'm having such a good time"],
-    ["Africa", "Toto", "I bless the rains down in Africa"],
-    ["Can't Help Falling in Love", "Elvis Presley", "Wise men say only fools rush in"],
-    ["Love Yourself", "Justin Bieber", "My mama don't like you and she likes everyone"],
-    ["Happy", "Pharrell Williams", "Because I'm happy, clap along"],
-    ["Seven Nation Army", "The White Stripes", "I'm gonna fight 'em off"],
-    ["Photograph", "Ed Sheeran", "We keep this love in a photograph"],
-    ["Stressed Out", "twenty one pilots", "Wish we could turn back time to the good old days"],
-    ["Radioactive", "Imagine Dragons", "I'm waking up, I feel it in my bones"],
-    ["Thunder", "Imagine Dragons", "Thunder, feel the thunder"],
-    ["Shake It Off", "Taylor Swift", "'Cause the players gonna play, play, play, play, play"],
-    ["Blank Space", "Taylor Swift", "Got a long list of ex-lovers"],
-    ["Flowers", "Miley Cyrus", "I can buy myself flowers"],
-    ["Somebody That I Used to Know", "Gotye", "But you didn't have to cut me off"],
-    ["Garota de Ipanema", "Tom Jobim e Vinicius de Moraes", "Olha que coisa mais linda, mais cheia de graça"],
-    ["Aquarela do Brasil", "Ary Barroso", "Brasil, meu Brasil brasileiro"],
-    ["Evidências", "Chitãozinho & Xororó", "E nessa loucura de dizer que não te quero"],
-    ["Ai Se Eu Te Pego", "Michel Teló", "Nossa, nossa, assim você me mata"],
-    ["País Tropical", "Jorge Ben Jor", "Moro num país tropical, abençoado por Deus"],
-    ["Mas Que Nada", "Jorge Ben Jor", "Ô ariá raiô, obá, obá, obá"],
-    ["Taj Mahal", "Jorge Ben Jor", "Foi a mais linda história de amor que me contaram"],
-    ["Asa Branca", "Luiz Gonzaga", "Quando olhei a terra ardendo, qual fogueira de São João"],
-    ["Xote das Meninas", "Luiz Gonzaga", "Mandacaru quando fulora na seca"],
-    ["Trem das Onze", "Adoniran Barbosa", "Não posso ficar nem mais um minuto com você"],
-    ["Eduardo e Mônica", "Legião Urbana", "Quem um dia irá dizer que existe razão nas coisas feitas pelo coração?"],
-    ["Tempo Perdido", "Legião Urbana", "Somos tão jovens, tão jovens, tão jovens"],
-    ["Pais e Filhos", "Legião Urbana", "É preciso amar as pessoas como se não houvesse amanhã"],
-    ["Que País É Este", "Legião Urbana", "Que país é este?"],
-    ["Cheia de Manias", "Raça Negra", "Cheia de manias, toda dengosa"],
-    ["Velha Infância", "Tribalistas", "Você é assim, um sonho pra mim"],
-    ["Já Sei Namorar", "Tribalistas", "Já sei namorar, já sei beijar de língua"],
-    ["Exagerado", "Cazuza", "Exagerado, jogado aos teus pés, eu sou mesmo exagerado"],
-    ["O Sol", "Vitor Kley", "Ô, sol, vê se não esquece e me ilumina"],
-    ["Trem-Bala", "Ana Vilela", "Não é sobre ter todas as pessoas do mundo pra si"],
-    ["Deixa Acontecer", "Grupo Revelação", "Deixa acontecer naturalmente"],
-    ["Deixa a Vida Me Levar", "Zeca Pagodinho", "Deixa a vida me levar, vida leva eu"],
-    ["Sorte Grande", "Ivete Sangalo", "Poeira, poeira, poeira, levantou poeira"],
-    ["Mania de Você", "Rita Lee", "Meu bem, você me dá água na boca"],
-    ["Lança Perfume", "Rita Lee", "Lança, menina, lança todo esse perfume"],
-    ["Ovelha Negra", "Rita Lee", "Levava uma vida sossegada, gostava de sombra e água fresca"],
-    ["Como Uma Onda", "Lulu Santos", "Nada do que foi será de novo do jeito que já foi um dia"],
-    ["Andar com Fé", "Gilberto Gil", "Andar com fé eu vou, que a fé não costuma faiá"],
-    ["Sozinho", "Caetano Veloso", "Às vezes, no silêncio da noite, eu fico imaginando nós dois"],
-    ["Leãozinho", "Caetano Veloso", "Gosto muito de te ver, leãozinho"],
-    ["Tocando em Frente", "Almir Sater", "Ando devagar porque já tive pressa"],
-    ["É o Amor", "Zezé Di Camargo & Luciano", "É o amor, que mexe com minha cabeça e me deixa assim"],
-    ["Pense em Mim", "Leandro & Leonardo", "Pense em mim, chore por mim, liga pra mim"],
-    ["Entre Tapas e Beijos", "Leandro & Leonardo", "Entre tapas e beijos, é ódio, é desejo"],
-    ["Fio de Cabelo", "Chitãozinho & Xororó", "Quando a gente ama qualquer coisa serve para relembrar"],
-    ["Camaro Amarelo", "Munhoz & Mariano", "Agora fiquei doce igual caramelo"],
-    ["Show das Poderosas", "Anitta", "Prepara, que agora é a hora do show das poderosas"],
-    ["Infiel", "Marília Mendonça", "Infiel, eu quero ver você morar num motel"],
-    ["O Canto da Cidade", "Daniela Mercury", "A cor dessa cidade sou eu, o canto dessa cidade é meu"],
-    ["Dias de Luta, Dias de Glória", "Charlie Brown Jr.", "Dias de luta, dias de glória"],
-    ["Anna Júlia", "Los Hermanos", "Oh, Anna Júlia"],
-    ["Pelados em Santos", "Mamonas Assassinas", "Mina, seus cabelo é da hora, seu corpão violão"],
-    ["Ragatanga", "Rouge", "Aserejé, ja deje tejebe tude jebere"],
-    ["Ilariê", "Xuxa", "Ilariê, ê ê ô"],
-    ["Lua de Cristal", "Xuxa", "Tudo pode ser, se quiser será"],
-    ["Detalhes", "Roberto Carlos", "Não adianta nem tentar me esquecer"],
-    ["Como É Grande o Meu Amor por Você", "Roberto Carlos", "Eu tenho tanto pra te falar, mas com palavras não sei dizer"],
-    ["Epitáfio", "Titãs", "Devia ter amado mais, ter chorado mais"],
-    ["Inútil", "Ultraje a Rigor", "A gente não sabemos escolher presidente"],
-    ["Burguesinha", "Seu Jorge", "Burguesinha, burguesinha, burguesinha"],
-    ["Carolina", "Seu Jorge", "Carolina é uma menina bem difícil de esquecer"],
-    ["Descobridor dos Sete Mares", "Tim Maia", "Uma luz azul me guia com a firmeza e os lampejos do farol"],
-    ["Gostava Tanto de Você", "Tim Maia", "Não sei por que você se foi, quantas saudades eu senti"],
-    ["Sossego", "Tim Maia", "Ora bolas, não me amole com esse papo de emprego"],
-    ["Telegrama", "Zeca Baleiro", "Eu tava triste, tristinho, mais sem graça que a top model magrela"],
-    ["Vou Festejar", "Beth Carvalho", "Você pagou com traição a quem sempre lhe deu a mão"],
-    ["Canta, Canta, Minha Gente", "Martinho da Vila", "Canta, canta, minha gente, deixa a tristeza pra lá"],
-    ["Preta Pretinha", "Novos Baianos", "Enquanto eu corria, assim eu ia lhe chamar"],
-    ["Chão de Giz", "Zé Ramalho", "Eu desço dessa solidão, espalho coisas sobre um chão de giz"],
-    ["Admirável Gado Novo", "Zé Ramalho", "Ê, ô, ô, vida de gado, povo marcado, ê, povo feliz"],
-    ["Romaria", "Renato Teixeira", "Sou caipira, Pirapora, Nossa Senhora de Aparecida"],
-    ["Eva", "Banda Eva", "Meu amor, olha só, hoje o sol não apareceu"],
-    ["Como Eu Quero", "Kid Abelha", "Diz pra eu ficar muda, faz cara de mistério"],
-    ["Pintura Íntima", "Kid Abelha", "Fazer amor de madrugada, amor com jeito de virada"],
-    ["Tropa de Elite", "Tihuana", "Tropa de elite, osso duro de roer"],
-    ["Lepo Lepo", "Psirico", "Eu não tenho carro, não tenho teto"],
-    ["Florentina", "Tiririca", "Florentina, Florentina, Florentina de Jesus"],
-    ["Ai Que Saudade D'Ocê", "Elba Ramalho", "Não se admire se um dia um beija-flor invadir a porta da tua casa"],
-    ["Me Apaixonei Pela Pessoa Errada", "Exaltasamba", "Me apaixonei pela pessoa errada"],
-    ["Meu Erro", "Os Paralamas do Sucesso", "Eu quis dizer, você não quis escutar"]
-  ],
-  desafio: [
-    ["Sampa", "Caetano Veloso", "Alguma coisa acontece no meu coração"],
-    ["Construção", "Chico Buarque", "Amou daquela vez como se fosse a última"],
-    ["Cálice", "Chico Buarque e Milton Nascimento", "Pai, afasta de mim esse cálice"],
-    ["Vento no Litoral", "Legião Urbana", "De tarde quero descansar, chegar até a praia"],
-    ["Índios", "Legião Urbana", "Quem me dera ao menos uma vez"],
-    ["Quase Sem Querer", "Legião Urbana", "Tenho andado distraído, impaciente e indeciso"],
-    ["O Bêbado e a Equilibrista", "Elis Regina", "Caía a tarde feito um viaduto"],
-    ["Como Nossos Pais", "Elis Regina", "Ainda somos os mesmos e vivemos como os nossos pais"],
-    ["Águas de Março", "Elis Regina e Tom Jobim", "É pau, é pedra, é o fim do caminho"],
-    ["Travessia", "Milton Nascimento", "Quando você foi embora, fez-se noite em meu viver"],
-    ["Gita", "Raul Seixas", "Eu sou a luz das estrelas, eu sou a cor do luar"],
-    ["Maluco Beleza", "Raul Seixas", "Enquanto você se esforça pra ser um sujeito normal"],
-    ["Metamorfose Ambulante", "Raul Seixas", "Eu prefiro ser essa metamorfose ambulante"],
-    ["Apenas um Rapaz Latino-Americano", "Belchior", "Eu sou apenas um rapaz latino-americano sem dinheiro no banco"],
-    ["Chega de Saudade", "João Gilberto", "Vai, minha tristeza, e diz a ela que sem ela não pode ser"],
-    ["Drão", "Gilberto Gil", "Drão, o amor da gente é como um grão"],
-    ["Cajuína", "Caetano Veloso", "Existirmos, a que será que se destina?"],
-    ["Alegria, Alegria", "Caetano Veloso", "Caminhando contra o vento, sem lenço e sem documento"],
-    ["Tigresa", "Caetano Veloso", "Uma tigresa de unhas negras e íris cor de mel"],
-    ["Carinhoso", "Pixinguinha", "Meu coração, não sei por quê, bate feliz quando te vê"],
-    ["Creep", "Radiohead", "But I'm a creep, I'm a weirdo"],
-    ["Karma Police", "Radiohead", "This is what you'll get when you mess with us"],
-    ["Losing My Religion", "R.E.M.", "That's me in the corner, that's me in the spotlight"],
-    ["Zombie", "The Cranberries", "In your head, in your head, zombie, zombie"],
-    ["Ain't No Sunshine", "Bill Withers", "Ain't no sunshine when she's gone"],
-    ["Superstition", "Stevie Wonder", "When you believe in things that you don't understand"],
-    ["Under the Bridge", "Red Hot Chili Peppers", "Sometimes I feel like I don't have a partner"],
-    ["Space Oddity", "David Bowie", "Ground control to Major Tom"],
-    ["Life on Mars?", "David Bowie", "Is there life on Mars?"],
-    ["Wish You Were Here", "Pink Floyd", "How I wish, how I wish you were here"],
-    ["Kiss from a Rose", "Seal", "Baby, I compare you to a kiss from a rose on the grey"],
-    ["Tainted Love", "Soft Cell", "Sometimes I feel I've got to run away"],
-    ["Clocks", "Coldplay", "Lights go out and I can't be saved"],
-    ["Mr. Jones", "Counting Crows", "Mr. Jones and me tell each other fairy tales"],
-    ["Dreams", "Fleetwood Mac", "Thunder only happens when it's raining"],
-    ["Take Me to Church", "Hozier", "Take me to church"],
-    ["Everybody Wants to Rule the World", "Tears for Fears", "Welcome to your life, there's no turning back"],
-    ["Hallelujah", "Leonard Cohen", "Now I've heard there was a secret chord"],
-    ["Don't Look Back in Anger", "Oasis", "So Sally can wait, she knows it's too late"]
-  ]
-};
-
 /* ===== Pacotes de músicas =====
-   Base fica acima; os outros vêm de catalogo.js (planilha do catálogo).
-   Cada música tem um id que não muda: "base:n:12", "base:d:3" ou "<pacote>:<posição>". */
+   As músicas vêm da base única (pasta musicas/): base.js tem artista e título, trechos.js a letra e pacotes.js quem está em cada pacote.
+   No Pabla, cada música tem um id que não muda: "<pacote>:<posição>" ou, no Base, "base:n:12" (12º hit) e "base:d:3" (3ª de fã). */
 const PACOTES = [
   { id: "base", nome: "Base", desc: "Sucessos com mais de 1 bilhão de plays e clássicos do Brasil" },
   { id: "sertanejo90", nome: "Sertanejo anos 90", desc: "Leandro & Leonardo, Zezé Di Camargo & Luciano, Chitãozinho & Xororó…" },
@@ -436,28 +264,37 @@ const PACOTES = [
   { id: "poprockint", nome: "Pop rock internacional", desc: "Oasis, Bon Jovi, Cranberries, Coldplay, Maroon 5 e o pop rock dos anos 90 para cá" },
   { id: "hitsglobais", nome: "Hits globais", desc: "Dance dos anos 90, Ricky Martin, Bruno Mars, Ed Sheeran, The Weeknd…" }
 ];
-const CAT = typeof CATALOGO === "object" ? CATALOGO : {};
-const LET = typeof LETRAS === "object" ? LETRAS : {};
-function musicaPorId(id) {
-  const p = String(id).split(":");
-  if (p[0] === "base") { const m = PACOTE_BASE[p[1] === "d" ? "desafio" : "normal"][+p[2]]; return m && { t: m[0], a: m[1], l: m[2], fa: p[1] === "d", pk: "base" }; }
-  const s = (CAT[p[0]] || [])[+p[1]]; if (!s) return null;
-  const [a, t, pop] = s.split("|");
-  return { t, a, l: LET[p[0] + ":" + p[1]] || null, fa: pop === "F", pk: p[0] };
-}
-// Ids dos pacotes escolhidos. tipo "n" = hits (normais da carta), "d" = de fã (Desafio).
-function idsDe(packs, tipo) {
-  const out = [];
-  packs.forEach(pk => {
-    if (pk === "base") PACOTE_BASE[tipo === "d" ? "desafio" : "normal"].forEach((_, i) => out.push("base:" + tipo + ":" + i));
-    else (CAT[pk] || []).forEach((s, i) => { if (s.endsWith(tipo === "d" ? "|F" : "|H")) out.push(pk + ":" + i); });
+// Cada pacote vira uma lista de { id, m: música da base, fa: é de fã neste pacote }.
+const LISTAS = {}, POR_ID = {};
+PACOTES.forEach(({ id: pk }) => {
+  const conta = { n: 0, d: 0 };
+  LISTAS[pk] = (PACOTES_MUSICAS[pk] || []).map((s, pos) => {
+    const m = MUSICA[parseInt(s, 10)], nivel = s.slice(-1);
+    const fa = nivel === "F" || (nivel !== "H" && !m.h), k = fa ? "d" : "n";
+    const x = { id: pk === "base" ? "base:" + k + ":" + conta[k]++ : pk + ":" + pos, m, fa };
+    return (POR_ID[x.id] = x);
   });
-  return out;
+});
+function musicaPorId(id) {
+  const x = POR_ID[id]; if (!x) return null;
+  return { t: x.m.t, a: x.m.a, l: TRECHOS[x.m.i] || null, fa: x.fa, pk: String(id).split(":")[0] };
+}
+// Número da música na base: a mesma música em dois pacotes tem o mesmo número.
+function numeroBase(id) { const x = POR_ID[id]; return x ? x.m.i : null; }
+// Ids dos pacotes escolhidos. tipo "n" = hits (normais da carta), "d" = de fã (Desafio).
+// Música que está em mais de um dos pacotes entra uma vez só; se em algum deles é hit, vale como hit.
+function idsDe(packs, tipo) {
+  const vistas = new Map();
+  packs.forEach(pk => (LISTAS[pk] || []).forEach(x => {
+    const antes = vistas.get(x.m.i);
+    if (!antes || (antes.fa && !x.fa)) vistas.set(x.m.i, x);
+  }));
+  return [...vistas.values()].filter(x => x.fa === (tipo === "d")).map(x => x.id);
 }
 function linkLetra(m) { return "https://www.google.com/search?q=" + encodeURIComponent("letra " + m.t + " " + m.a); }
 function contarPacote(pk) { return { n: idsDe([pk], "n").length, d: idsDe([pk], "d").length }; }
 function nomePacote(pk) { const p = PACOTES.find(x => x.id === pk); return p ? p.nome : ""; }
-function pacotesValidos(lista) { const ok = (lista || []).filter(pk => pk === "base" || CAT[pk]); return ok.length ? ok : ["base"]; }
+function pacotesValidos(lista) { const ok = (lista || []).filter(pk => LISTAS[pk] && LISTAS[pk].length); return ok.length ? ok : ["base"]; }
 
 /* ===== Constantes do jogo ===== */
 const TEMPO = 40;          // segundos por música
@@ -536,13 +373,14 @@ function emTimes(g) { return g.mode !== "corrida"; }
 /* ===== Blitz: músicas que já saíram (guardadas neste aparelho, valem entre partidas) ===== */
 function tocadas() { return store.get("pabla.tocadas") || {}; }
 function poolBlitz(packs, nivel, ignorarTocadas) {
-  const t = ignorarTocadas ? {} : tocadas();
+  // Compara pelo número da base: a que já saiu por um pacote não volta por outro.
+  const saiu = new Set(ignorarTocadas ? [] : Object.keys(tocadas()).map(numeroBase));
   const ids = (nivel === "fa" ? [] : idsDe(packs, "n")).concat(nivel === "hits" ? [] : idsDe(packs, "d"));
-  return ids.filter(id => !t[id]);
+  return ids.filter(id => !saiu.has(numeroBase(id)));
 }
 function zerarTocadas(packs) {
-  const t = tocadas();
-  Object.keys(t).forEach(id => { if (packs.includes(id.split(":")[0])) delete t[id]; });
+  const t = tocadas(), destes = new Set(packs.flatMap(pk => (LISTAS[pk] || []).map(x => x.m.i)));
+  Object.keys(t).forEach(id => { if (destes.has(numeroBase(id))) delete t[id]; });
   store.set("pabla.tocadas", t);
 }
 function sortearBlitz(g) {
@@ -865,7 +703,7 @@ function telaSetup() {
       '<button class="mode' + (st.mode === k ? " on" : "") + '" data-act="modo" data-v="' + k + '" aria-pressed="' + (st.mode === k) + '"><span class="radio"></span><span><b>' + m.nome + (k === "classico" ? " (padrão)" : "") + '</b><span class="small muted">' + m.desc + '</span></span></button>').join("") + '</div></div>' +
     sugestao + corpo +
     '<div class="section"><div class="label">Pacotes de músicas</div>' +
-      PACOTES.filter(p => p.id === "base" || CAT[p.id]).map(p => {
+      PACOTES.filter(p => LISTAS[p.id].length).map(p => {
         const on = packs.includes(p.id), c = contarPacote(p.id);
         return '<button class="pack pack-btn' + (on ? "" : " off") + '" data-act="pacote" data-v="' + p.id + '" aria-pressed="' + on + '"><div><b>' + esc(p.nome) + '</b><div class="small muted">' + esc(p.desc) + ' · ' + (c.n + c.d) + ' músicas (' + c.n + ' hits, ' + c.d + ' de fã)</div></div><span class="pill' + (on ? " on" : "") + '">' + (on ? "Ativo" : "Usar") + '</span></button>';
       }).join("") +
