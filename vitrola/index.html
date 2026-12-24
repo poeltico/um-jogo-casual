@@ -369,7 +369,8 @@ details.box .dentro { display: flex; flex-direction: column; gap: 12px; margin-t
 <div id="app" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="musicas.js"></script>
+<script src="../musicas/base.js"></script>
+<script src="../musicas/previas.js"></script>
 <script type="module">
 import {
   novoJogo, agir, lugaresCertos, busca, ErroJogo, METAS, META_PADRAO, MIN_JOGADORES, MAX_JOGADORES,
@@ -391,10 +392,10 @@ const PREVIA = "https://audio-ssl.itunes.apple.com/itunes-assets/";
 const TAM_BARALHO = 250;
 
 /* ===== Catálogo ===== */
-// MUSICAS vem de musicas.js: "Artista|Título|ano|origem|id no iTunes|prévia". O id da carta é a posição na lista.
-const CARTAS = MUSICAS.map((s, i) => {
-  const [a, t, y, o, it, p] = s.split("|");
-  return { i, a, t, y: +y, o, it: it ? +it : null, p: p ? (p.startsWith("https://") ? p : PREVIA + p) : "" };
+// As músicas vêm da base única (pasta musicas/). A Vitrola usa só os grandes hits (nível G) que têm ano. O id da carta é o número da música na base.
+const CARTAS = Object.values(MUSICA).filter(m => m.g && m.y).map(m => {
+  const [it, p] = (PREVIAS[m.i] || "|").split("|");
+  return { i: m.i, a: m.a, t: m.t, y: m.y, o: m.o, it: it ? +it : null, p: p ? (p.startsWith("https://") ? p : PREVIA + p) : "" };
 });
 const ORIGENS = { tudo: "Tudo", B: "Só brasileiras", I: "Só internacionais" };
 const EPOCAS = [

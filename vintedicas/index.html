@@ -338,6 +338,7 @@ textarea.nomes { min-height: 150px; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="cartas.js"></script>
+<script src="../musicas/base.js"></script>
 <script src="cartas-musica.js"></script>
 <script>
 "use strict";
@@ -407,7 +408,9 @@ function embaralhar(a) {
 }
 // No arquivo, as dicas vêm em ordem: 8 difíceis, 9 médias e 3 fáceis. Quem embaralha é o jogo.
 function cartaDe(id) {
-  const [cat, resposta, ...dicas] = linhaDe(id).split("|");
+  let [cat, resposta, ...dicas] = linhaDe(id).split("|");
+  // Carta de música: "#12" é o número na base única (pasta musicas/), de onde vêm o título e o artista.
+  if (resposta[0] === "#") { const m = MUSICA[resposta.slice(1)]; resposta = m.t + " · " + m.a; }
   return { id, cat, resposta, dicas, niveis: dicas.map((_, i) => (i < 8 ? "D" : i < 17 ? "M" : "F")) };
 }
 // Na sala, vale o baralho que quem criou escolheu (assim o próximo narrador sorteia do mesmo baralho).

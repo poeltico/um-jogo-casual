@@ -76,7 +76,7 @@ Jogo de adivinhação de 2 a 16 pessoas: descubra a pessoa, o personagem, o luga
 - A narração roda pela lista até cada um narrar 2 cartas (1, 2 ou 3, a sala escolhe). Vence quem tiver mais pontos.
 - Dois baralhos: o Clássico (pessoas, personagens, lugares e coisas) e o Musical (músicas e artistas; as dicas lembram a letra sem citá-la, e na música basta acertar o título). Dá para jogar com um, com o outro ou com os dois juntos.
 - Um celular só (sem internet): o celular fica com o narrador, que lê as dicas em voz alta; dá para jogar em times.
-- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Baralho Musical: `vintedicas/cartas-musica.js` (232 cartas: 78 músicas `"M|Título · Artista|20 dicas"` e 154 artistas e bandas `"A|nome|20 dicas"`; o número da carta é 10000 + a posição; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 15 testes das regras).
+- Página: `vintedicas/index.html`. Cartas: `vintedicas/cartas.js` (200 cartas, temas mais retrô; cada uma `"cat|resposta|20 dicas"`, as 8 primeiras difíceis, as 9 seguintes médias e as 3 últimas fáceis; acrescentar no fim). Baralho Musical: `vintedicas/cartas-musica.js` (232 cartas: 78 músicas `"M|#número na base|20 dicas"` e 154 artistas e bandas `"A|nome|20 dicas"`; o número da carta é 10000 + a posição; acrescentar no fim). Servidor das salas: pasta `servidor-vintedicas/` (Worker `vinte-dicas-salas`, 15 testes das regras).
 
 ### Vitrola
 Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem o nome e cada um encaixa na sua linha, da mais antiga para a mais nova.
@@ -85,9 +85,9 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 - Na vez, toca um trecho de 30 s da prévia do iTunes, sem nome, artista nem ano. A pessoa escolhe o lugar na linha dela. Acertou, a música fica com ela; errou, sai do jogo. Ano igual vale dos dois lados.
 - Contestar: quem acha que a pessoa errou paga 1 disco e escolhe outro lugar na linha dela. Se ela errou e quem contestou acertou, a música vai para a linha de quem contestou (vale quem contestou primeiro).
 - Falar o nome e o artista antes de revelar vale 1 disco (a mesa confere; máximo 5). Discos servem para trocar a música da vez (1) ou levar a música sem arriscar (3).
-- Músicas: os hits do Pabla (pacote Base e os hits do catálogo), filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
+- Músicas: só os grandes hits da base única (nível `G`, coisas de conhecimento geral), filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
 - Um celular só: o celular fica no meio da roda e toca para todos; quem contesta escolhe o lugar no mesmo celular.
-- Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: `vitrola/musicas.js` (`"Artista|Título|ano|origem|id no iTunes|prévia"`; acrescentar no fim). Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
+- Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: pasta `musicas/`. Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
 
 ### Cem Noção
 Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100, o dono dá um exemplo do tema que valha aquilo e a turma monta uma fila só, do menor para o maior.
@@ -105,9 +105,9 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 
 | Arquivo | Para quê |
 | --- | --- |
-| `index.html` | Lista de jogos (`JOGOS`), Pabla, regras e o pacote Base de músicas |
+| `index.html` | Lista de jogos (`JOGOS`), Pabla, regras e nomes dos pacotes de músicas |
 | `home.js`, `home.css` | Página inicial: hero com o labirinto, lista de jogos, jeitos de jogar e instalação |
-| `catalogo.js` | Pacotes do catálogo (Sertanejo 90, Pagode 90, Emo e rock 2000, MPB e rock BR, Anos 80, Pop e rock internacional 2000, Divas do pop, Boybands e girlbands, Pop rock internacional, Hits globais) |
+| `musicas/` | Base única de músicas, usada pelo Pabla, pela Vitrola e pelo Vinte Dicas (ver Músicas, abaixo) |
 | `zodiac/index.html` | O Zodiac (telas do jogo; fala com o servidor das salas) |
 | `servidor/` | Worker da Cloudflare com as salas do Zodiac (Durable Objects) e os testes das regras |
 | `lies/index.html` | O Lies (telas do jogo; fala com o servidor das salas) |
@@ -125,7 +125,6 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 | `servidor-vintedicas/` | Worker da Cloudflare com as salas do Vinte Dicas (Durable Objects) e os testes das regras |
 | `vitrola/index.html` | A Vitrola (telas do jogo e toca-discos; fala com o servidor das salas) |
 | `vitrola/regras.js` | Regras da Vitrola, as mesmas na página e no servidor |
-| `vitrola/musicas.js` | Músicas da Vitrola com ano de lançamento e prévia do iTunes |
 | `servidor-vitrola/` | Worker da Cloudflare com as salas da Vitrola (Durable Objects) e os testes das regras |
 | `cemnocao/index.html` | O Cem Noção (telas do jogo; fala com o servidor das salas) |
 | `cemnocao/regras.js` | Regras do Cem Noção, as mesmas na página e no servidor |
@@ -138,12 +137,30 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 
 ## Músicas
 
-O pacote Base fica em `index.html`, na constante `PACOTE_BASE`.
-Cada música é `[título, artista, trecho da letra]`, com no máximo uma ou duas frases da letra.
+Todas as músicas do app ficam numa base só, na pasta `musicas/`. Cada música aparece uma vez, com um número que nunca muda, e os jogos apontam para ele. Corrigir um título, um artista ou um ano lá corrige em todos os jogos.
 
-Os outros pacotes ficam em `catalogo.js`, gerado da planilha "Catálogo de músicas – Jogo da Pabla".
-Cada música é `"Artista|Música|H"` (hit) ou `"Artista|Música|F"` (de fã). Hits entram como músicas normais da carta e as de fã como Desafio.
-Para não embaralhar o histórico da Blitz, acrescente músicas novas no fim da lista de cada pacote.
+| Arquivo | O que guarda |
+| --- | --- |
+| `musicas/base.js` | A lista: `"número|Artista|Título|origem|ano|nível"` |
+| `musicas/trechos.js` | Trecho da letra de cada música (no máximo duas frases) |
+| `musicas/previas.js` | Id e prévia de 30 s no iTunes |
+| `musicas/pacotes.js` | Quais músicas estão em cada pacote do Pabla |
+| `musicas/conferir.mjs` | Confere tudo: repetidas, números errados, campos faltando |
+
+Quem usa o quê:
+
+- **Pabla**: as músicas dos pacotes, com o trecho da letra. Música que está em dois pacotes escolhidos entra uma vez só.
+- **Vitrola**: só os grandes hits (nível `G`), com ano e prévia. Os níveis são `G` (grande hit, conhecimento geral), `H` (hit) e `F` (de fã); no Pabla, `G` e `H` contam como hits.
+- **Vinte Dicas**: as cartas de música em `vintedicas/cartas-musica.js` apontam para o número (`#12`); as dicas ficam na carta.
+
+Para acrescentar uma música:
+
+1. Ponha a linha no fim de `musicas/base.js`, com o próximo número. Se for nível `G`, com ano, já entra na Vitrola.
+2. Se tiver, acrescente o trecho em `trechos.js` e a prévia em `previas.js`, com o mesmo número.
+3. Para entrar no Pabla, ponha o número no fim do pacote em `pacotes.js`.
+4. Rode `node musicas/conferir.mjs`.
+
+Um jogo novo de música carrega `musicas/base.js` (e os outros arquivos que precisar) e usa `MUSICA[número]`.
 
 ## Publicar
 
