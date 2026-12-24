@@ -62,7 +62,7 @@ function telaMenu() {
   return '<header class="topo"><a class="marca" href="./">' + DADO + 'Um Jogo Casual</a><nav aria-label="Página"><a href="#jogos">Jogos</a><a href="#jeitos">Como funciona</a><a href="#instalar">Instalar</a></nav></header>' +
     (g && g.winner == null ? '<div class="retomar"><b>Tem uma partida de Pabla em andamento.</b><button data-act="continuar">Continuar</button><button data-act="descartar">Começar nova</button></div>' : "") +
     '<main><section class="hero" id="hero"><svg aria-hidden="true"></svg><div class="sala"><h1>Bora<br>jogar?</h1>' +
-      '<p>' + prontos.length + ' jogos para a turma reunida na mesma sala. O tabuleiro é o celular.</p><a class="jogar" href="#jogos">Escolher um jogo</a></div></section>' +
+      '<p>Jogos casuais para jogar com a turma presencialmente. Não precisa de tabuleiro.</p><a class="jogar" href="#jogos">Escolher um jogo</a></div></section>' +
     '<p class="legenda">Toque no labirinto para guiar o dadinho.</p>' +
     '<section class="faixa" id="jogos"><div class="miolo"><div class="jogos-topo"><h2>Escolha o jogo</h2>' +
       '<div class="quantos"><label for="quantos"><span>Quantas pessoas?</span><output id="quantos-txt" for="quantos">' + textoQuantos(n) + '</output></label>' +
