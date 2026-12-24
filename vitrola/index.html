@@ -402,7 +402,7 @@ const EPOCAS = [
   { id: "70", nome: "Até 1979", de: 0, ate: 1979 },
   { id: "80", nome: "Anos 80", de: 1980, ate: 1989 },
   { id: "90", nome: "Anos 90", de: 1990, ate: 1999 },
-  { id: "00", nome: "Anos 2000", de: 2000, ate: 2009 },
+  { id: "00", nome: "Anos 2000", de: 2000, ate: 2009, peso: 2 },
   { id: "10", nome: "De 2010 para cá", de: 2010, ate: 9999 }
 ];
 const TODAS_EPOCAS = EPOCAS.map(e => e.id);
@@ -446,11 +446,17 @@ function marcarVista(i) {
   v.push(i);
   gravar("vitrola-vistas", v.slice(-700));
 }
+// Embaralha sem deixar a época com mais músicas dominar: as épocas se revezam, e os anos 2000 (peso 2) saem o dobro.
+function misturarEpocas(cartas) {
+  return EPOCAS.flatMap(e => embaralhar(cartas.filter(c => c.y >= e.de && c.y <= e.ate))
+    .map((c, k) => ({ c, ordem: (k + Math.random()) / (e.peso || 1) })))
+    .sort((x, y) => x.ordem - y.ordem).map(x => x.c);
+}
 // As que este celular ainda não tocou vêm primeiro.
 function montarBaralho() {
   const vs = new Set(vistas());
   const base = cartasEscolhidas();
-  const novas = embaralhar(base.filter(c => !vs.has(c.i))), velhas = embaralhar(base.filter(c => vs.has(c.i)));
+  const novas = misturarEpocas(base.filter(c => !vs.has(c.i))), velhas = misturarEpocas(base.filter(c => vs.has(c.i)));
   return novas.concat(velhas).slice(0, TAM_BARALHO).map(({ i, a, t, y, p, it }) => ({ i, a, t, y, p, it }));
 }
 function minimoCartas(n) { return n * 2 + 4; }
