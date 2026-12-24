@@ -20,6 +20,8 @@
   Cache-Control: no-cache
 /vitrola/*
   Cache-Control: no-cache
+/cemnocao/*
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /icons/*
@@ -37,4 +39,6 @@
 /servidor-vintedicas/*
   X-Robots-Tag: noindex
 /servidor-vitrola/*
+  X-Robots-Tag: noindex
+/servidor-cemnocao/*
   X-Robots-Tag: noindex
