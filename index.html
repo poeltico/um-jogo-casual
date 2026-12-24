@@ -779,53 +779,53 @@ const LOGO_VITROLA = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21
 /* ===== Jogos da home =====
    Para adicionar um jogo novo, acrescente um item nesta lista.
    "acao" é o que o botão Jogar dispara; "pronto: false" mostra o jogo como Em breve.
-   "disputa" é "Em grupos", "Colaborativo" ou "Cada um por si"; "tom" é a cor do cartão; "pessoas" ("2 a 5", "4 ou mais") alimenta o filtro e "sub" diz se é cada um no seu celular ou um só.
+   "disputa" é "Em grupos", "Colaborativo" ou "Cada um por si"; "nivel" é a dificuldade (1 fácil, 2 médio, 3 difícil); "tom" é a cor do cartão; "pessoas" ("2 a 5", "4 ou mais") alimenta o filtro e "sub" diz se é cada um no seu celular ou um só.
    O desenho da página inicial fica em home.js e home.css. */
 const JOGOS = [
   {
-    id: "pabla", disputa: "Em grupos", tom: "#E8336D", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
+    id: "pabla", disputa: "Em grupos", nivel: 1, tom: "#E8336D", nome: "Pabla", logo: LOGO, sub: "Música · em times", pronto: true,
     resumo: "Cantarole uma música sem palavras e faça seu time adivinhar.",
     pessoas: "4 ou mais", idade: "10+", tipo: "Festa, música", duracao: "20 a 40 min",
     acao: "preparar", tutorial: "tutorial"
   },
   {
-    id: "zodiac", disputa: "Colaborativo", tom: "#2A35B8", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
+    id: "zodiac", disputa: "Colaborativo", nivel: 3, tom: "#2A35B8", nome: "Zodiac", logo: LOGO_ZODIAC, fundo: "#0B0F2A", sub: "Cooperativo · cada um no seu celular", pronto: true,
     resumo: "Acendam juntos cinco constelações sem ver as próprias cartas, só com dicas dos outros.",
     pessoas: "2 a 5", idade: "8+", tipo: "Cooperativo, cartas", duracao: "25 a 40 min",
     acao: "zodiac"
   },
   {
-    id: "lies", disputa: "Em grupos", tom: "#6C5AD0", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "lies", disputa: "Em grupos", nivel: 2, tom: "#6C5AD0", nome: "Lies", logo: LOGO_LIES, cor: "var(--t-uva)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Missões secretas com espiões infiltrados. Descubra quem está sabotando, ou sabote sem ser pego.",
     pessoas: "5 a 10", idade: "10+", tipo: "Dedução, blefe", duracao: "20 a 30 min",
     acao: "abrir-lies"
   },
   {
-    id: "esquenta", disputa: "Em grupos", tom: "#E9483F", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
+    id: "esquenta", disputa: "Em grupos", nivel: 1, tom: "#E9483F", nome: "Esquenta", logo: LOGO_ESQUENTA, fundo: "linear-gradient(135deg, #2A86E0, #F0544F)", sub: "Festa · em equipes, um celular", pronto: true,
     resumo: "Descubra a ação secreta só pelo barulho da galera: gritaria é quente, vaia é frio.",
     pessoas: "4 ou mais", idade: "6+", tipo: "Festa, movimento", duracao: "15 a 30 min",
     acao: "abrir-esquenta"
   },
   {
-    id: "escadinha", disputa: "Cada um por si", tom: "#E27420", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
+    id: "escadinha", disputa: "Cada um por si", nivel: 1, tom: "#E27420", nome: "Escadinha", logo: LOGO_ESCADINHA, fundo: "linear-gradient(135deg, #D9581A, #F2B866)", sub: "Festa · cada um no seu celular ou um só", pronto: true,
     resumo: "Uma pessoa ordena 5 coisas do jeito dela, do 1º ao 5º. A turma tenta adivinhar a ordem.",
     pessoas: "2 a 20", idade: "8+", tipo: "Festa, palpites", duracao: "20 a 40 min",
     acao: "abrir-escadinha"
   },
   {
-    id: "conchavo", disputa: "Cada um por si", tom: "#9C3A18", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
+    id: "conchavo", disputa: "Cada um por si", nivel: 3, tom: "#9C3A18", nome: "Conchavo", logo: LOGO_CONCHAVO, fundo: "linear-gradient(135deg, #7A2A10, #D9822B)", sub: "Blefe · cada um no seu celular", pronto: true,
     resumo: "Use seus aliados secretos para tomar a cidade, finja os que não tem e duvide dos outros.",
     pessoas: "2 a 8", idade: "12+", tipo: "Blefe, cartas", duracao: "15 a 25 min",
     acao: "abrir-conchavo"
   },
   {
-    id: "vintedicas", disputa: "Cada um por si", tom: "#0E8088", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
+    id: "vintedicas", disputa: "Cada um por si", nivel: 2, tom: "#0E8088", nome: "Vinte Dicas", logo: LOGO_VINTE, fundo: "linear-gradient(135deg, #0B5F67, #19A7A8)", sub: "Adivinhação · cada um no seu celular ou um só", pronto: true,
     resumo: "Adivinhe a pessoa, o lugar, a coisa ou a música com 20 dicas escondidas atrás de números: quanto menos dicas, mais pontos.",
     pessoas: "2 a 16", idade: "10+", tipo: "Festa, adivinhação", duracao: "20 a 40 min",
     acao: "abrir-vintedicas"
   },
   {
-    id: "vitrola", disputa: "Cada um por si", tom: "#B3134A", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
+    id: "vitrola", disputa: "Cada um por si", nivel: 2, tom: "#B3134A", nome: "Vitrola", logo: LOGO_VITROLA, fundo: "linear-gradient(135deg, #7A0C33, #E2A200)", sub: "Música · cada um no seu celular ou um só", pronto: true,
     resumo: "Ouça um trecho sem saber o nome e encaixe a música na sua linha do tempo, da mais antiga para a mais nova.",
     pessoas: "2 a 10", idade: "10+", tipo: "Música, linha do tempo", duracao: "20 a 40 min",
     acao: "abrir-vitrola"
@@ -1063,6 +1063,7 @@ document.getElementById("app").addEventListener("click", e => {
   const a = el.dataset.act, g = S.game;
   switch (a) {
     case "instalar": instalarApp(); return;
+    case "filtro": mudarFiltro(el.dataset.campo, el.dataset.v); return;
     case "preparar": S.err = ""; S.screen = "setup"; break;
     case "zodiac": location.href = "zodiac/"; return;
     case "abrir-lies": location.href = "lies/"; return;
@@ -1128,7 +1129,7 @@ document.getElementById("app").addEventListener("click", e => {
 });
 document.getElementById("app").addEventListener("input", e => {
   const el = e.target, f = el.dataset.field;
-  if (el.id === "quantos") { filtrarPessoas(+el.value); return; }
+  if (el.id === "pessoas") { mudarFiltro("pessoas", el.value); return; }
   if (!f) return;
   if (el.dataset.team != null) S.setup.teams[+el.dataset.team][f] = el.value; else S.setup[f] = el.value;
   salvar();

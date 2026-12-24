@@ -41,41 +41,49 @@ html:has(body.home) { scroll-behavior: smooth; }
 .legenda { text-align: center; color: var(--suave); font-size: 15px; padding: 16px var(--margem) 0; }
 
 /* Jogos */
-.jogos-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 48px; margin-bottom: 32px; }
-.quantos { width: min(100%, 440px); }
+.filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 40px; margin-top: 28px; }
+.filtros .quantos { flex: 0 1 320px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opcoes button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--parede); border-radius: 99px; font-weight: 500; font-size: 15px; }
+.opcoes button svg { height: 15px; width: auto; }
+.opcoes button[aria-pressed="true"] { background: var(--amarelo); border-color: var(--amarelo); color: #14120A; font-weight: 700; }
+.opcoes button[aria-pressed="true"] svg path { fill: #14120A; }
+.achados { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 60px; }
+.achados button { min-height: 44px; padding: 0; color: var(--amarelo); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .quantos label { display: flex; justify-content: space-between; gap: 12px; }
 .quantos output { font-weight: 700; color: var(--amarelo); }
 .quantos input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; padding: 0; margin: 0; border: 0; border-radius: 99px; background: radial-gradient(circle, var(--pastilha) 0 3.5px, transparent 4px) 0 50% / 10% 100% repeat-x; cursor: pointer; touch-action: pan-y; }
 .quantos input::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; background: var(--dado) center / contain no-repeat var(--fundo); border: 0; border-radius: 10px; }
 .quantos input::-moz-range-thumb { width: 40px; height: 40px; background: var(--dado) center / contain no-repeat var(--fundo); border: 0; border-radius: 10px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 20px; }
-.jogo { position: relative; display: flex; flex-direction: column; background: var(--bloco); border: 2px solid var(--parede); border-radius: 24px; overflow: hidden; transition: opacity .2s, transform .2s, border-color .2s; }
-.jogo .arte { background: var(--tom); height: 148px; display: grid; place-items: center; flex: none; }
-.jogo .arte svg { width: 92px; height: 92px; transition: transform .2s; }
-.jogo .corpo { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.jogo h3 { font-size: 18px; margin-bottom: 4px; }
+.jogo { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 10px; background: var(--bloco); border: 2px solid var(--parede); border-radius: 24px; overflow: hidden; transition: transform .2s, border-color .2s; }
+.jogo .cabeca { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.jogo .arte { background: var(--tom); width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+.jogo .arte svg { width: 34px; height: 34px; transition: transform .2s; }
+.jogo h3 { font-size: 17px; }
 .jogo p { color: var(--suave); font-size: 16px; }
 .jogo .disputa { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-top: auto; padding-top: 8px; }
 .jogo .disputa svg { height: 18px; width: auto; flex: none; }
 .jogo .ficha { color: var(--texto); font-size: 15px; font-weight: 500; }
+.jogo .nivel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+.jogo .pontos { display: flex; gap: 5px; }
+.jogo .pontos i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--pastilha); }
+.jogo .pontos .on { background: var(--pastilha); }
 .jogo .acoes { display: flex; align-items: center; gap: 18px; }
 .jogo .abrir { color: var(--amarelo); font-weight: 700; font-size: 17px; min-height: 44px; padding: 0; }
 .jogo .abrir::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
 .home .jogo .abrir:focus-visible { outline: 0; }
 .jogo:has(.abrir:focus-visible) { outline: 3px solid var(--texto); outline-offset: 3px; }
 .jogo .tutorial { position: relative; z-index: 1; min-height: 44px; padding: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
-.jogo.fora { opacity: .32; }
 @media (hover: hover) { .jogo:hover { border-color: var(--amarelo); transform: translateY(-4px); } .jogo:hover .arte svg { transform: scale(1.1); } }
 @media (max-width: 600px) {
   .grade { gap: 14px; }
-  .jogo { flex-direction: row; }
-  .jogo .arte { width: 92px; height: auto; }
-  .jogo .arte svg { width: 60px; height: 60px; }
-  .jogo .corpo { padding: 14px 16px 8px; gap: 5px; min-width: 0; }
-  .jogo h3 { font-size: 16px; margin: 4px 0 2px; }
-  .jogo p { font-size: 15px; line-height: 1.35; }
-  .jogo .disputa { padding-top: 4px; font-size: 14px; }
-  .jogo .ficha { font-size: 14px; }
+  .jogo { padding: 16px 18px 6px; }
+  .filtros { gap: 16px; }
+  .filtros .filtro { flex: 1 1 100%; }
+  .opcoes { gap: 6px; }
+  .opcoes button { padding: 0 11px; font-size: 14px; }
+  .opcoes button svg { display: none; }
 }
 
 /* Dois jeitos de jogar */
