@@ -390,8 +390,8 @@ const PREVIA = "https://audio-ssl.itunes.apple.com/itunes-assets/";
 const TAM_BARALHO = 250;
 
 /* ===== Catálogo ===== */
-// As músicas vêm da base única (pasta musicas/). A Vitrola usa os hits que têm ano. O id da carta é o número da música na base.
-const CARTAS = Object.values(MUSICA).filter(m => m.h && m.y).map(m => {
+// As músicas vêm da base única (pasta musicas/). A Vitrola usa só os grandes hits (nível G) que têm ano. O id da carta é o número da música na base.
+const CARTAS = Object.values(MUSICA).filter(m => m.g && m.y).map(m => {
   const [it, p] = (PREVIAS[m.i] || "|").split("|");
   return { i: m.i, a: m.a, t: m.t, y: m.y, o: m.o, it: it ? +it : null, p: p ? (p.startsWith("https://") ? p : PREVIA + p) : "" };
 });

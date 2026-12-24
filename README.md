@@ -85,7 +85,7 @@ Jogo de linha do tempo musical de 2 a 10 pessoas: toca um trecho de música sem 
 - Na vez, toca um trecho de 30 s da prévia do iTunes, sem nome, artista nem ano. A pessoa escolhe o lugar na linha dela. Acertou, a música fica com ela; errou, sai do jogo. Ano igual vale dos dois lados.
 - Contestar: quem acha que a pessoa errou paga 1 disco e escolhe outro lugar na linha dela. Se ela errou e quem contestou acertou, a música vai para a linha de quem contestou (vale quem contestou primeiro).
 - Falar o nome e o artista antes de revelar vale 1 disco (a mesa confere; máximo 5). Discos servem para trocar a música da vez (1) ou levar a música sem arriscar (3).
-- Músicas: todos os hits da base única que têm ano, filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
+- Músicas: só os grandes hits da base única (nível `G`, coisas de conhecimento geral), filtráveis em brasileiras ou internacionais e por época. Se a prévia não tocar, o app pede o endereço novo ao iTunes pelo id e, em último caso, abre a música no YouTube.
 - Um celular só: o celular fica no meio da roda e toca para todos; quem contesta escolhe o lugar no mesmo celular.
 - Página: `vitrola/index.html`. Regras: `vitrola/regras.js` (usadas pela página e pelo servidor). Músicas: pasta `musicas/`. Servidor das salas: pasta `servidor-vitrola/` (Worker `vitrola-salas`, 19 testes das regras).
 
@@ -134,12 +134,12 @@ Todas as músicas do app ficam numa base só, na pasta `musicas/`. Cada música 
 Quem usa o quê:
 
 - **Pabla**: as músicas dos pacotes, com o trecho da letra. Música que está em dois pacotes escolhidos entra uma vez só.
-- **Vitrola**: todo hit (nível `H`) que tem ano, com a prévia.
+- **Vitrola**: só os grandes hits (nível `G`), com ano e prévia. Os níveis são `G` (grande hit, conhecimento geral), `H` (hit) e `F` (de fã); no Pabla, `G` e `H` contam como hits.
 - **Vinte Dicas**: as cartas de música em `vintedicas/cartas-musica.js` apontam para o número (`#12`); as dicas ficam na carta.
 
 Para acrescentar uma música:
 
-1. Ponha a linha no fim de `musicas/base.js`, com o próximo número. Se for hit e tiver ano, já entra na Vitrola.
+1. Ponha a linha no fim de `musicas/base.js`, com o próximo número. Se for nível `G`, com ano, já entra na Vitrola.
 2. Se tiver, acrescente o trecho em `trechos.js` e a prévia em `previas.js`, com o mesmo número.
 3. Para entrar no Pabla, ponha o número no fim do pacote em `pacotes.js`.
 4. Rode `node musicas/conferir.mjs`.

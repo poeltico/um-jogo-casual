@@ -22,7 +22,8 @@ linhas.forEach((linha, pos) => {
   if (!a || !t) erros.push("base.js: falta artista ou título na " + n);
   if (o !== "B" && o !== "I") erros.push("base.js: origem inválida na " + n + ": " + o);
   if (y && !(+y >= 1900 && +y <= new Date().getFullYear())) erros.push("base.js: ano inválido na " + n + ": " + y);
-  if (h !== "H" && h !== "F") erros.push("base.js: nível inválido na " + n + ": " + h);
+  if (!"GHF".includes(h) || h.length !== 1) erros.push("base.js: nível inválido na " + n + ": " + h);
+  if (h === "G" && !y) erros.push("base.js: grande hit sem ano na " + n + " (" + t + "): a Vitrola precisa dele");
   const k = chave(a) + "|" + chave(t);
   if (vistas.has(k)) erros.push("base.js: música repetida: " + vistas.get(k) + " e " + n + " (" + a + ", " + t + ")");
   vistas.set(k, n);
@@ -58,5 +59,5 @@ if (erros.length) {
   process.exit(1);
 }
 const todas = Object.values(musicas), nosPacotes = new Set(Object.values(pacotes).flat().map(s => parseInt(s, 10)));
-console.log("Tudo certo: " + todas.length + " músicas (" + todas.filter(m => m.h).length + " hits).");
-console.log("Pabla: " + nosPacotes.size + " · Vitrola: " + todas.filter(m => m.h && m.y).length + " · Vinte Dicas: " + ligadas + " · com trecho: " + Object.keys(trechos).length + " · com prévia: " + Object.keys(previas).length);
+console.log("Tudo certo: " + todas.length + " músicas (" + todas.filter(m => m.h).length + " hits, " + todas.filter(m => m.g).length + " deles grandes hits).");
+console.log("Pabla: " + nosPacotes.size + " · Vitrola: " + todas.filter(m => m.g && m.y).length + " · Vinte Dicas: " + ligadas + " · com trecho: " + Object.keys(trechos).length + " · com prévia: " + Object.keys(previas).length);
