@@ -6,6 +6,8 @@
   Cache-Control: no-cache
 /home.js
   Cache-Control: no-cache
+/musicas/*
+  Cache-Control: no-cache
 /zodiac/*
   Cache-Control: no-cache
 /lies/*
