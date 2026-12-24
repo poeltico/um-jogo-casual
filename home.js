@@ -61,7 +61,7 @@ function telaMenu() {
   const g = S.game, prontos = JOGOS.filter(j => j.pronto), n = S.quantos || 1;
   return '<header class="topo"><a class="marca" href="./">' + DADO + 'Um Jogo Casual</a><nav aria-label="Página"><a href="#jogos">Jogos</a><a href="#jeitos">Como funciona</a><a href="#instalar">Instalar</a></nav></header>' +
     (g && g.winner == null ? '<div class="retomar"><b>Tem uma partida de Pabla em andamento.</b><button data-act="continuar">Continuar</button><button data-act="descartar">Começar nova</button></div>' : "") +
-    '<main><section class="hero" id="hero"><svg aria-hidden="true"></svg><div class="sala"><h1>Bora jogar?</h1>' +
+    '<main><section class="hero" id="hero"><svg aria-hidden="true"></svg><div class="sala"><h1>Bora<br>jogar?</h1>' +
       '<p>' + prontos.length + ' jogos para a turma reunida na mesma sala. O tabuleiro é o celular.</p><a class="jogar" href="#jogos">Escolher um jogo</a></div></section>' +
     '<p class="legenda">Toque no labirinto para guiar o dadinho.</p>' +
     '<section class="faixa" id="jogos"><div class="miolo"><div class="jogos-topo"><h2>Escolha o jogo</h2>' +
@@ -70,7 +70,7 @@ function telaMenu() {
       '<div class="grade">' + JOGOS.map(cartaoJogo).join("") + '</div></div></section>' +
     '<section class="faixa jeitos" id="jeitos"><div class="miolo"><h2>Dois jeitos de jogar</h2><div class="par">' +
       '<div>' + turma(true) + '<h3>Cada um no seu celular</h3><p>Uma pessoa cria a sala e passa o código. Cada um entra pelo próprio celular e vê só o que é seu. Precisa de internet.</p><p class="quais">' + nomes(prontos.filter(cadaUmNoSeu)) + '</p></div>' +
-      '<div>' + turma(false) + '<h3>Um celular só</h3><p>Ninguém precisa entrar em sala. O mesmo aparelho atende a turma inteira, e o app avisa com quem ele deve ficar.</p><p class="quais">' + nomes(prontos.filter(umCelularSo)) + '</p></div>' +
+      '<div>' + turma(false) + '<h3>Um celular para todos</h3><p>Ninguém precisa entrar em sala. O mesmo aparelho atende a turma inteira, e o app avisa com quem ele deve ficar.</p><p class="quais">' + nomes(prontos.filter(umCelularSo)) + '</p></div>' +
     '</div></div></section>' +
     '<section class="faixa instalar" id="instalar"><div class="miolo">' + ICONE + '<div><h2>Deixe na tela inicial</h2>' +
       '<p>O site vira um app no celular, sem passar por loja.</p><button class="jogar" data-act="instalar" id="btn-instalar"' + (pedidoInstalar ? "" : " hidden") + '>Instalar agora</button>' +
