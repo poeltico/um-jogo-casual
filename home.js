@@ -24,9 +24,16 @@ function cabe(j, n) { const [min, max] = faixaPessoas(j); return n < 2 || (n >= 
 function cadaUmNoSeu(j) { return /seu celular/.test(j.sub); }
 function umCelularSo(j) { return !cadaUmNoSeu(j) || /um só/.test(j.sub); }
 
+// Peõezinhos: a cor mostra quem joga junto.
+const CORES_DISPUTA = { "Colaborativo": [2, 2, 2], "Em grupos": [0, 0, 2, 2], "Cada um por si": [0, 1, 2] };
+function peoesDisputa(d) {
+  const cores = CORES_DISPUTA[d] || [];
+  return '<svg viewBox="0 0 ' + (cores.length * 25) + ' 24" aria-hidden="true">' + cores.map((c, i) => '<path transform="translate(' + i * 25 + ' 0)" d="' + CORPO_PEAO + '" fill="' + CORES_PEAO[c] + '"/>').join("") + '</svg>';
+}
 function cartaoJogo(j) {
   return '<article class="jogo' + (cabe(j, S.quantos || 1) ? "" : " fora") + '" data-jogo="' + j.id + '" style="--tom:' + (j.tom || j.fundo || j.cor || "var(--accent)") + '">' +
     '<div class="arte">' + j.logo + '</div><div class="corpo"><h3>' + esc(j.nome) + '</h3><p>' + esc(j.resumo) + '</p>' +
+    (j.disputa ? '<div class="disputa">' + peoesDisputa(j.disputa) + esc(j.disputa) + '</div>' : "") +
     '<div class="ficha">' + esc(j.pessoas) + ' pessoas<br>' + esc(j.duracao) + ' · ' + esc(j.idade) + ' anos</div>' +
     '<div class="acoes">' + (j.pronto
       ? '<button class="abrir" data-act="' + j.acao + '">Jogar<span class="so-leitor"> ' + esc(j.nome) + '</span></button>' + (j.tutorial ? '<button class="tutorial" data-act="' + j.tutorial + '">Como jogar</button>' : "")
