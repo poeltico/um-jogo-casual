@@ -1,0 +1,16 @@
+{
+  // App de quiz ao vivo: um Worker só, com as páginas (public/) e as salas (Durable Objects).
+  // Endereço depois de publicar: https://na-lata-quiz.poeltico.workers.dev
+  "name": "na-lata-quiz",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/j/*"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SALAS", "class_name": "Sala" },
+      { "name": "QUIZZES", "class_name": "Quiz" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala", "Quiz"] }],
+  "observability": { "enabled": true }
+}

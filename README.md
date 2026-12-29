@@ -101,6 +101,17 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 - Um celular só (sem internet): cada um olha seu número e passa o celular; depois a turma arrasta tudo junto.
 - Página: `cemnocao/index.html`. Regras: `cemnocao/regras.js` (usadas pela página e pelo servidor). Temas: `cemnocao/temas.js` (`"categoria|tema|o que vale 1|o que vale 100"`; acrescentar no fim). Servidor das salas: pasta `servidor-cemnocao/` (Worker `cemnocao-salas`, 19 testes das regras).
 
+## Na Lata (app separado)
+
+Quiz ao vivo com QR code, com endereço próprio. Não aparece na lista de jogos e não depende do resto do site. Tudo fica em `quiz-app/`: um Worker da Cloudflare só (`na-lata-quiz`), que serve as páginas e as salas.
+
+- Alguém monta o quiz (múltipla escolha com 2 a 4 respostas, ou verdadeiro ou falso; imagem, tempo e pontos por pergunta), toca em Apresentar e a tela mostra o QR code. Sem cadastro: quem tem o link de edição pode mudar o quiz.
+- Os participantes escaneiam, escrevem o nome e respondem no celular. Acertar na hora vale 1.000 pontos, caindo até 500 no fim do tempo. A pergunta fecha quando todos os conectados responderam.
+- A resposta certa e as próximas imagens só saem do servidor na hora de mostrar.
+- Limites: 100 perguntas por quiz e 300 pessoas por sala. A sala some 12 horas depois da última mexida; o quiz, um ano depois da última abertura.
+- Páginas em `quiz-app/public/` (`index`, `montar`, `apresentar`, `jogar`); servidor em `quiz-app/src/` (`regras.js` tem as regras puras).
+- Testar: `cd quiz-app && npm install && npm test`. Rodar aqui: `npm run dev`. Publicar: `npm run deploy`.
+
 ## Arquivos
 
 | Arquivo | Para quê |
