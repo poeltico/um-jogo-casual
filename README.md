@@ -101,13 +101,25 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 - Um celular só (sem internet): cada um olha seu número e passa o celular; depois a turma arrasta tudo junto.
 - Página: `cemnocao/index.html`. Regras: `cemnocao/regras.js` (usadas pela página e pelo servidor). Temas: `cemnocao/temas.js` (`"categoria|tema|o que vale 1|o que vale 100"`; acrescentar no fim). Servidor das salas: pasta `servidor-cemnocao/` (Worker `cemnocao-salas`, 19 testes das regras).
 
+### De Primeira
+Jogo de adivinhar a música ouvindo o mínimo possível, de 1 a 16 pessoas.
+
+- Toca 1 segundo. Quem não sabe passa, e o trecho cresce: 2, 5, 10 e 30 segundos. Valem 10, 8, 5, 3 e 1 ponto. Um palpite por trecho.
+- A resposta é escolhida numa busca por música ou artista (a base inteira aparece na busca), então o app confere sozinho. Artista certo com música errada, o app avisa; título certo com outro artista (regravação) não gasta o palpite.
+- Cada um no seu celular: o som sai no celular de quem criou a sala (os outros podem ligar o som também), todos respondem escondido e todo mundo que acertar pontua. O trecho cresce quando todos responderam; quem criou a sala pode avançar sem esperar.
+- Um celular só: quem souber toca no próprio nome e responde; só o primeiro que acertar pontua. Dá para jogar em times ou sozinho.
+- 10 músicas por partida (5, 10, 15 ou 20). Empate: quem acertou mais com 1 segundo, depois com 2, e assim por diante.
+- Músicas: as da base que têm prévia no iTunes, em Grandes hits (nível `G`) ou Mais difícil (todos os hits), por origem e época. A prévia é um trecho de 30 s escolhido pela Apple, nem sempre o começo da música.
+- O trecho é cortado no aparelho com o tamanho exato, pulando o silêncio do começo.
+- Página: `deprimeira/index.html`. Regras: `deprimeira/regras.js` (usadas pela página e pelo servidor; tempos e pontos em `TEMPOS` e `PONTOS`). Servidor das salas: pasta `servidor-deprimeira/` (Worker `deprimeira-salas`, 16 testes das regras).
+
 ## Arquivos
 
 | Arquivo | Para quê |
 | --- | --- |
 | `index.html` | Lista de jogos (`JOGOS`), Pabla, regras e nomes dos pacotes de músicas |
 | `home.js`, `home.css` | Página inicial: hero com o labirinto, lista de jogos, jeitos de jogar e instalação |
-| `musicas/` | Base única de músicas, usada pelo Pabla, pela Vitrola e pelo Vinte Dicas (ver Músicas, abaixo) |
+| `musicas/` | Base única de músicas, usada pelo Pabla, pela Vitrola, pelo De Primeira e pelo Vinte Dicas (ver Músicas, abaixo) |
 | `zodiac/index.html` | O Zodiac (telas do jogo; fala com o servidor das salas) |
 | `servidor/` | Worker da Cloudflare com as salas do Zodiac (Durable Objects) e os testes das regras |
 | `lies/index.html` | O Lies (telas do jogo; fala com o servidor das salas) |
@@ -130,6 +142,9 @@ Jogo cooperativo de 2 a 10 pessoas: cada carta tem um número secreto de 1 a 100
 | `cemnocao/regras.js` | Regras do Cem Noção, as mesmas na página e no servidor |
 | `cemnocao/temas.js` | Banco de temas do Cem Noção |
 | `servidor-cemnocao/` | Worker da Cloudflare com as salas do Cem Noção (Durable Objects) e os testes das regras |
+| `deprimeira/index.html` | O De Primeira (telas do jogo e som; fala com o servidor das salas) |
+| `deprimeira/regras.js` | Regras do De Primeira, as mesmas na página e no servidor |
+| `servidor-deprimeira/` | Worker da Cloudflare com as salas do De Primeira (Durable Objects) e os testes das regras |
 | `manifest.webmanifest` | Nome, cores e ícones para instalar na tela inicial |
 | `sw.js` | Guarda o app no aparelho para abrir sem internet |
 | `icons/` | Ícones do app |
@@ -151,6 +166,7 @@ Quem usa o quê:
 
 - **Pabla**: as músicas dos pacotes, com o trecho da letra. Música que está em dois pacotes escolhidos entra uma vez só.
 - **Vitrola**: só os grandes hits (nível `G`), com ano e prévia. Os níveis são `G` (grande hit, conhecimento geral), `H` (hit) e `F` (de fã); no Pabla, `G` e `H` contam como hits.
+- **De Primeira**: grandes hits ou todos os hits que têm prévia.
 - **Vinte Dicas**: as cartas de música em `vintedicas/cartas-musica.js` apontam para o número (`#12`); as dicas ficam na carta.
 
 Para acrescentar uma música:
@@ -238,4 +254,14 @@ npm install
 npm test                  # regras do jogo (cemnocao/regras.js)
 npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
 npx wrangler deploy       # publica o Worker cemnocao-salas
+```
+
+## Servidor das salas (De Primeira)
+
+```bash
+cd servidor-deprimeira
+npm install
+npm test                  # regras do jogo (deprimeira/regras.js)
+npx wrangler dev          # servidor local em http://localhost:8787 (a página usa ele quando aberta em localhost)
+npx wrangler deploy       # publica o Worker deprimeira-salas
 ```
