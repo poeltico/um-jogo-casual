@@ -1,0 +1,55 @@
+/* Na Lata: amarelo de rótulo, tinta azul-marinho e latas. */
+:root {
+  --fundo: #FFC933; --fundo-2: #F5B80F; --tinta: #10243E; --papel: #FFFFFF; --papel-2: #EEF2F6; --apagado: #55657A; --linha: #CBD4DE;
+  --a: #D7263D; --b: #1B66BD; --c: #0A7A50; --d: #7438AC; --ok: #0A7A50; --ruim: #C01F35;
+  --fonte: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lata: linear-gradient(90deg, #8B98A8, #E9EEF3 18%, #C3CDD8 40%, #F5F8FA 58%, #A3AFBD 85%, #7D8A9A);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; background: var(--fundo); color: var(--tinta); font: 500 17px/1.45 var(--fonte); -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .forte { font-weight: 850; font-stretch: 115%; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--b); outline-offset: 3px; }
+input[type=text], textarea, select { width: 100%; background: var(--papel); border: 2px solid var(--linha); border-radius: 10px; padding: 11px 12px; min-height: 48px; }
+input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--b); }
+textarea { resize: vertical; line-height: 1.35; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 10px 22px; border-radius: 12px; background: var(--tinta); color: #fff; font-weight: 750; text-decoration: none; text-align: center; }
+.botao:hover { background: #1D3A5F; }
+.botao:active { transform: translateY(1px); }
+.botao.claro { background: var(--papel); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+.botao.claro:hover { background: var(--papel-2); }
+.botao.leve { background: transparent; color: var(--tinta); padding-inline: 12px; min-height: 44px; }
+.botao.leve:hover { background: rgba(16, 36, 62, .1); }
+.botao.perigo { color: var(--ruim); }
+.botao.cheio { width: 100%; }
+.botao[disabled] { opacity: .5; cursor: default; }
+
+.marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-stretch: 125%; font-size: 20px; letter-spacing: -.02em; }
+.marca img { width: 34px; height: 34px; }
+.papel { background: var(--papel); border-radius: 16px; padding: 20px; }
+.apagado { color: var(--apagado); }
+.pequeno { font-size: 15px; }
+.erro { background: #FCE4E7; color: #8E1022; border-radius: 10px; padding: 10px 14px; font-weight: 650; }
+
+.aviso { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--tinta); color: #fff; border-radius: 12px; padding: 12px 18px; font-weight: 650; z-index: 50; max-width: calc(100vw - 32px); width: max-content; }
+.caindo { position: fixed; inset: 0 0 auto; background: var(--tinta); color: #fff; text-align: center; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; font-weight: 650; z-index: 40; }
+
+dialog { border: 0; border-radius: 18px; padding: 22px; width: min(560px, calc(100vw - 28px)); color: var(--tinta); max-height: calc(100dvh - 28px); overflow: auto; }
+dialog::backdrop { background: rgba(16, 36, 62, .6); }
+dialog h2 { font-size: 24px; margin-bottom: 10px; }
+dialog .acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+/* Alternativas: a letra e a cor juntas, para ninguém depender só da cor. */
+.op { --cor: var(--a); display: flex; align-items: center; gap: 14px; background: var(--cor); color: #fff; border-radius: 14px; padding: 12px 16px; text-align: left; font-weight: 750; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.op.n1 { --cor: var(--b); } .op.n2 { --cor: var(--c); } .op.n3 { --cor: var(--d); }
+.op .letra { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: var(--cor); display: grid; place-items: center; font-weight: 900; }
+.op .t { flex: 1; min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

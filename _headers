@@ -44,3 +44,5 @@
   X-Robots-Tag: noindex
 /servidor-cemnocao/*
   X-Robots-Tag: noindex
+/quiz-app/*
+  X-Robots-Tag: noindex

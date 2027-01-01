@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC933">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<title>Na Lata: quiz ao vivo com QR code</title>
+<meta name="description" content="Monte um quiz, mostre o QR code e todo mundo responde pelo celular.">
+<style>
+.pagina { max-width: 1060px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 48px; }
+.topo { display: grid; gap: 28px; padding: 36px 0 40px; }
+.topo h1 { font-size: clamp(38px, 7.5vw, 76px); font-stretch: 125%; font-weight: 900; letter-spacing: -.03em; line-height: .98; }
+.topo .sub { font-size: 19px; max-width: 34ch; margin: 16px 0 24px; }
+.entrar { align-self: center; }
+.entrar label { display: block; font-weight: 800; font-size: 20px; margin-bottom: 10px; }
+.entrar form { display: grid; gap: 10px; }
+.entrar input { font-size: 34px; font-weight: 850; text-align: center; letter-spacing: .14em; min-height: 66px; font-variant-numeric: tabular-nums; }
+.entrar input::placeholder { color: #A9B5C3; }
+.entrar p { margin-top: 12px; }
+.meus h2 { font-size: 26px; margin-bottom: 14px; }
+.lista { display: grid; gap: 10px; }
+.quiz { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; }
+.quiz > div { flex: 1 1 200px; min-width: 0; }
+.quiz b { display: block; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.quiz .botao { min-height: 44px; padding-inline: 16px; }
+.quiz .leve { padding-inline: 10px; }
+@media (min-width: 820px) { .topo { grid-template-columns: 1.35fr 1fr; padding: 64px 0 72px; gap: 56px; } .entrar { padding: 28px; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <a class="marca" href="/"><img src="/icone.svg" alt="">Na Lata</a>
+  <main>
+    <section class="topo">
+      <div>
+        <h1>Pergunte. Eles respondem na lata.</h1>
+        <p class="sub">Monte seu quiz, mostre o QR code na tela e a turma responde pelo celular. Sem cadastro.</p>
+        <button class="botao" id="novo">Montar um quiz</button>
+        <button class="botao leve" id="exemplo">Começar com um exemplo</button>
+      </div>
+      <div class="papel entrar">
+        <form id="form">
+          <label for="codigo">Tem um código?</label>
+          <input type="text" id="codigo" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000">
+          <p class="erro" id="erro" role="alert" hidden></p>
+          <button class="botao cheio">Entrar no quiz</button>
+        </form>
+        <p class="apagado pequeno">Ou aponte a câmera para o QR code da tela.</p>
+      </div>
+    </section>
+    <section class="meus" id="meus" hidden>
+      <h2>Seus quizzes neste aparelho</h2>
+      <div class="lista" id="lista"></div>
+    </section>
+  </main>
+</div>
+<dialog id="dlgApagar">
+  <h2>Apagar este quiz?</h2>
+  <p>“<span id="nomeApagar"></span>” some para todos que têm o link de edição. Não dá para desfazer.</p>
+  <div class="acoes"><button class="botao claro" id="naoApagar">Manter</button><button class="botao" id="simApagar" style="background:var(--ruim)">Apagar quiz</button></div>
+</dialog>
+<script type="module">
+import { $, esc, api, guarda, avisar, plural } from "/comum.js";
+import { EXEMPLO } from "/exemplo.js";
+
+async function criar(quiz, botao) {
+  botao.disabled = true;
+  try {
+    const { chave } = await api("quiz", { method: "POST" });
+    if (quiz) await api("quiz/" + chave, { method: "PUT", body: JSON.stringify(quiz) });
+    location.href = "/montar#" + chave;
+  } catch (e) { avisar(e.message); }
+  botao.disabled = false;
+}
+$("#novo").onclick = e => criar(null, e.target);
+$("#exemplo").onclick = e => criar(EXEMPLO, e.target);
+
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  const c = $("#codigo").value.replace(/\D/g, ""), erro = $("#erro");
+  erro.hidden = true;
+  try {
+    if (c.length !== 6) throw new Error("O código tem 6 números.");
+    await api("sala/" + c);
+    location.href = "/j/" + c;
+  } catch (x) { erro.textContent = x.message; erro.hidden = false; }
+};
+
+let apagando;
+function listar() {
+  const meus = guarda.ler("meus", []);
+  $("#meus").hidden = !meus.length;
+  $("#lista").innerHTML = meus.map(q => `<div class="papel quiz"><div><b>${esc(q.titulo || "Quiz sem nome")}</b><span class="apagado pequeno">${plural(q.n, "pergunta", "perguntas")}</span></div>
+    <a class="botao" href="/montar#${esc(q.chave)}">Abrir</a><button class="botao leve perigo" data-apagar="${esc(q.chave)}">Apagar</button></div>`).join("");
+}
+$("#lista").onclick = e => {
+  const c = e.target.dataset.apagar;
+  if (!c) return;
+  apagando = c;
+  $("#nomeApagar").textContent = guarda.ler("meus", []).find(q => q.chave === c)?.titulo || "Quiz sem nome";
+  $("#dlgApagar").showModal();
+};
+$("#naoApagar").onclick = () => $("#dlgApagar").close();
+$("#simApagar").onclick = async () => {
+  try {
+    await api("quiz/" + apagando, { method: "DELETE" });
+    guarda.por("meus", guarda.ler("meus", []).filter(q => q.chave !== apagando));
+    listar();
+    avisar("Quiz apagado.");
+  } catch (e) { avisar(e.message); }
+  $("#dlgApagar").close();
+};
+addEventListener("pageshow", listar);
+</script>
+</body>
+</html>

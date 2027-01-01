@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC933">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<title>Na Lata</title>
+<style>
+body { display: flex; flex-direction: column; }
+.faixa { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px; }
+.faixa .quem { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faixa .pts { font-weight: 850; font-variant-numeric: tabular-nums; }
+main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+main.meio { justify-content: center; text-align: center; }
+main h1 { font-size: 34px; }
+.grande { font-size: 20px; }
+form { display: grid; gap: 12px; text-align: left; }
+form input { font-size: 22px; font-weight: 750; min-height: 60px; }
+form label { font-weight: 800; }
+.tempo { height: 12px; border-radius: 6px; background: rgba(16, 36, 62, .18); overflow: hidden; }
+.tempo i { display: block; height: 100%; background: var(--tinta); transform-origin: left; }
+.enun { font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.foto { max-height: 26dvh; max-width: 100%; border-radius: 12px; align-self: center; }
+.ops { flex: 1; display: grid; gap: 10px; grid-auto-rows: 1fr; min-height: 300px; }
+.ops .op { font-size: 20px; width: 100%; min-height: 64px; }
+.ops .op:active { transform: scale(.98); }
+.ops.foi .op:not(.minha) { opacity: .35; }
+.ops.foi .op.minha { box-shadow: 0 0 0 4px var(--tinta); }
+.nota { font-weight: 750; text-align: center; min-height: 1.5em; }
+.selo { width: 112px; height: 112px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); }
+.selo.nao { background: var(--ruim); } .selo.nada { background: var(--tinta); }
+.selo svg { width: 60px; height: 60px; fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ganhou { font-size: 52px; font-weight: 900; font-stretch: 120%; line-height: 1; font-variant-numeric: tabular-nums; }
+.era { background: var(--papel); border-radius: 14px; padding: 14px 16px; }
+.era b { display: block; font-size: 19px; overflow-wrap: anywhere; }
+.pos { font-size: 96px; font-weight: 900; font-stretch: 125%; line-height: .95; letter-spacing: -.04em; }
+@media (prefers-reduced-motion: no-preference) { .selo { animation: pop .3s ease-out; } @keyframes pop { from { transform: scale(.4); } } }
+</style>
+</head>
+<body>
+<header class="faixa"><img src="/icone.svg" alt="" width="34" height="34"><span class="quem" id="quem">Na Lata</span><span class="pts" id="pts"></span></header>
+<main id="tela" class="meio" aria-live="polite"><p class="grande">Entrando…</p></main>
+<script type="module">
+import { $, esc, num, plural, guarda, avisar, conectar, manterAcesa, LETRAS } from "/comum.js";
+
+const codigo = location.pathname.split("/")[2] || "";
+const tela = $("#tela");
+let token = guarda.ler("celular");
+if (!token) { token = crypto.randomUUID(); guarda.por("celular", token); }
+let fim = 0, tempoTotal = 1, desenhada = "", formAberto = false;
+
+const mostrar = (html, meio = true) => { tela.className = meio ? "meio" : ""; tela.innerHTML = html; };
+const acabou = (titulo, texto) => mostrar(`<h1>${titulo}</h1><p class="grande">${texto}</p><p><a class="botao" href="/">Digitar um código</a></p>`);
+
+const rede = /^\d{6}$/.test(codigo) ? conectar(codigo, {
+  aoAbrir: () => rede.enviar({ t: "entrar", token }),
+  aoReceber(m) {
+    if (m.t === "pedirNome") return pedirNome(m.titulo);
+    if (m.t === "naoExiste") return acabou("Este quiz não está aberto", "Confira o código na tela ou escaneie o QR code de novo.");
+    if (m.t === "fora") { rede.parar(); return acabou("Você saiu do quiz", m.msg ? esc(m.msg) : "Até a próxima."); }
+    if (m.t === "erro") {
+      const e = $("#erro");
+      if (!e) return avisar(m.msg);
+      e.textContent = m.msg; e.hidden = false;
+      $("#entrar").disabled = false;
+      return;
+    }
+    if (m.t === "jogador") { formAberto = false; jogador(m); }
+  }
+}) : acabou("Código inválido", "O código tem 6 números.");
+
+function pedirNome(titulo) {
+  if (formAberto) return; // reconectou enquanto a pessoa digitava
+  formAberto = true;
+  desenhada = "";
+  mostrar(`<h1>${esc(titulo)}</h1><form id="form"><label for="nome">Seu nome no quiz</label>
+    <input type="text" id="nome" maxlength="20" autocomplete="nickname" enterkeyhint="go" value="${esc(guarda.ler("nome", ""))}">
+    <p class="erro" id="erro" role="alert" hidden></p><button class="botao cheio" id="entrar">Entrar</button></form>`);
+  $("#form").onsubmit = e => {
+    e.preventDefault();
+    const nome = $("#nome").value.trim();
+    $("#erro").hidden = true;
+    if (!nome) { $("#erro").textContent = "Escreva seu nome."; $("#erro").hidden = false; return; }
+    guarda.por("nome", nome);
+    if (rede.enviar({ t: "entrar", token, nome })) $("#entrar").disabled = true;
+    else avisar("Sem conexão. Tente de novo em instantes.");
+  };
+}
+
+const ICONES = {
+  sim: `<div class="selo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 34l14 14 26-30"/></svg></div>`,
+  nao: `<div class="selo nao"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 16l32 32M48 16L16 48"/></svg></div>`,
+  nada: `<div class="selo nada"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14v20l12 8"/></svg></div>`
+};
+
+function jogador(m) {
+  const { eu, pergunta: p } = m;
+  $("#quem").textContent = eu.nome;
+  $("#pts").textContent = m.fase === "espera" ? "" : num(eu.pontos) + " pts";
+  fim = m.resta ? performance.now() + m.resta : 0;
+  const qual = m.fase + ":" + (p ? p.i : "") + ":" + eu.op;
+  if (qual === desenhada && m.fase !== "espera") return;
+  desenhada = qual;
+
+  if (m.fase === "espera") return mostrar(`<h1>Você entrou, ${esc(eu.nome)}!</h1><p class="grande">Veja se seu nome apareceu na tela. O quiz já vai começar.</p>`);
+  if (m.fase === "lendo") return mostrar(`<p class="forte">Pergunta ${p.i + 1} de ${m.total}${p.pontos === 2 ? " · vale o dobro" : ""}</p><h1 style="font-size:28px">${esc(p.texto)}</h1><p class="grande">Prepare o dedo…</p>`);
+  if (m.fase === "respondendo") {
+    tempoTotal = p.tempo * 1000;
+    const foi = eu.op !== null;
+    mostrar(`<div class="tempo" aria-hidden="true"><i id="barra"></i></div><p class="enun">${esc(p.texto)}</p>
+      ${p.imagem ? `<img class="foto" src="/api/sala/${codigo}/imagem/${p.imagem}" alt="Imagem da pergunta">` : ""}
+      <div class="ops ${foi ? "foi" : ""}">${p.opcoes.map((o, i) => `<button class="op n${i} ${eu.op === i ? "minha" : ""}" data-op="${i}" ${foi ? "disabled" : ""}><span class="letra">${LETRAS[i]}</span><span class="t">${esc(o.texto)}</span></button>`).join("")}</div>
+      <p class="nota">${foi ? "Resposta enviada. Esperando os outros…" : ""}</p>`, false);
+    $(".ops").onclick = e => {
+      const b = e.target.closest("[data-op]");
+      if (!b || b.disabled) return;
+      if (!rede.enviar({ t: "responder", i: p.i, op: +b.dataset.op })) return avisar("Sem conexão. Tente de novo.");
+      navigator.vibrate?.(20);
+      $(".ops").classList.add("foi");
+      b.classList.add("minha");
+      for (const x of tela.querySelectorAll("[data-op]")) x.disabled = true;
+    };
+    return;
+  }
+  if (m.fase === "resultado") {
+    const certas = p.opcoes.filter(o => o.certa).map(o => esc(o.texto)).join(" ou ");
+    const nada = eu.op === null;
+    return mostrar(`${nada ? ICONES.nada : eu.certa ? ICONES.sim : ICONES.nao}
+      <h1>${nada ? "O tempo acabou" : eu.certa ? "Acertou!" : "Não foi dessa vez"}</h1>
+      ${eu.certa && eu.ganhou ? `<p class="ganhou">+${num(eu.ganhou)}</p>` : ""}
+      ${eu.certa ? (eu.seq > 1 ? `<p class="grande">${eu.seq} acertos seguidos</p>` : "") : `<div class="era">A resposta era<b>${certas}</b></div>`}
+      <p class="grande">Você está em <b>${eu.pos}º lugar</b></p>`);
+  }
+  if (m.fase === "ranking") return mostrar(`<p class="pos">${eu.pos}º</p><p class="grande">de ${plural(m.pessoas, "pessoa", "pessoas")}, com ${num(eu.pontos)} pontos</p><p>A próxima pergunta já vem.</p>`);
+  if (m.fase === "fim") return mostrar(`<h1>${eu.pos === 1 ? "Você venceu!" : eu.pos <= 3 ? "Você está no pódio!" : "Fim do quiz"}</h1><p class="pos">${eu.pos}º</p><p class="grande">${num(eu.pontos)} pontos · ${plural(eu.acertos, "acerto", "acertos")} em ${m.total}</p><p><a class="botao claro" href="/">Montar meu quiz</a></p>`);
+}
+
+(function pintar() {
+  const b = $("#barra");
+  if (b) b.style.transform = `scaleX(${Math.max(0, Math.min(1, (fim - performance.now()) / tempoTotal))})`;
+  requestAnimationFrame(pintar);
+})();
+manterAcesa();
+</script>
+</body>
+</html>

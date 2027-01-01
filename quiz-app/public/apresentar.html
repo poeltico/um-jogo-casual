@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC933">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<title>Apresentando · Na Lata</title>
+<style>
+/* Feita para TV e projetor: tudo cresce com a tela (--u) e cabe sem rolar. */
+:root { --u: clamp(14px, min(1.55vw, 2.75vh), 40px); }
+body { height: 100dvh; display: flex; flex-direction: column; font-size: var(--u); overflow: hidden; }
+#palco { flex: 1; min-height: 0; padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * .8); display: flex; flex-direction: column; gap: var(--u); }
+.rodape { display: flex; align-items: center; gap: calc(var(--u) * .7); padding: calc(var(--u) * .5) calc(var(--u) * 2) calc(var(--u) * .7 + env(safe-area-inset-bottom, 0px)); background: var(--fundo-2); }
+.rodape .onde { flex: 1; min-width: 0; font-weight: 650; }
+.rodape .onde b { font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.rodape .botao { font-size: max(15px, calc(var(--u) * .85)); min-height: max(44px, calc(var(--u) * 2.4)); }
+.rodape .leve[aria-pressed=true] { background: var(--tinta); color: #fff; }
+
+.sala { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 2.4); }
+.cartao { background: var(--papel); border-radius: calc(var(--u) * 1.1); padding: calc(var(--u) * 1.2); text-align: center; align-self: center; }
+.cartao svg { display: block; width: min(calc(var(--u) * 19), 56vh); height: auto; margin: calc(var(--u) * .6) auto; }
+.cartao .cod { font-size: calc(var(--u) * 3.6); font-weight: 900; font-stretch: 118%; line-height: 1; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.gente { display: flex; flex-direction: column; gap: var(--u); min-height: 0; justify-content: center; }
+.gente h1 { font-size: calc(var(--u) * 3.2); overflow-wrap: anywhere; }
+.nomes { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .55); align-content: flex-start; overflow-y: auto; padding: 4px; }
+.nomes button { background: var(--papel); border-radius: calc(var(--u) * .5); padding: calc(var(--u) * .35) calc(var(--u) * .9); font-weight: 800; font-size: calc(var(--u) * 1.25); border-block: calc(var(--u) * .28) solid var(--a); overflow-wrap: anywhere; min-height: 44px; }
+.nomes button:nth-child(4n+2) { border-color: var(--b); } .nomes button:nth-child(4n+3) { border-color: var(--c); } .nomes button:nth-child(4n) { border-color: var(--d); }
+.nomes button.off { opacity: .45; }
+
+.cabeca { display: flex; align-items: center; gap: calc(var(--u) * 1.2); justify-content: space-between; font-weight: 750; }
+.cabeca .dobro { background: var(--a); color: #fff; border-radius: 99px; padding: .2em .8em; }
+.enun { font-size: calc(var(--u) * 2.5); text-align: center; overflow-wrap: anywhere; }
+.enun.longo { font-size: calc(var(--u) * 1.6) !important; }
+/* Pergunta ou resposta comprida: tudo encolhe um pouco para caber na TV. */
+.denso .ops .op { font-size: calc(var(--u) * 1.2); min-height: calc(var(--u) * 3.4); }
+.centro { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 2); }
+.centro img { max-height: 100%; max-width: 62vw; border-radius: calc(var(--u) * .7); object-fit: contain; min-width: 0; }
+.relogio { flex: none; width: calc(var(--u) * 6.4); text-align: center; }
+.relogio b { display: block; font-size: calc(var(--u) * 5); font-weight: 900; font-stretch: 118%; line-height: 1; font-variant-numeric: tabular-nums; }
+.denso .relogio b { font-size: calc(var(--u) * 3.2); }
+.relogio.pouco b { color: #A8142A; }
+.tempo { height: calc(var(--u) * .7); border-radius: 99px; background: rgba(16, 36, 62, .18); overflow: hidden; }
+.tempo i { display: block; height: 100%; background: var(--tinta); transform-origin: left; }
+.ops { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .7); }
+.ops .op { font-size: calc(var(--u) * 1.55); min-height: calc(var(--u) * 4.6); padding: calc(var(--u) * .6) var(--u); }
+.ops .op.errada { background: rgba(255, 255, 255, .5); color: var(--tinta); } .ops .op.errada .letra { background: var(--cor); color: #fff; }
+.ops .op.certa { box-shadow: 0 0 0 calc(var(--u) * .3) var(--tinta); }
+.ops .marca2 { flex: none; font-size: 1.3em; line-height: 1; }
+.barras { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 2.2); }
+.barras div { --cor: var(--a); width: calc(var(--u) * 5.5); height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; font-weight: 850; font-size: calc(var(--u) * 1.4); }
+.barras .n1 { --cor: var(--b); } .barras .n2 { --cor: var(--c); } .barras .n3 { --cor: var(--d); }
+.barras i { display: block; background: var(--cor); min-height: calc(var(--u) * .4); border-radius: calc(var(--u) * .4) calc(var(--u) * .4) 0 0; }
+
+.rank { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .55); max-width: calc(var(--u) * 44); width: 100%; margin: 0 auto; justify-content: center; }
+.rank .l { display: flex; align-items: center; gap: var(--u); background: var(--papel); border-radius: calc(var(--u) * .7); padding: calc(var(--u) * .55) calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.45); font-weight: 800; }
+.rank .l.p1 { background: var(--tinta); color: #fff; }
+.rank .p { min-width: 2.2em; font-weight: 900; font-stretch: 115%; }
+.rank .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .sub { font-size: .7em; font-weight: 700; opacity: .8; white-space: nowrap; }
+.rank .v { font-variant-numeric: tabular-nums; }
+h1.tit { font-size: calc(var(--u) * 2.8); text-align: center; overflow-wrap: anywhere; }
+
+/* O pódio é uma prateleira de latas. */
+.podio { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 1.4); }
+.lata { width: calc(var(--u) * 12); height: var(--alt); display: flex; flex-direction: column; min-width: 0; }
+.lata .tampa { height: calc(var(--u) * 2.2); border-radius: 50%; background: radial-gradient(ellipse at center, #C3CDD8 0 58%, #F5F8FA 60% 72%, #A3AFBD 74%); border: 3px solid var(--tinta); margin-bottom: calc(var(--u) * -1.1); z-index: 1; flex: none; }
+.lata .metal { flex: 1; min-height: 0; background: var(--lata); border: 3px solid var(--tinta); border-top: 0; border-radius: 0 0 50% 50% / 0 0 calc(var(--u) * 1.1) calc(var(--u) * 1.1); padding: calc(var(--u) * 1.8) 0 calc(var(--u) * 1.3); }
+.lata .rotulo { height: 100%; background: var(--cor); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 calc(var(--u) * .6); text-align: center; gap: calc(var(--u) * .2); }
+.lata .rotulo b { font-size: calc(var(--u) * 3.2); font-weight: 900; font-stretch: 120%; line-height: 1; }
+.lata .rotulo strong { font-size: calc(var(--u) * 1.35); font-weight: 850; line-height: 1.1; overflow-wrap: anywhere; }
+.lata .rotulo span { font-size: calc(var(--u) * .95); font-weight: 650; }
+.extra { display: flex; justify-content: center; gap: calc(var(--u) * 1.6); flex-wrap: wrap; font-weight: 650; text-align: center; }
+.tabela { list-style: none; margin: 0; padding: 0; } .tabela li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linha); font-size: 17px; } .tabela span:nth-child(2) { flex: 1; overflow-wrap: anywhere; font-weight: 700; } .tabela b { min-width: 2.4em; }
+dialog { font-size: 17px; } dialog h3 { margin: 18px 0 4px; font-size: 19px; }
+@media (prefers-reduced-motion: no-preference) {
+  .barras i { animation: sobe .5s ease-out; transform-origin: bottom; } @keyframes sobe { from { transform: scaleY(0); } }
+  .lata { animation: cai .55s cubic-bezier(.3, 1.3, .6, 1) backwards; } .lata.p3 { animation-delay: .2s; } .lata.p2 { animation-delay: 1s; } .lata.p1 { animation-delay: 1.9s; }
+  @keyframes cai { from { transform: translateY(-60vh); opacity: 0; } }
+}
+/* Apresentando pelo celular em pé: vira uma coluna só. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --u: clamp(13px, 3.4vw, 30px); }
+  body { overflow: auto; height: auto; min-height: 100dvh; }
+  .sala { grid-template-columns: minmax(0, 1fr); align-content: start; } .gente { order: -1; justify-content: flex-start; display: contents; } .gente h1 { order: -1; font-size: calc(var(--u) * 2.2); text-align: center; } .nomes { order: 2; }
+  .cartao svg { width: min(62vw, 420px); }
+  .ops { grid-template-columns: minmax(0, 1fr); } .ops .op { min-height: calc(var(--u) * 3.8); }
+  .centro { flex-wrap: wrap; flex: none; gap: calc(var(--u) * .8); justify-content: space-around; } .centro img { order: 3; max-width: 100%; max-height: 24vh; } .relogio b { font-size: calc(var(--u) * 3.6); } .relogio { width: auto; min-width: calc(var(--u) * 7); } .barras { min-height: 26vh; gap: var(--u); }
+  .podio { gap: calc(var(--u) * .5); flex: none; height: 52vh; } .lata { width: 31%; } .enun { font-size: calc(var(--u) * 1.9); }
+  .rodape { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 5; } #cheia { display: none; } .rodape .onde { flex-basis: 100%; text-align: center; } .rodape .leve { padding-inline: 8px; } #ir { flex: 1; }
+}
+</style>
+</head>
+<body>
+<main id="palco"><h1 class="tit">Abrindo a sala…</h1></main>
+<footer class="rodape" id="rodape" hidden>
+  <span class="onde" id="onde"></span>
+  <button class="botao leve" id="som" aria-pressed="true">Som</button>
+  <button class="botao leve" id="auto" aria-pressed="false" title="Avança as telas sozinho">Automático</button>
+  <button class="botao leve" id="cheia">Tela cheia</button>
+  <button class="botao leve" id="parar" hidden>Encerrar</button>
+  <button class="botao" id="ir">Começar</button>
+</footer>
+<dialog id="dlg"><h2 id="dlgT"></h2><div id="dlgC"></div><div class="acoes" id="dlgA"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.min.js" integrity="sha512-q0o0xtpcQrO+CQv4DfxkvcyizEAkgQl/qnVKRvFTUzDIPdcNYvlSDtU54+6VgAwVm61PGQkn4P+5rQFfyHbsmw==" crossorigin="anonymous"></script>
+<script type="module">
+import { $, $$, esc, num, plural, guarda, avisar, conectar, manterAcesa, LETRAS } from "/comum.js";
+
+const codigo = location.hash.slice(1);
+const minha = guarda.ler("sala:" + codigo);
+const link = location.origin + "/j/" + codigo;
+const palco = $("#palco");
+let v = null, desenhada = "", fim = 0, total = 1, tique = 0, pediuHora = false, esperaAuto;
+let som = guarda.ler("som", true), auto = guarda.ler("auto", false);
+
+function acabou(t, p) {
+  $("#rodape").hidden = true;
+  palco.innerHTML = `<div class="rank" style="text-align:center"><h1 class="tit">${t}</h1><p>${p}</p><p><a class="botao" href="${minha ? "/montar#" + minha.quiz : "/"}">${minha ? "Voltar ao quiz" : "Ir para o início"}</a></p></div>`;
+}
+
+const rede = minha ? conectar(codigo, {
+  aoAbrir: () => rede.enviar({ t: "tela", chave: minha.chave }),
+  aoReceber(m) {
+    if (m.t === "naoExiste") { clearTimeout(esperaAuto); return acabou("Esta sala já fechou", "Abra o quiz e toque em Apresentar para criar outra."); }
+    if (m.t === "semChave") { rede.parar(); return acabou("Esta sala é de outro aparelho", "Só quem abriu a sala pode apresentar."); }
+    if (m.t === "erro") return avisar(m.msg);
+    if (m.t === "tela") { v = m; mostrar(); }
+  }
+}) : acabou("Esta sala é de outro aparelho", "Só quem abriu a sala pode apresentar.");
+
+function qr() {
+  const c = qrcode(0, "M");
+  c.addData(link);
+  c.make();
+  const n = c.getModuleCount();
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code para entrar no quiz"><path d="${d}" fill="#10243E"/></svg>`;
+}
+
+const cabeca = p => `<div class="cabeca"><span>Pergunta ${p.i + 1} de ${v.total}</span>${p.pontos === 2 ? `<span class="dobro">Vale o dobro</span>` : p.pontos === 0 ? `<span>Sem pontos</span>` : ""}</div>
+  <h1 class="enun ${p.texto.length > 90 ? "longo" : ""}">${esc(p.texto)}</h1>`;
+const foto = p => (p.imagem ? `<img src="/api/sala/${codigo}/imagem/${p.imagem}" alt="Imagem da pergunta">` : "");
+const opcoes = p => `<div class="ops">${p.opcoes.map((o, i) => `<div class="op n${i} ${"certa" in o ? (o.certa ? "certa" : "errada") : ""}"><span class="letra">${LETRAS[i]}</span><span class="t">${esc(o.texto)}</span>${o.certa ? `<span class="marca2" aria-label="certa">✓</span>` : ""}</div>`).join("")}</div>`;
+
+function mostrar() {
+  const p = v.pergunta, f = v.fase, qual = f + ":" + (p ? p.i : "");
+  fim = v.resta ? performance.now() + v.resta : 0;
+  pediuHora = false;
+  $("#rodape").hidden = false;
+  if (qual === desenhada) return parcial();
+  desenhada = qual;
+  tique = 0;
+  document.title = v.titulo + " · Na Lata";
+  $("#onde").innerHTML = f === "espera" ? "Toque num nome para tirar da sala" : f === "fim" ? esc(v.titulo) : `Para entrar: ${esc(location.host)} · código <b>${codigo}</b>`;
+  $("#parar").hidden = f === "espera" || f === "fim";
+  const ultima = p && p.i + 1 >= v.total;
+  $("#ir").textContent = { espera: "Começar", lendo: "Mostrar respostas", respondendo: "Fechar pergunta", resultado: ultima ? "Ver o pódio" : "Ver o placar", ranking: "Próxima pergunta", fim: "Jogar de novo" }[f];
+
+  palco.className = p && (p.texto.length > 90 || p.opcoes?.some(o => o.texto.length > 45)) ? "denso" : "";
+  if (f === "espera") palco.innerHTML = `<div class="sala"><div class="cartao"><span class="forte">Aponte a câmera para entrar</span>${qr()}<span>ou acesse ${esc(location.host)}<br>e digite o código</span><div class="cod">${codigo.slice(0, 3)} ${codigo.slice(3)}</div></div>
+    <div class="gente"><h1>${esc(v.titulo)}</h1><p id="quantos"></p><div class="nomes" id="nomes"></div></div></div>`;
+  if (f === "lendo") { palco.innerHTML = cabeca(p) + `<div class="centro">${foto(p)}</div><div class="tempo" aria-hidden="true"><i id="barra"></i></div>`; total = v.resta; toque(440); }
+  if (f === "respondendo") {
+    palco.innerHTML = cabeca(p) + `<div class="centro"><div class="relogio" id="relogio"><b></b>segundos</div>${foto(p)}<div class="relogio"><b id="resp"></b><span id="respT"></span></div></div><div class="tempo" aria-hidden="true"><i id="barra"></i></div>` + opcoes(p);
+    total = p.tempo * 1000;
+    toque(660);
+  }
+  if (f === "resultado") {
+    const c = v.resultado?.contagem || [], max = Math.max(1, ...c);
+    palco.innerHTML = cabeca(p) + `<div class="barras">${p.opcoes.map((o, i) => `<div class="n${i}"><span>${c[i] || 0}</span><i style="height:${(c[i] || 0) / max * 78}%"></i><span>${LETRAS[i]}${o.certa ? " ✓" : ""}</span></div>`).join("")}</div>` + opcoes(p);
+    toque(523); toque(659, .12); toque(784, .24);
+  }
+  if (f === "ranking") palco.innerHTML = `<h1 class="tit">Placar</h1><div class="rank">${v.jogadores.slice(0, 5).map(linha).join("")}</div>${destaque()}`;
+  if (f === "fim") podio();
+  parcial();
+  agendar();
+}
+
+function linha(j) {
+  const d = j.antes && v.pergunta.i > 0 ? j.antes - j.pos : 0;
+  return `<div class="l p${j.pos}"><span class="p">${j.pos}º</span><span class="nome">${esc(j.nome)}</span>${d > 0 ? `<span class="sub">subiu ${d}</span>` : ""}${j.ganhou ? `<span class="sub">+${num(j.ganhou)}</span>` : ""}<span class="v">${num(j.pontos)}</span></div>`;
+}
+function destaque() {
+  const s = v.pergunta.i > 0 ? v.jogadores.map(j => ({ j, d: (j.antes || j.pos) - j.pos })).sort((a, b) => b.d - a.d)[0] : null;
+  return s && s.d >= 2 ? `<div class="extra"><span><b>${esc(s.j.nome)}</b> subiu ${s.d} posições</span></div>` : "";
+}
+
+function podio() {
+  const j = v.jogadores, tres = j.slice(0, 3), alt = { 1: "96%", 2: "76%", 3: "62%" }, cor = { 1: "var(--a)", 2: "var(--b)", 3: "var(--c)" };
+  const lata = (x, k) => x ? `<div class="lata p${k}" style="--alt:${alt[Math.min(3, x.pos)]};--cor:${cor[k]}"><div class="tampa"></div><div class="metal"><div class="rotulo"><b>${x.pos}º</b><strong>${esc(x.nome)}</strong><span>${num(x.pontos)} pts</span></div></div></div>` : "";
+  palco.innerHTML = `<h1 class="tit">${tres[0] && tres[0].pontos ? "E quem mandou na lata foi…" : "Fim do quiz"}</h1><div class="podio">${lata(tres[1], 2)}${lata(tres[0], 1)}${lata(tres[2], 3)}</div>
+    <div class="extra"><button class="botao claro" id="tudo">Placar completo</button></div>`;
+  $("#tudo").onclick = () => {
+    const pct = r => (r.total ? Math.round(r.acertos / r.total * 100) : 0);
+    dialogo("Placar completo", `<ol class="tabela">${j.map(x => `<li><b>${x.pos}º</b><span>${esc(x.nome)}</span><span>${plural(x.acertos, "acerto", "acertos")}</span><span>${num(x.pontos)}</span></li>`).join("")}</ol>
+      <h3>Acertos por pergunta</h3><ol class="tabela">${v.resumo.map((r, i) => `<li><b>${i + 1}</b><span>${esc(r.texto)}</span><span>${pct(r)}%</span></li>`).join("")}</ol>`, [["Fechar", null]]);
+  };
+  [523, 659, 784, 1047].forEach((n, i) => toque(n, 1.9 + i * .14, .3));
+}
+
+function parcial() {
+  if (v.fase === "espera") {
+    const n = v.jogadores.length;
+    $("#quantos").textContent = n ? plural(n, "pessoa na sala", "pessoas na sala") : "Esperando a turma entrar…";
+    $("#nomes").innerHTML = [...v.jogadores].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map(j => `<button data-id="${j.id}" class="${j.on ? "" : "off"}" title="${j.on ? "Tirar da sala" : "Sem conexão"}">${esc(j.nome)}</button>`).join("");
+    $("#ir").disabled = !n;
+  } else $("#ir").disabled = false;
+  if (v.fase === "respondendo") {
+    $("#resp").textContent = v.responderam;
+    $("#respT").textContent = "de " + v.jogadores.length + (v.responderam === 1 ? " respondeu" : " responderam");
+  }
+}
+
+function dialogo(t, corpo, acoes) {
+  $("#dlgT").textContent = t;
+  $("#dlgC").innerHTML = corpo;
+  $("#dlgA").innerHTML = "";
+  for (const [txt, fn] of acoes) {
+    const b = document.createElement("button");
+    b.className = "botao" + (fn ? "" : " claro");
+    b.textContent = txt;
+    b.onclick = () => { $("#dlg").close(); fn?.(); };
+    $("#dlgA").append(b);
+  }
+  $("#dlg").showModal();
+}
+
+function ir() {
+  if (!v || $("#ir").disabled || $("#dlg").open) return;
+  if (v.fase === "fim") return dialogo("Jogar de novo?", "<p>Mesmo quiz e mesma turma, com os pontos zerados.</p>", [["Cancelar", null], ["Zerar e jogar", () => rede.enviar({ t: "deNovo" })]]);
+  if (!rede.enviar({ t: "avancar", de: v.fase })) avisar("Sem conexão. Tente de novo em instantes.");
+}
+// O avanço automático só vale depois de começar, e o começo é sempre de quem apresenta.
+function agendar() {
+  clearTimeout(esperaAuto);
+  if (auto && v && (v.fase === "resultado" || v.fase === "ranking")) {
+    const de = desenhada;
+    esperaAuto = setTimeout(() => { if (auto && desenhada === de) ir(); }, v.fase === "resultado" ? 7000 : 5000);
+  }
+}
+$("#ir").onclick = ir;
+addEventListener("keydown", e => {
+  if (e.repeat || (e.key !== " " && e.key !== "Enter" && e.key !== "ArrowRight") || e.target.closest("button, a, dialog")) return;
+  e.preventDefault();
+  ir();
+});
+$("#parar").onclick = () => dialogo("Encerrar o quiz agora?", "<p>A turma vai direto para o pódio com os pontos que já tem.</p>", [["Continuar jogando", null], ["Encerrar", () => rede.enviar({ t: "encerrar" })]]);
+palco.addEventListener("click", e => {
+  const id = e.target.closest("#nomes [data-id]")?.dataset.id;
+  const j = id && v.jogadores.find(x => x.id === id);
+  if (j) dialogo("Tirar " + j.nome + " da sala?", "<p>A pessoa pode entrar de novo com outro nome.</p>", [["Deixar", null], ["Tirar", () => rede.enviar({ t: "remover", id })]]);
+});
+
+const pinta = () => { $("#som").setAttribute("aria-pressed", som); $("#auto").setAttribute("aria-pressed", auto); };
+$("#som").onclick = () => { som = !som; guarda.por("som", som); pinta(); toque(660); };
+$("#auto").onclick = () => { auto = !auto; guarda.por("auto", auto); pinta(); agendar(); avisar(auto ? "As telas vão avançar sozinhas." : "Você avança as telas."); };
+$("#cheia").hidden = !document.documentElement.requestFullscreen;
+$("#cheia").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+pinta();
+
+let audio;
+function toque(freq, quando = 0, dura = .12) {
+  if (!som) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") audio.resume();
+    const t = audio.currentTime + quando, o = audio.createOscillator(), g = audio.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dura);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + dura + .02);
+  } catch { /* sem áudio */ }
+}
+
+setInterval(() => {
+  if (!v || !fim) return;
+  const resta = fim - performance.now(), s = Math.max(0, Math.ceil(resta / 1000));
+  const b = $("#barra");
+  if (b) b.style.transform = `scaleX(${Math.max(0, Math.min(1, resta / total))})`;
+  const r = $("#relogio");
+  if (r) {
+    $("b", r).textContent = s;
+    r.classList.toggle("pouco", s <= 5);
+    if (s <= 5 && s > 0 && s !== tique) { tique = s; toque(880, 0, .07); }
+  }
+  // Se o servidor atrasar para virar a tela, cutuca.
+  if (resta < -400 && !pediuHora) { pediuHora = true; rede.enviar({ t: "hora" }); }
+}, 50);
+manterAcesa();
+addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>

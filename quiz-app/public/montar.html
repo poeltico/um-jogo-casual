@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC933">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="/estilo.css">
+<title>Montar quiz · Na Lata</title>
+<style>
+body { background: var(--papel-2); }
+.barra { position: sticky; top: 0; z-index: 10; background: var(--fundo); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
+.barra > div { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.barra .estado { flex: 1; font-size: 15px; font-weight: 600; text-align: right; }
+.barra .botao { min-height: 46px; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 16px calc(80px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+#titulo { font-size: clamp(24px, 5vw, 34px); font-weight: 850; font-stretch: 115%; border-color: transparent; padding: 8px 12px; margin-bottom: 4px; }
+#titulo:hover { border-color: var(--linha); } #titulo:focus { border-color: var(--b); }
+.perg { padding: 0; overflow: hidden; }
+.resumo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; min-height: 64px; }
+.resumo:hover { background: #F8FAFC; }
+.resumo .n { font-weight: 900; font-stretch: 115%; font-size: 20px; min-width: 1.6em; }
+.resumo .t { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.resumo small { display: block; font-weight: 500; font-size: 14px; color: var(--apagado); }
+.resumo small.falta { color: var(--ruim); font-weight: 650; }
+.aberta .resumo { padding-bottom: 6px; }
+.corpo { padding: 4px 16px 16px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.corpo textarea { font-size: 19px; font-weight: 700; min-height: 76px; }
+.ops { display: grid; gap: 8px; }
+.linhaop { --cor: var(--a); display: flex; align-items: center; gap: 8px; }
+.linhaop.n1 { --cor: var(--b); } .linhaop.n2 { --cor: var(--c); } .linhaop.n3 { --cor: var(--d); }
+.linhaop .letra { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--cor); color: #fff; font-weight: 900; font-size: 20px; display: grid; place-items: center; }
+.linhaop input[type=text] { flex: 1; min-width: 0; }
+.linhaop .fixo { flex: 1; font-weight: 700; }
+.certa { flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--linha); font-weight: 700; font-size: 15px; color: var(--apagado); cursor: pointer; }
+.certa input { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); }
+.certa:has(:checked) { border-color: var(--ok); color: var(--ok); background: #E3F4EC; }
+.ajustes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ajustes label { font-size: 14px; font-weight: 700; color: var(--apagado); display: grid; gap: 4px; }
+.ajustes select { font-size: 16px; font-weight: 600; color: var(--tinta); }
+.foto { position: relative; } .foto img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; background: var(--papel-2); }
+.ferr { display: flex; flex-wrap: wrap; gap: 2px; border-top: 2px solid var(--papel-2); padding-top: 8px; margin: 0 -8px; }
+.ferr .botao { font-size: 15px; }
+.somar { display: flex; flex-wrap: wrap; gap: 10px; }
+.vazio { text-align: center; padding: 32px 20px; }
+.vazio h2 { font-size: 24px; margin-bottom: 8px; }
+pre { background: var(--papel-2); border-radius: 10px; padding: 12px; margin: 10px 0; font-size: 14px; white-space: pre-wrap; }
+@media (max-width: 560px) { .certa span { display: none; } .barra .marca { font-size: 0; gap: 0; } .somar .botao { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+<header class="barra"><div>
+  <a class="marca" href="/" aria-label="Página inicial"><img src="/icone.svg" alt="">Na Lata</a>
+  <span class="estado" id="estado" role="status"></span>
+  <button class="botao" id="apresentar">Apresentar</button>
+</div></header>
+<main id="main" hidden>
+  <label class="sr" for="titulo">Nome do quiz</label>
+  <input type="text" id="titulo" maxlength="80" placeholder="Nome do quiz" autocomplete="off">
+  <div id="lista" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)"></div>
+  <div class="somar">
+    <button class="botao" id="mais">Nova pergunta</button>
+    <button class="botao claro" id="maisVf">Verdadeiro ou falso</button>
+    <button class="botao claro" id="colar">Colar várias</button>
+  </div>
+  <p class="apagado pequeno">Tudo é salvo sozinho. Para continuar em outro aparelho, <button id="link" style="text-decoration:underline;font-weight:700">copie o link de edição</button>. Quem tem esse link pode mudar o quiz.</p>
+</main>
+<main id="falha" hidden><div class="papel vazio"><h2>Não achei este quiz</h2><p class="apagado" id="falhaMsg"></p><p style="margin-top:16px"><a class="botao" href="/">Ir para o início</a></p></div></main>
+<dialog id="dlgColar">
+  <h2>Colar várias perguntas</h2>
+  <p class="pequeno">Uma resposta por linha, com <b>*</b> na certa. Deixe uma linha em branco entre as perguntas.</p>
+  <pre>Qual é a capital da Austrália?
+- Sydney
+* Canberra
+- Perth</pre>
+  <label class="sr" for="texto">Perguntas</label>
+  <textarea id="texto" rows="9" placeholder="Cole aqui"></textarea>
+  <p class="erro" id="erroColar" role="alert" hidden style="margin-top:10px"></p>
+  <div class="acoes"><button class="botao claro" id="fecharColar">Cancelar</button><button class="botao" id="okColar">Adicionar perguntas</button></div>
+</dialog>
+<input type="file" id="arquivo" accept="image/*" hidden>
+<script type="module">
+import { $, $$, esc, api, guarda, avisar, copiar, LETRAS } from "/comum.js";
+import { lerTexto } from "/texto.js";
+
+const chave = location.hash.slice(1);
+let q, aberta = -1, timer, gravando = null, sujo = false;
+const TEMPOS = [10, 20, 30, 45, 60, 90, 120];
+const nova = tipo => ({
+  tipo, texto: "", imagem: null, tempo: 20, pontos: 1,
+  opcoes: tipo === "vf" ? [{ texto: "Verdadeiro", certa: false }, { texto: "Falso", certa: false }] : Array.from({ length: 4 }, () => ({ texto: "", certa: false }))
+});
+
+// Mesma conferência do servidor (src/regras.js).
+function falta(p) {
+  if (!p.texto.trim()) return "Falta escrever a pergunta";
+  const c = p.opcoes.filter(o => o.texto.trim());
+  if (c.length < 2) return "Precisa de pelo menos 2 respostas";
+  if (!c.some(o => o.certa)) return "Falta marcar a resposta certa";
+  return null;
+}
+
+function resumo(p, i) {
+  const f = falta(p), certas = p.opcoes.filter(o => o.certa && o.texto.trim()).map(o => o.texto);
+  return `<span class="n">${i + 1}</span><span class="t">${i === aberta ? "" : esc(p.texto) || "Pergunta nova"}<small class="${f ? "falta" : ""}">${f || esc(certas.join(" ou ")) + " · " + p.tempo + " s" + (p.pontos === 2 ? " · em dobro" : p.pontos === 0 ? " · sem pontos" : "")}</small></span>`;
+}
+
+function corpo(p, i) {
+  return `<div class="corpo">
+    <label class="sr" for="t${i}">Pergunta ${i + 1}</label>
+    <textarea id="t${i}" data-c="texto" maxlength="200" placeholder="Escreva a pergunta">${esc(p.texto)}</textarea>
+    ${p.imagem ? `<div class="foto"><img src="/api/quiz/${chave}/imagem/${p.imagem}" alt="Imagem da pergunta"></div>` : ""}
+    <div class="ops">${p.opcoes.map((o, k) => `<div class="linhaop n${k}"><span class="letra" aria-hidden="true">${LETRAS[k]}</span>
+      ${p.tipo === "vf" ? `<span class="fixo">${o.texto}</span>` : `<input type="text" data-op="${k}" maxlength="100" value="${esc(o.texto)}" placeholder="${k < 2 ? "Resposta" : "Resposta (opcional)"}" aria-label="Resposta ${LETRAS[k]}" autocomplete="off">`}
+      <label class="certa"><input type="checkbox" data-certa="${k}" ${o.certa ? "checked" : ""} aria-label="Resposta ${LETRAS[k]} é a certa"><span>Certa</span></label></div>`).join("")}</div>
+    <div class="ajustes">
+      <label>Tempo para responder<select data-c="tempo">${TEMPOS.map(t => `<option value="${t}" ${t === p.tempo ? "selected" : ""}>${t} segundos</option>`).join("")}</select></label>
+      <label>Pontos<select data-c="pontos">${[[1, "Normal (até 1.000)"], [2, "Em dobro (até 2.000)"], [0, "Sem pontos"]].map(([v, t]) => `<option value="${v}" ${v === p.pontos ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    </div>
+    <div class="ferr">
+      <button class="botao leve" data-f="imagem">${p.imagem ? "Trocar imagem" : "Pôr imagem"}</button>
+      ${p.imagem ? `<button class="botao leve" data-f="semImagem">Tirar imagem</button>` : ""}
+      <button class="botao leve" data-f="subir" ${i === 0 ? "disabled" : ""}>Subir</button>
+      <button class="botao leve" data-f="descer" ${i === q.perguntas.length - 1 ? "disabled" : ""}>Descer</button>
+      <button class="botao leve" data-f="duplicar">Duplicar</button>
+      <button class="botao leve perigo" data-f="apagar">Apagar</button>
+    </div></div>`;
+}
+
+function desenhar() {
+  $("#lista").innerHTML = q.perguntas.length
+    ? q.perguntas.map((p, i) => `<section class="papel perg ${i === aberta ? "aberta" : ""}" data-i="${i}"><button class="resumo" data-f="abrir" aria-expanded="${i === aberta}">${resumo(p, i)}</button>${i === aberta ? corpo(p, i) : ""}</section>`).join("")
+    : `<div class="papel vazio"><h2>Qual é a primeira pergunta?</h2><p class="apagado">Escreva uma por uma ou cole uma lista pronta.</p></div>`;
+}
+const refazerResumo = i => { $(`[data-i="${i}"] .resumo`).innerHTML = resumo(q.perguntas[i], i); };
+
+function lembrar() {
+  const outros = guarda.ler("meus", []).filter(x => x.chave !== chave);
+  guarda.por("meus", [{ chave, titulo: q.titulo, n: q.perguntas.length }, ...outros].slice(0, 100));
+}
+
+function mudou() {
+  sujo = true;
+  $("#estado").textContent = "Salvando…";
+  clearTimeout(timer);
+  timer = setTimeout(() => gravar().catch(() => {}), 600);
+}
+async function gravar() {
+  clearTimeout(timer);
+  while (gravando) await gravando.catch(() => {});
+  if (!sujo) return;
+  sujo = false;
+  gravando = api("quiz/" + chave, { method: "PUT", body: JSON.stringify(q) });
+  try {
+    await gravando;
+    lembrar();
+    if (!sujo) $("#estado").textContent = "Salvo";
+  } catch (e) {
+    sujo = true;
+    $("#estado").textContent = "Ainda não salvo";
+    timer = setTimeout(() => gravar().catch(() => {}), 4000);
+    throw e;
+  } finally { gravando = null; }
+}
+addEventListener("pagehide", () => { if (sujo) fetch("/api/quiz/" + chave, { method: "PUT", body: JSON.stringify(q), keepalive: true }).catch(() => {}); });
+addEventListener("beforeunload", e => { if (sujo) e.preventDefault(); });
+
+function abrir(i, focar) {
+  aberta = i;
+  desenhar();
+  const el = $(`[data-i="${i}"]`);
+  if (!el) return;
+  if (focar) $("textarea", el).focus({ preventScroll: true });
+  el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function somar(tipo) {
+  if (q.perguntas.length >= 100) return avisar("O máximo são 100 perguntas.");
+  q.perguntas.push(nova(tipo));
+  mudou();
+  abrir(q.perguntas.length - 1, true);
+}
+$("#mais").onclick = () => somar("multipla");
+$("#maisVf").onclick = () => somar("vf");
+$("#titulo").oninput = e => { q.titulo = e.target.value; mudou(); };
+$("#link").onclick = () => copiar(location.href, "Link de edição copiado.");
+
+$("#lista").addEventListener("input", e => {
+  const i = +e.target.closest("[data-i]").dataset.i, p = q.perguntas[i], d = e.target.dataset;
+  if (d.c) p[d.c] = d.c === "texto" ? e.target.value : +e.target.value;
+  else if (d.op) p.opcoes[d.op].texto = e.target.value;
+  else if (d.certa) {
+    p.opcoes[d.certa].certa = e.target.checked;
+    if (p.tipo === "vf" && e.target.checked) { // só uma das duas pode ser certa
+      const o = 1 - d.certa;
+      p.opcoes[o].certa = false;
+      $(`[data-i="${i}"] [data-certa="${o}"]`).checked = false;
+    }
+  }
+  refazerResumo(i);
+  mudou();
+});
+$("#lista").addEventListener("click", e => {
+  const f = e.target.closest("[data-f]")?.dataset.f;
+  if (!f) return;
+  const i = +e.target.closest("[data-i]").dataset.i, l = q.perguntas;
+  if (f === "abrir") return abrir(i === aberta ? -1 : i);
+  if (f === "imagem") { $("#arquivo").value = ""; return $("#arquivo").click(); }
+  if (f === "semImagem") l[i].imagem = null;
+  if (f === "subir") { [l[i - 1], l[i]] = [l[i], l[i - 1]]; aberta = i - 1; }
+  if (f === "descer") { [l[i + 1], l[i]] = [l[i], l[i + 1]]; aberta = i + 1; }
+  if (f === "duplicar") {
+    if (l.length >= 100) return avisar("O máximo são 100 perguntas.");
+    l.splice(i + 1, 0, structuredClone(l[i]));
+    aberta = i + 1;
+  }
+  if (f === "apagar") {
+    const [fora] = l.splice(i, 1);
+    aberta = -1;
+    desfazer(i, fora);
+  }
+  mudou();
+  abrir(aberta);
+});
+function desfazer(i, p) {
+  avisar("Pergunta apagada.");
+  const b = document.createElement("button");
+  b.textContent = "Desfazer";
+  b.style.cssText = "margin-left:12px;text-decoration:underline;font-weight:800;color:#FFC933";
+  b.onclick = () => { q.perguntas.splice(i, 0, p); mudou(); abrir(i); $(".aviso").hidden = true; };
+  $(".aviso").append(b);
+}
+
+$("#arquivo").onchange = async e => {
+  const arq = e.target.files[0], p = q.perguntas[aberta];
+  if (!arq || !p) return;
+  try {
+    $("#estado").textContent = "Enviando imagem…";
+    const blob = await encolher(arq);
+    const { id } = await api("quiz/" + chave + "/imagem", { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+    p.imagem = id;
+    mudou();
+    desenhar();
+  } catch (x) { $("#estado").textContent = ""; avisar(x.message); }
+};
+async function encolher(arq) {
+  const url = URL.createObjectURL(arq);
+  const img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch { throw new Error("Não consegui abrir essa imagem. Tente uma foto JPG ou PNG."); }
+  for (const lado of [1200, 900, 640]) {
+    const f = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * f)); c.height = Math.max(1, Math.round(img.naturalHeight * f));
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .8));
+    if (b && b.size < 500000) { URL.revokeObjectURL(url); return b; }
+  }
+  throw new Error("Essa imagem é pesada demais.");
+}
+
+$("#colar").onclick = () => { $("#erroColar").hidden = true; $("#dlgColar").showModal(); };
+$("#fecharColar").onclick = () => $("#dlgColar").close();
+$("#okColar").onclick = () => {
+  const { perguntas, problemas } = lerTexto($("#texto").value);
+  const el = $("#erroColar");
+  if (!perguntas.length) { el.textContent = "Cole pelo menos uma pergunta."; el.hidden = false; return; }
+  const cabem = 100 - q.perguntas.length;
+  for (const p of perguntas.slice(0, cabem)) {
+    if (p.tipo === "vf") p.opcoes.forEach((o, k) => { o.texto = ["Verdadeiro", "Falso"][k]; });
+    else while (p.opcoes.length < 4) p.opcoes.push({ texto: "", certa: false });
+    q.perguntas.push(p);
+  }
+  aberta = -1;
+  desenhar();
+  mudou();
+  $("#texto").value = "";
+  $("#dlgColar").close();
+  avisar(problemas.length ? "Confira o que ficou em vermelho na lista." : "Perguntas adicionadas: " + Math.min(perguntas.length, cabem) + ".");
+};
+
+$("#apresentar").onclick = async e => {
+  if (!q.perguntas.length) return avisar("Escreva pelo menos uma pergunta antes.");
+  const i = q.perguntas.findIndex(falta);
+  if (i >= 0) { abrir(i); return avisar("Pergunta " + (i + 1) + ": " + falta(q.perguntas[i]).toLowerCase() + "."); }
+  e.target.disabled = true;
+  try {
+    await gravar();
+    const r = await api("quiz/" + chave + "/sala", { method: "POST" });
+    guarda.por("sala:" + r.codigo, { chave: r.chave, quiz: chave });
+    location.href = "/apresentar#" + r.codigo;
+  } catch (x) { avisar(x.message); }
+  e.target.disabled = false;
+};
+
+addEventListener("hashchange", () => location.reload());
+try {
+  q = await api("quiz/" + chave);
+  for (const p of q.perguntas) if (p.tipo === "multipla") while (p.opcoes.length < 4) p.opcoes.push({ texto: "", certa: false });
+  $("#titulo").value = q.titulo;
+  $("#main").hidden = false;
+  lembrar();
+  desenhar();
+} catch (e) {
+  $("#apresentar").hidden = true;
+  $("#falhaMsg").textContent = e.status === 404 ? "O link pode estar incompleto, ou o quiz foi apagado." : e.message;
+  $("#falha").hidden = false;
+}
+</script>
+</body>
+</html>
